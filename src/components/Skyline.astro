@@ -1,0 +1,87 @@
+---
+const series = (n: number) => Array.from({ length: n }, (_, i) => i);
+const skyline = [
+  [20, 148, 31], [45, 130, 44], [90, 113, 28], [126, 89, 40],
+  [165, 124, 26], [211, 82, 35], [250, 103, 24], [275, 64, 35],
+  [374, 80, 44], [421, 110, 28], [447, 96, 21], [480, 132, 31], [522, 140, 30],
+];
+---
+<svg class="skyline" viewBox="0 0 580 245" fill="none" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path stroke="currentColor" stroke-width=".8" d="M0 0V3"/>
+    </pattern>
+    <pattern id="windows" width="5" height="7" patternUnits="userSpaceOnUse">
+      <path stroke="currentColor" stroke-width=".85" d="M1 1v4M3 1v4"/>
+    </pattern>
+    <pattern id="ribs" width="4" height="6" patternUnits="userSpaceOnUse">
+      <path stroke="currentColor" stroke-width="1.2" d="M1 0v6"/>
+    </pattern>
+    <g id="column" stroke="currentColor" stroke-width=".95" fill="var(--cp-bg)">
+      <path d="M0 0h17v3H0zM1 4h15l-3 4v3H4V8zM4 12h9l1.5 48h-12zM2 61h13v3H2zM0 65h17v2H0z"/>
+      <path stroke-width=".75" d="M4 8h9M6 13 5 59m3-46v46m2-46 .6 46m1-46 1.5 46"/>
+    </g>
+    <g id="pier" stroke="currentColor" stroke-width="1.2">
+      <path fill="var(--cp-bg)" d="M0 0h6l4 104H0zM22 0h6l-1 104H17z"/>
+      <path d="M3 -8V0m22-8v8M-2 1h32M1 8h26M6 9l15 13M22 9 7 22m0 2h14M7 26l13 15m1-15L7 41m1 2h12M8 45l11 15m1-15L9 60"/>
+      <path stroke-width="2" d="M2 0v104M24 0l-4 104"/>
+    </g>
+  </defs>
+  <g stroke="var(--cp-accent)" transform="translate(219 114)" stroke-width=".55">
+    {series(45).map(i => <ellipse rx="93" ry="69" transform={`rotate(${i * 4})`} opacity=".42"/>)}
+    <circle r="98" opacity=".65"/><circle r="104" stroke-dasharray="1 4"/>
+    <circle r="64" stroke-width="1.2" opacity=".7"/>
+  </g>
+  <g stroke="currentColor" stroke-width=".7" opacity=".28">
+    <path d="M45 110h491M61 187h470M83 72h365M301 10v207M469 64v148M111 77v138" stroke-dasharray="4 4"/>
+    <path d="M47 100h77m-51-4h41m227-47h67m-36-5h24m30 38h91m-64-5h31"/>
+  </g>
+  <g stroke="currentColor" stroke-width=".85" opacity=".48">
+    {skyline.map(([x, y, w]) => <g>
+      <rect x={x} y={y} width={w} height={190-y} fill="var(--cp-bg)"/>
+      <rect x={x+3} y={y+3} width={w-6} height={187-y} fill="url(#windows)" stroke="none"/>
+      <path d={`M${x-1} ${y-2}h${w+2}m${-w+6} -1v-5h${w-13}v5`}/>
+    </g>)}
+  </g>
+  <g stroke="currentColor" stroke-linejoin="round">
+    <path d="M275 189V81l40-32v140z" fill="var(--cp-bg)"/>
+    <path d="M277 189V84l35-29v134z" fill="url(#ribs)"/>
+    <path d="M313 187V79h6V57h6V41h5V27h5V16h4V6h3v10h4v11h6v14h6v16h5v22h6v108z" fill="var(--cp-bg)" stroke-width="1.3"/>
+    <path d="M317 187V82h6V60h6V44h5V31h4V19h5v12h5v13h6v16h5v22h6v105z" fill="url(#ribs)" stroke-width=".6"/>
+    <path d="M341 6V0m-9 43v143m18-143v143M341 27v161" stroke-width="1.5"/>
+    {series(7).map(i => <path d={`M314 ${85 + i * 14}h54`} stroke-width=".8"/>)}
+    <path d="M368 183v-73l31-42 15 5v110z" fill="var(--cp-bg)"/>
+    <path d="M372 183v-72l26-35v107z" fill="url(#windows)"/>
+    <path d="M402 72v111h10V76z" fill="url(#hatch)"/>
+  </g>
+  <g stroke="currentColor" stroke-width="1.15">
+    <path d="M266 185c79-6 142-13 188-78 35 53 74 66 115 68M266 182c79-6 142-13 188-78 35 53 74 66 115 68"/>
+    {series(25).map(i => {
+      const x = 286+i*11;
+      const y = x < 454 ? 185 - 78 * Math.pow((x-266)/188, 3) : 175 - 68 * Math.pow((569-x)/115, 2.6);
+      return <path d={`M${x} ${y}V187`} stroke-width=".8"/>;
+    })}
+    <use href="#pier" x="440" y="103"/>
+    <path d="M284 184h272v7H284z" fill="var(--cp-bg)"/>
+    <path d="M281 187h277m-281 7h269m-235 15h205"/>
+    <path d="M457 105q36 48 108 57m-114-56q-47 57-166 70" stroke="var(--cp-accent)" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(123 76)" stroke="currentColor" stroke-linejoin="round" stroke-width="1.15">
+    <path d="M-7 126V42L74 0l80 42v84z" fill="var(--cp-bg)"/>
+    <path d="M-17 44 74 -1l90 45h-8L74 5-9 44z" fill="var(--cp-bg)" stroke-width="1.6"/>
+    <path d="M-1 43 74 9l75 34z" fill="url(#hatch)"/>
+    <path d="M16 39h115l-57-25z" fill="var(--cp-bg)"/>
+    <circle cx="74" cy="29" r="8"/><circle cx="74" cy="29" r="5" fill="var(--cp-accent)" stroke="none"/>
+    <path d="M-11 45h170v3H-11zM-7 50h161v5H-7zM-4 56h155v68H-4z" fill="url(#ribs)"/>
+    <path d="M58 123V86a16 16 0 0 1 32 0v37" fill="var(--cp-bg)"/>
+    <path d="M63 123V87a11 11 0 0 1 22 0v36" fill="url(#hatch)"/>
+    {[0,24,48,82,106,130].map(x => <use href="#column" x={x} y="56"/>)}
+    <path d="M-8 124h164v4H-8zM-13 129h174v4H-13zM-18 134h184v4H-18z" fill="var(--cp-bg)"/>
+  </g>
+  <g stroke="var(--cp-accent)" stroke-width=".75">
+    {series(17).map(i => <path d={`M${i*2} ${172+i*3}C101 ${119+i*6} 194 ${268-i*2} 319 ${214+i*.45}S481 ${192+i*4} ${580-i} ${205-i*1.2}`} opacity={.38+i*.024}/>)}
+  </g>
+  <g stroke="currentColor" opacity=".5" stroke-width=".9">
+    <path d="M25 215h526M85 220h169m131 0h112m-375 6h58m-90-106h19m371-57h12m-6-6v12M71 67h14m-7-7v14"/>
+  </g>
+</svg>

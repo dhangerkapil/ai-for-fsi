@@ -1,0 +1,57 @@
+---
+import { ChartCandlestick, Landmark, ShieldCheck } from 'lucide-react';
+import CaseDesk from '../components/CaseDesk';
+import Skyline from '../components/Skyline.astro';
+import Shell from '../layouts/Shell.astro';
+import { cases, sectors, type CaseFile, type Sector } from '../data/cases';
+import { linkFor, publishedResources } from '../lib/catalog';
+import { base, caseUrl } from '../lib/routes';
+
+export function getStaticPaths() {
+  return [
+    { params: { path: undefined }, props: { item: cases[0] } },
+    ...cases.map((item) => ({
+      params: { path: caseUrl(item).slice(base.length, -1) }, props: { item },
+    })),
+  ];
+}
+
+interface Props {
+  item: CaseFile;
+}
+
+const { item } = Astro.props;
+const options = Object.keys(sectors) as Sector[];
+const icons = { banking: Landmark, 'capital-markets': ChartCandlestick, insurance: ShieldCheck };
+const resources = await publishedResources();
+const related = resources.filter(({ data }) => data.cases?.includes(item.id)).map(linkFor);
+if (!related.length) throw new Error(`${item.id} needs a published exercise or guide`);
+const siblings = cases.filter((other) => other.sector === item.sector).map(({ id, sector, topic, title }) => ({ id, sector, topic, title }));
+const home = !Astro.params.path;
+---
+<Shell
+  title={home ? 'Microsoft AI for Financial Services' : `${item.topic}: ${item.title}`}
+  description={home ? 'Try interactive banking, capital markets and insurance cases. Check source records, separate rules from AI and download a pilot brief.' : item.intro}
+  section="cases"
+>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Interactive field guide</p>
+        <h1>Where should <em>AI</em> step in?</h1>
+        <p>Change one fact in a financial case. See what a rule can check, what AI can draft and where a person decides.</p>
+      </div>
+      <Skyline/>
+    </div>
+    <nav id="cases" class="sectors" aria-label="Industries">
+      {options.map((sector) => {
+        const Icon = icons[sector];
+        return <a href={`${base}${sector}/#cases`} aria-current={item.sector === sector ? 'page' : undefined}>
+          <Icon size={23} strokeWidth={1.8}/><span>{sectors[sector]}</span>
+        </a>;
+      })}
+    </nav>
+    <noscript><p>Enable JavaScript to change the case, search and export a brief. The original evidence and linked exercises are available below.</p></noscript>
+    <CaseDesk client:load item={item} siblings={siblings} related={related}/>
+  </div>
+</Shell>

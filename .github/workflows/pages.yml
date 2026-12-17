@@ -1,0 +1,52 @@
+name: Publish approved field guide
+
+on:
+  workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: Full 40-character main commit SHA approved for the site release
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  confirm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require the approved main revision of the destination repository
+        env:
+          APPROVED_SHA: ${{ inputs.approved_sha }}
+        run: |
+          if [[ "$GITHUB_REPOSITORY" != dhangerkapil/ai-for-fsi || "$GITHUB_REF" != refs/heads/main || "$GITHUB_SHA" != "$APPROVED_SHA" ]]; then
+            echo "::error::Select main and enter the exact approved commit SHA."
+            exit 1
+          fi
+
+  build:
+    needs: confirm
+    permissions:
+      contents: read
+    uses: ./.github/workflows/validate.yml
+    with:
+      pages: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the reviewed build
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

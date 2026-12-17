@@ -1,0 +1,39 @@
+{
+  "name": "ai-for-fsi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build && node scripts/validate.mjs",
+    "preview": "astro preview",
+    "test": "playwright test",
+    "validate": "npm run check && npm run build && npm test",
+    "check:links": "node scripts/validate.mjs --external",
+    "sync": "node scripts/sources.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "7.1.9",
+    "@astrojs/sitemap": "3.7.7",
+    "astro": "7.4.14",
+    "lucide-react": "1.89.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.64.0",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "lighthouse": "13.8.0",
+    "linkedom": "0.18.15",
+    "playwright-core": "1.64.0",
+    "typescript": "6.0.3"
+  }
+}

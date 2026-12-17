@@ -1,0 +1,141 @@
+---
+import { ArrowRight, ArrowUpRight, BookOpen, Search } from 'lucide-react';
+import Shell from '../../layouts/Shell.astro';
+import { publishedResources, savedKey, searchIndex } from '../../lib/catalog';
+import { workshopUrl } from '../../lib/routes';
+import { sectors } from '../../data/cases';
+import '../../styles/library.css';
+
+const resources = await publishedResources();
+const kinds = [...new Set(resources.map((resource) => resource.data.kind))];
+const index = searchIndex(resources).filter((item) => item.kind !== 'Case');
+const industryOptions = resources.map((resource) => resource.data.sectors);
+---
+<Shell title="Workshops & labs" description="Find hands-on financial services labs, implementation samples and guides by task, industry and format." section="workshops">
+  <div class="wrap library">
+    <div class="library-intro">
+      <div>
+        <p class="eyebrow">Practice library</p>
+        <h1>Workshops & labs</h1>
+        <p>Pick a workflow. Inspect a saved result, run an exercise or take a test case back to your team.</p>
+      </div>
+      <a class="featured" href={workshopUrl('evidence-scorecards')}>
+        <span class="label"><BookOpen size={17}/> Start here</span>
+        <strong>Is fine-tuning worth it?</strong>
+        <span>Read the evidence before you train. <ArrowRight size={17}/></span>
+      </a>
+    </div>
+    <div class="library-tools" data-resources={JSON.stringify(index)} data-sectors={JSON.stringify(industryOptions)}>
+      <label class="query"><Search size={18}/><input id="library-query" type="search" placeholder="Find a topic, such as claims or cost" aria-label="Search the library" maxlength="120" autocomplete="off"/></label>
+      <select id="industry" aria-label="Filter by industry">
+        <option value="">All industries</option>
+        {Object.entries(sectors).map(([value, name]) => <option value={value}>{name}</option>)}
+      </select>
+      <select id="format" aria-label="Filter by format">
+        <option value="">All formats</option>
+        {kinds.map((kind) => <option value={kind}>{kind}</option>)}
+      </select>
+      <button class="text-link" id="clear-library" type="button">Clear filters</button>
+    </div>
+    <div class="library-summary">
+      <p role="status" id="total">{resources.length} resources</p>
+      <label class="saved-filter"><input id="saved" type="checkbox"/> <span>Saved on this device</span></label>
+    </div>
+    <div class="catalog card">
+      {resources.map(({ data, id }) => (
+        <a href={workshopUrl(id)} class="catalog-row" data-key={savedKey(id)}>
+          <div class="format">
+            <span class="label">{data.kind}</span>
+            {data.minutes && <small>{data.minutes} min</small>}
+          </div>
+          <div><h2>{data.title}</h2><p>{data.summary}</p></div>
+          <div class="topic"><strong>{data.topic}</strong><span>{data.sectors.length === 3 ? 'All industries' : data.sectors.map(s => sectors[s]).join(' / ')}</span></div>
+          <ArrowRight size={21}/>
+        </a>
+      ))}
+      <div id="no-matches" hidden>
+        <h2>No resource matches all your filters</h2>
+        <p>Try a broader term or clear the filters. Use “Save for later” on a resource page to keep it on this device.</p>
+      </div>
+    </div>
+    <p class="library-foot">Durations are shown only when documented. Exercises open on the author’s public site or GitHub. Browsing requires no Azure account. Review prerequisites and costs before running anything outside this guide. <a href="https://learn.microsoft.com/en-us/azure/foundry/">Microsoft Foundry on Learn <ArrowUpRight size={14}/></a></p>
+  </div>
+</Shell>
+<script>
+  import { search, type SearchItem } from '../../lib/search';
+
+  const tools = document.querySelector<HTMLElement>('.library-tools')!;
+  const entries: SearchItem[] = JSON.parse(tools.dataset.resources!);
+  const industries: string[][] = JSON.parse(tools.dataset.sectors!);
+  const query = document.querySelector<HTMLInputElement>('#library-query')!;
+  const sector = document.querySelector<HTMLSelectElement>('#industry')!;
+  const kind = document.querySelector<HTMLSelectElement>('#format')!;
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('.catalog-row'));
+  const count = document.querySelector('#total')!;
+  const empty = document.querySelector<HTMLElement>('#no-matches')!;
+  const saved = document.querySelector<HTMLInputElement>('#saved')!;
+  const savedLabel = document.querySelector<HTMLElement>('.saved-filter span')!;
+  let bookmarks: boolean[] = [];
+
+  function refreshSaved() {
+    try {
+      bookmarks = rows.map((row) => localStorage.getItem(row.dataset.key!) === '1');
+      savedLabel.textContent = `Saved on this device (${bookmarks.filter(Boolean).length})`;
+      saved.disabled = false;
+    } catch (error) {
+      console.warn('Could not read saved resources.', error);
+      saved.disabled = true;
+      savedLabel.textContent = 'Saved items unavailable';
+    }
+    restore();
+  }
+
+  function filter() {
+    const matches = new Set(search(entries, query.value));
+    let visible = 0;
+    entries.forEach((item, index) => {
+      const show = matches.has(item) && (!sector.value || industries[index].includes(sector.value))
+        && (!kind.value || kind.value === item.kind) && (!saved.checked || bookmarks[index]);
+      rows[index].hidden = !show;
+      if (show) visible++;
+    });
+    empty.hidden = visible > 0;
+    count.textContent = `${visible} ${visible === 1 ? 'resource' : 'resources'}`;
+  }
+
+  const filters = { industry: sector, format: kind };
+  function restore() {
+    const params = new URLSearchParams(location.search);
+    saved.checked = !saved.disabled && params.get('saved') === '1';
+    for (const [key, select] of Object.entries(filters)) {
+      const value = params.get(key);
+      select.value = Array.from(select.options).find((o) => o.value === value)?.value ?? '';
+    }
+    filter();
+  }
+  function update() {
+    const url = new URL(location.href);
+    if (saved.checked) url.searchParams.set('saved', '1');
+    else url.searchParams.delete('saved');
+    for (const [key, select] of Object.entries(filters)) {
+      if (select.value) url.searchParams.set(key, select.value);
+      else url.searchParams.delete(key);
+    }
+    if (url.href !== location.href) history.pushState(null, '', url);
+    filter();
+  }
+
+  sector.addEventListener('change', update);
+  kind.addEventListener('change', update);
+  saved.addEventListener('change', update);
+  query.addEventListener('input', filter);
+  document.querySelector('#clear-library')!.addEventListener('click', () => {
+    query.value = sector.value = kind.value = '';
+    saved.checked = false;
+    update();
+    query.focus();
+  });
+  window.addEventListener('popstate', restore);
+  window.addEventListener('pageshow', refreshSaved);
+  window.addEventListener('storage', refreshSaved);
+</script>

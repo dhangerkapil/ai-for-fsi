@@ -1,0 +1,37 @@
+{
+  "agentic-ai-immersion": {
+    "revision": "6901eb9c62d021f000664adbbd8cd69015284eb7",
+    "exclude": "The setup link needs reconciliation and the claims exercise has a different decision boundary."
+  },
+  "foundry-compute-finetuning": {
+    "revision": "532c760a162fbd386107399f07d8f4248c52393c"
+  },
+  "agentic-commerce": {
+    "revision": "52dd81e43fbf910d05b2e3bd6c692acea9f2914d",
+    "exclude": "The published snapshot reports missing infrastructure templates. Do not promise a runnable deployment."
+  },
+  "foundry-usage-metering": {
+    "revision": "658a48dd32fa72f29b4b5cd5c2818fceb667c4bd"
+  },
+  "batch-web-iq-search-optimization": {
+    "revision": "71bd2027a2921901bdca7019645012212a32b2ca"
+  },
+  "microsoft-iq-durable-harness-foundry": {
+    "revision": "03abe5f159ba2efd1bfe01050e77c1ed6b513d81"
+  },
+  "decision-model-multi-agent-payments": {
+    "revision": "b8c1dda6dac7ea3b06a0df4b693531282555a88b"
+  },
+  "foundry-claude-workshop": {
+    "revision": "738cc96ff0cab097268df1c28cc4c6bea5ddf85a"
+  },
+  "ai-agents-contract-review-evidence-grounded": {
+    "revision": "0addc8a09e153955e4d1c783fac20cd96ec7d6ac"
+  },
+  "benefits-intelligence-agents": {
+    "revision": "265cb2a294bd88ec76500d3a0bf07b2f4498156c"
+  },
+  "fsi-agentic-reporting-copilot": {
+    "revision": "13f714461272ba284022dd64c39e0c84d09fe28f"
+  }
+}
