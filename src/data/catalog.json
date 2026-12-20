@@ -1,0 +1,50 @@
+[
+  {
+    "name": "agentic-ai-immersion",
+    "head_commit": "a0ec42d"
+  },
+  {
+    "name": "foundry-compute-finetuning",
+    "head_commit": "b97d7e02"
+  },
+  {
+    "name": "agentic-commerce",
+    "head_commit": "52dd81e"
+  },
+  {
+    "name": "foundry-usage-metering",
+    "head_commit": "658a48d"
+  },
+  {
+    "name": "batch-web-iq-search-optimization",
+    "head_commit": "71bd202"
+  },
+  {
+    "name": "microsoft-iq-durable-harness-foundry",
+    "head_commit": "03abe5f"
+  },
+  {
+    "name": "decision-model-multi-agent-payments",
+    "head_commit": "b8c1dda"
+  },
+  {
+    "name": "foundry-claude-workshop",
+    "head_commit": "649e615"
+  },
+  {
+    "name": "ai-agents-contract-review-evidence-grounded",
+    "head_commit": "0addc8a"
+  },
+  {
+    "name": "benefits-intelligence-agents",
+    "head_commit": "265cb2a"
+  },
+  {
+    "name": "fsi-agentic-reporting-copilot",
+    "head_commit": "13f7144"
+  },
+  {
+    "name": "investment-advisor-agent-microsoft-iq",
+    "head_commit": "1195715"
+  }
+]

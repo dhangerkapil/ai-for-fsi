@@ -1,0 +1,264 @@
+---
+import { getCollection } from 'astro:content';
+import LearnList from '../../components/LearnList.astro';
+import PageHead from '../../components/PageHead.astro';
+import StartChooser from '../../components/StartChooser.astro';
+import Shell from '../../layouts/Shell.astro';
+import { url } from '../../lib/routes';
+
+const immersion = (await getCollection('workshops')).find((w) => w.id === 'agentic-ai-immersion');
+const workshopHref = url('workshops/agentic-ai-immersion/');
+const workshopName = immersion?.data.title ?? 'Agentic AI Immersion';
+// The track that teaches each block, looked up by its "Tn" prefix so the label follows the workshop file.
+const track = (prefix: string) => immersion?.data.tracks.find((t) => t.title.startsWith(`${prefix} `))?.title;
+// Each track links to its row on the workshop page (anchor rule in src/pages/workshops/[id].astro: T1 becomes track-t1).
+const trackHref = (prefix: string) => `${workshopHref}#track-${prefix.toLowerCase()}`;
+
+const blocks = [
+  {
+    id: 'models', title: 'Foundry Models',
+    what: 'One catalog for OpenAI models, Claude and open models, with a choice of deployment types. FSI teams use it to compare models on their own documents and keep inference inside an approved geography.',
+    learn: ['N1', 'N4', 'N3', 'F1'], tracks: ['T7'],
+  },
+  {
+    id: 'agents', title: 'Agent Service: prompt agents, hosted agents, workflows',
+    what: 'Prompt agents run instructions that Foundry hosts; hosted agents run your own code; multi-step workflows are built in code with Agent Framework and deployed as hosted agents. Use them for case handling, research assistants and review flows that need tools and an audit trail.',
+    learn: ['B1', 'J3', 'B2'], tracks: ['T1', 'T3', 'T6'],
+  },
+  {
+    id: 'iq', title: 'Foundry IQ',
+    what: 'Knowledge bases that plan subqueries across your sources and return grounded, cited passages. In FSI this is policy, product and procedure answers that respect who is allowed to read each document.',
+    learn: ['M1', 'M2', 'M3'], tracks: ['T2'],
+  },
+  {
+    id: 'tools', title: 'Tools: MCP and Toolbox, web search, code interpreter',
+    what: 'Toolbox exposes shared tools, including code interpreter and file search, through one MCP-compatible endpoint, and agents can call remote MCP servers. Web Search grounds market and company briefs in public sources; check its data terms first.',
+    learn: ['B4', 'B1', 'B5'], tracks: ['T1', 'T3'],
+  },
+  {
+    id: 'evals', title: 'Evaluations and observability',
+    what: 'Evaluators score single turns, whole conversations or production traces, and hosted agents send traces to Application Insights. This is the evidence a model risk or architecture review asks for before a release.',
+    learn: ['I1', 'I3', 'I4', 'J1'], tracks: ['T4'],
+  },
+  {
+    id: 'security', title: 'Security, identity and governance',
+    what: 'Microsoft Entra ID with managed identities and RBAC, private networking, guardrails and Purview and Defender integrations. These are the controls InfoSec checks before any customer or employee data reaches a model.',
+    learn: ['D1', 'C1', 'K2', 'K6'], tracks: ['T5'],
+  },
+];
+
+const weeks = [
+  {
+    week: 'Before week 1', title: 'Choose the network mode for the pilot',
+    do: ['Decide the agent networking mode for the pilot resource now: network injection is configured when the Foundry account is created, so choose it before that account exists.', 'Plan its subnets and the inbound private endpoint, and who will create them.', 'Agree the region and deployment type with whoever approves data residency.'],
+    links: [
+      { label: 'Field guide: agent networking', href: 'guides/agent-networking/' },
+      { label: 'Pillar: security and networking', href: 'production/security-networking/' },
+    ],
+    learn: ['C1', 'C3'],
+  },
+  {
+    week: 'Week 1', title: 'A sandbox and a first agent',
+    do: ['Create a separate sandbox Foundry resource and project for learning, with fictional data only; it is not the pilot resource.', 'Deploy a model, connect Application Insights and build a prompt agent with the SDK and the project endpoint, using Entra ID rather than keys.', 'Write down the region and deployment type you chose, and why.'],
+    links: [
+      { label: 'Field guide: data residency and deployment types', href: 'guides/data-residency-and-deployment-types/' },
+      { label: 'Field guide: throughput and 429s', href: 'guides/throughput-and-429s/' },
+      { label: 'Pillar: identity and access', href: 'production/identity-access/' },
+    ],
+    learn: ['A2', 'A3'],
+  },
+  {
+    week: 'Week 2', title: 'Ground it on your documents and add tools',
+    do: ['Index a small, fictional or approved document set in a Foundry IQ knowledge base.', 'Pass the user identity at query time so answers only use documents that user can read.', 'Add one tool through Toolbox or a remote MCP server, read-only first.'],
+    links: [
+      { label: 'Pillar: knowledge and retrieval', href: 'production/knowledge-retrieval/' },
+      { label: 'Field guide: evaluate document pipelines', href: 'guides/evaluate-document-pipelines/' },
+      { label: 'Pillar: agent design and reliability', href: 'production/agent-design/' },
+    ],
+    learn: ['M1', 'M3', 'B4'],
+  },
+  {
+    week: 'Week 3', title: 'Evaluate with a golden set',
+    do: ['Build a golden set of questions with expected answers and sources, reviewed by the business owner.', 'Score the agent on it, then rerun the same set for every prompt, model or tool change.', 'Keep model evaluation and end-to-end system tests as separate datasets.'],
+    links: [
+      { label: 'Pillar: evaluation and quality', href: 'production/evaluation-quality/' },
+      { label: 'Field guide: model change and retirement', href: 'guides/model-change-and-retirement/' },
+      { label: 'Pillar: model and API lifecycle', href: 'production/model-lifecycle/' },
+    ],
+    learn: ['I1', 'P4'],
+  },
+  {
+    week: 'Week 4', title: 'Secure it and run a pilot',
+    do: ['Create the pilot resource with the network mode chosen before week 1, set public network access to Disabled and verify from outside the network that the endpoint refuses requests. A private endpoint alone does not turn off the public path.', 'Use managed identity, put a gateway in front of the model and add guardrails, then walk the security and architecture review with your evidence.', 'Pilot with a small named group and agree the handover to the team that will run it.'],
+    links: [
+      { label: 'Field guide: security and architecture review', href: 'guides/security-and-architecture-review/' },
+      { label: 'Field guide: PoC to production handover', href: 'guides/poc-to-production-handover/' },
+      { label: 'Pillar: security and networking', href: 'production/security-networking/' },
+      { label: 'Pillar: PoC-to-production delivery', href: 'production/poc-to-production/' },
+    ],
+    learn: ['K2', 'P5'],
+  },
+];
+
+const decisions = [
+  {
+    title: 'Subscription and resource layout',
+    bites: 'Quotas are set per subscription and region, and concurrent hosted agent sessions are counted across every project in that pair. Teams that put model serving and every business unit in one resource later have to split owners, approvals and quota.',
+    links: [{ label: 'Central model-serving resource', href: 'production/architecture/#central-serving' }, { label: 'Pillar: governance, risk and compliance', href: 'production/governance-risk/' }],
+    learn: ['F5', 'D2', 'P3'],
+  },
+  {
+    title: 'Regions and deployment type (Global, Data Zone, Regional)',
+    bites: 'Global can process inference in any supported region, Data Zone keeps it inside the zone, and regional options keep it in the chosen geography. Model and feature availability differ by region, so a design approved for one region can be missing a model or tool there.',
+    links: [{ label: 'Field guide: data residency and deployment types', href: 'guides/data-residency-and-deployment-types/' }, { label: 'Pillar: data residency', href: 'production/data-residency/' }],
+    learn: ['F1', 'F2', 'F4'],
+  },
+  {
+    title: 'Networking (private endpoints, virtual network)',
+    bites: 'Model calls need only a private endpoint, but agents need a networking mode, and network injection is configured when the Foundry account is created. Plan the mode, its subnets and private endpoints before you create the pilot account. The public network access setting decides whether a private endpoint is required, so set it to Disabled as a baseline step rather than assuming the endpoint closes the public path.',
+    links: [{ label: 'Field guide: agent networking', href: 'guides/agent-networking/' }, { label: 'Pillar: security and networking', href: 'production/security-networking/' }],
+    learn: ['C1', 'C3'],
+  },
+  {
+    title: 'Identity (Entra ID, RBAC)',
+    bites: 'API keys carry no per-user traceability and Agent Service requires Entra ID. Proofs of concept built on keys have to be rewired before any review will pass them.',
+    links: [{ label: 'Pillar: identity and access', href: 'production/identity-access/' }],
+    learn: ['D1', 'D2'],
+  },
+  {
+    title: 'AI gateway',
+    bites: 'Without one front door, each application calls models directly: no shared token limits, no failover and no way to attribute cost per team. Retrofitting a gateway means touching every client.',
+    links: [{ label: 'Field guide: GenAI gateway', href: 'guides/genai-gateway/' }, { label: 'Gateway in the baseline', href: 'production/architecture/#gateway' }],
+    learn: ['E1', 'E3'],
+  },
+  {
+    title: 'Quotas',
+    bites: 'A demo on default quota meets HTTP 429 at pilot volume. Retries, Batch, spillover and provisioned throughput all need planning before the first busy day.',
+    links: [{ label: 'Field guide: throughput and 429s', href: 'guides/throughput-and-429s/' }, { label: 'Pillar: capacity and throughput', href: 'production/capacity-throughput/' }],
+    learn: ['G1', 'G3'],
+  },
+  {
+    title: 'Logging and monitoring',
+    bites: 'Traces you did not collect cannot be produced for an incident or an audit, and prompts in traces can contain sensitive content. Decide where telemetry lands and who can read it before real data flows.',
+    links: [{ label: 'Pillar: observability and operations', href: 'production/observability-operations/' }, { label: 'Field guide: attribute and cap cost', href: 'guides/attribute-and-cap-cost/' }],
+    learn: ['A2', 'J1', 'J2'],
+  },
+  {
+    title: 'Data classification',
+    bites: 'Indexing documents without their permission metadata means re-ingesting later to enforce access at query time. Customer-managed key coverage also varies by feature, so know what each class of data may touch.',
+    links: [{ label: 'Pillar: knowledge and retrieval', href: 'production/knowledge-retrieval/' }, { label: 'Pillar: governance, risk and compliance', href: 'production/governance-risk/' }],
+    learn: ['M3', 'M4', 'C6'],
+  },
+  {
+    title: 'Approvals (InfoSec, model risk)',
+    bites: 'Each dependent service (storage, search, databases) can need its own security approval, and model risk wants human oversight designed in. Start the reviews late and a working pilot waits on them.',
+    links: [{ label: 'Field guide: security and architecture review', href: 'guides/security-and-architecture-review/' }, { label: 'Field guide: layer controls for agents', href: 'guides/layer-controls-for-agents/' }],
+    learn: ['P5', 'K1'],
+  },
+];
+---
+<Shell title="Start with Microsoft Foundry" section="start" description="Foundry in 10 minutes, your first 30 days, the decisions to make before your first proof of concept, and which workshop fits.">
+  <PageHead eyebrow="Start" title="Start with Microsoft Foundry" lede="The building blocks, a first-30-days plan, and the decisions that bite later if you skip them.">
+    <p class="actions head-actions">
+      <a class="button primary" href="#chooser">Which workshop fits?</a>
+      <a class="button secondary" href="#decide">Decide before your PoC</a>
+    </p>
+  </PageHead>
+
+  <section class="section" aria-labelledby="ten-minutes">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Foundry in 10 minutes</p>
+          <h2 id="ten-minutes">The building blocks, and what FSI teams use them for</h2>
+          <p>Each block links to its Microsoft Learn pages and the <a href={workshopHref}>{workshopName}</a> track that teaches it hands-on.</p>
+        </div>
+      </div>
+      <div class="grid cols-3">
+        {blocks.map((b) => (
+          <article class="card block" id={`block-${b.id}`}>
+            <h3>{b.title}</h3>
+            <p>{b.what}</p>
+            <p class="taught"><strong>Hands-on:</strong> {workshopName}{b.tracks.filter((t) => track(t)).map((t, i) => <>{i === 0 ? ', ' : '; '}<a href={trackHref(t)}>{track(t)}</a></>)}</p>
+            <LearnList ids={b.learn} label={`${b.title}: Microsoft Learn sources`} />
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section tint" aria-labelledby="first-30">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Your first 30 days</p>
+          <h2 id="first-30">A week-by-week plan</h2>
+          <p>Use fictional or approved data throughout. Deploying anything here creates billable Azure resources, so clean up what you do not keep.</p>
+        </div>
+      </div>
+      <ol class="weeks">
+        {weeks.map((w) => (
+          <li class="card">
+            <p class="eyebrow">{w.week}</p>
+            <h3>{w.title}</h3>
+            <ul>{w.do.map((d) => <li>{d}</li>)}</ul>
+            <p class="links-label"><strong>Go deeper</strong></p>
+            <ul class="links">{w.links.map((l) => <li><a href={url(l.href)}>{l.label}</a></li>)}</ul>
+            <LearnList ids={w.learn} label={`${w.week}: Microsoft Learn sources`} />
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="decide">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Before you build</p>
+          <h2 id="decide">Decide these before your first proof of concept</h2>
+          <p>None of these slow a proof of concept down. Skipping them is what makes the move to production slow.</p>
+          <p><span class="chip seen">Seen in the field</span></p>
+        </div>
+      </div>
+      <div class="grid cols-3">
+        {decisions.map((d) => (
+          <article class="card decision">
+            <h3>{d.title}</h3>
+            <p><strong>Why it bites later:</strong> {d.bites}</p>
+            <ul class="links">{d.links.map((l) => <li><a href={url(l.href)}>{l.label}</a></li>)}</ul>
+            <LearnList ids={d.learn} label={`${d.title}: Microsoft Learn sources`} />
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section tint" aria-labelledby="chooser">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Three questions</p>
+          <h2 id="chooser">Which workshop fits?</h2>
+          <p>Answer three questions for a starting track or sample and what to do next for the time you have. Your answers are kept after the # in this page's address, so you can share the link. Browsers do not send that part of an address to the web server, and this page does not store or transmit your answers.</p>
+        </div>
+      </div>
+      <StartChooser />
+    </div>
+  </section>
+</Shell>
+
+<style>
+  .block, .decision { display: flex; flex-direction: column; gap: var(--s2); }
+  .block h3, .decision h3 { font-size: var(--step-1); margin: 0; }
+  .taught { font-size: var(--step--1); color: var(--text-muted); }
+  .weeks { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .weeks > li { display: flex; flex-direction: column; gap: var(--s2); }
+  .weeks h3 { font-size: var(--step-1); margin: 0; }
+  .weeks ul { padding-left: var(--s5); margin: 0; }
+  .weeks .eyebrow { margin: 0; }
+  .links-label { margin: var(--s2) 0 0; font-size: var(--step--1); }
+  .links { padding-left: var(--s5); margin: 0; font-size: var(--step--1); display: grid; gap: var(--s2); }
+  .links a { display: inline-block; min-height: 24px; padding-block: 2px; }
+  .head-actions { margin-top: var(--s5); }
+</style>

@@ -1,0 +1,128 @@
+---
+import { getCollection, getEntries, type CollectionEntry } from 'astro:content';
+import LearnList from '../../components/LearnList.astro';
+import PageHead from '../../components/PageHead.astro';
+import Shell from '../../layouts/Shell.astro';
+import { seenLabel } from '../../lib/content';
+import { url } from '../../lib/routes';
+export async function getStaticPaths() {
+  const patterns = await getCollection('patterns');
+  return (await getCollection('pillars')).map((entry) => ({
+    params: { pillar: entry.id },
+    props: { entry, patterns: patterns.filter((p) => p.data.pillar === entry.id || p.data.secondary.includes(entry.id as never)) },
+  }));
+}
+const { entry, patterns } = Astro.props as { entry: CollectionEntry<'pillars'>; patterns: CollectionEntry<'patterns'>[] };
+const p = entry.data;
+const id = entry.id;
+const primary = patterns.filter((f) => f.data.pillar === id);
+const secondary = patterns.filter((f) => f.data.pillar !== id);
+const [guides, workshops, samples, posts, practices, usecases] = await Promise.all([
+  getEntries(p.guides),
+  getCollection('workshops', (w) => w.data.pillars.includes(id as never)),
+  getCollection('samples', (s) => s.data.pillars.includes(id as never)),
+  getCollection('writing', (w) => w.data.pillars.includes(id as never)),
+  getCollection('practices', (x) => x.data.pillar === id),
+  getCollection('usecases', (u) => u.data.hard.some((h) => h.pillar === id)),
+]);
+const all = (await getCollection('pillars')).sort((a, b) => a.data.order - b.data.order);
+const at = all.findIndex((x) => x.id === id);
+const prev = all[at - 1];
+const next = all[at + 1];
+---
+<Shell title={p.title} section="production" description={p.summary}>
+  <PageHead eyebrow="Production pillar" title={p.title} lede={p.summary}>
+    <ul class="chips on-ink-chips" style="margin-top:var(--s4)">
+      <li class="chip">{primary.length} field {primary.length === 1 ? 'pattern' : 'patterns'}</li>
+      <li class="chip">{p.checklist.length} checks</li>
+      {guides.length > 0 && <li class="chip">{guides.length} field {guides.length === 1 ? 'guide' : 'guides'}</li>}
+    </ul>
+  </PageHead>
+  <div class="wrap section pillar">
+    <nav class="toc" aria-label="On this page">
+      <a href="#field">What teams tell us</a><a href="#why">Why it happens</a><a href="#works">What works</a><a href="#checklist">Checklist</a><a href="#hands-on">Hands-on</a><a href="#learn">Microsoft Learn</a>
+    </nav>
+
+    <section aria-labelledby="field">
+      <h2 id="field">What teams tell us</h2>
+      {primary.length === 0 && <p>No anonymized field pattern is published for this pillar yet.</p>}
+      <div class="grid cols-2">
+        {primary.map((f) => (
+          <article class="callout seen" id={f.id}>
+            <p class="eyebrow"><span class="chip seen">{seenLabel(f.data.evidence)}</span> {f.data.stage}</p>
+            <h3>{f.data.title}</h3>
+            <blockquote><p>{f.data.quote}</p></blockquote>
+            <p><strong>Why:</strong> {f.data.why}</p>
+            <p><strong>What worked:</strong> {f.data.worked}</p>
+            <LearnList ids={f.data.learn} label={`Microsoft Learn sources for ${f.data.title}`} />
+          </article>
+        ))}
+      </div>
+      {secondary.length > 0 && (
+        <>
+          <h3>Also touches this pillar</h3>
+          <ul>{secondary.map((f) => <li><a href={url(`production/${f.data.pillar}/#${f.id}`)}>{f.data.title}</a></li>)}</ul>
+        </>
+      )}
+    </section>
+
+    <section aria-labelledby="why">
+      <h2 id="why">Why it happens</h2>
+      <p class="lede-text">{p.whyItHappens}</p>
+    </section>
+
+    <section aria-labelledby="works">
+      <h2 id="works">What works</h2>
+      <ol class="works">
+        {p.whatWorks.map((w) => <li><h3>{w.step}</h3><p>{w.detail}</p><LearnList ids={w.learn} label={`Microsoft Learn sources for ${w.step}`} /></li>)}
+      </ol>
+    </section>
+
+    <section aria-labelledby="checklist">
+      <h2 id="checklist">Checklist</h2>
+      <ul class="checklist">{p.checklist.map((c) => <li>{c}</li>)}</ul>
+      <p><a class="button secondary" href={url('production/#self-check')}>Score this pillar in the readiness self-check</a></p>
+    </section>
+
+    <section aria-labelledby="hands-on">
+      <h2 id="hands-on">Hands-on and further reading</h2>
+      <div class="grid cols-3">
+        {guides.map((g) => <article class="card"><p class="eyebrow">Field guide</p><h3><a class="stretched" href={url(`guides/${g.id}/`)}>{g.data.title}</a></h3><p>{g.data.summary}</p></article>)}
+        {workshops.map((w) => <article class="card"><p class="eyebrow">Workshop</p><h3><a class="stretched" href={url(`workshops/${w.id}/`)}>{w.data.title}</a></h3><p>{w.data.tagline}</p></article>)}
+        {samples.map((s) => <article class="card"><p class="eyebrow">{s.data.type}</p><h3><a href={url(`samples/#${s.id}`)}>{s.data.title}</a></h3><p>{s.data.summary}</p></article>)}
+        {practices.map((x) => <article class="card"><p class="eyebrow">Playbook practice {x.data.number}</p><h3><a class="stretched" href={url(`production/practices/#practice-${x.data.number}`)}>{x.data.title}</a></h3></article>)}
+        {posts.map((w) => <article class="card"><p class="eyebrow">From Kapil's posts on the Microsoft Foundry blog</p><h3><a class="stretched" href={w.data.url}>{w.data.title}</a></h3></article>)}
+      </div>
+      {usecases.length > 0 && (
+        <>
+          <h3>Use cases where this pillar decides go-live</h3>
+          <ul>{usecases.map((u) => <li><a href={url(`use-cases/${u.id}/`)}>{u.data.title}</a></li>)}</ul>
+        </>
+      )}
+    </section>
+
+    <section aria-labelledby="learn">
+      <h2 id="learn">Microsoft Learn</h2>
+      <LearnList ids={p.learn} label={`Microsoft Learn sources for ${p.title}`} />
+    </section>
+
+    <nav class="pager" aria-label="Other pillars">
+      {prev ? <a href={url(`production/${prev.id}/`)}>Previous: {prev.data.title}</a> : <span></span>}
+      <a href={url('production/')}>All pillars</a>
+      {next ? <a href={url(`production/${next.id}/`)}>Next: {next.data.title}</a> : <span></span>}
+    </nav>
+  </div>
+</Shell>
+
+<style>
+  .pillar section { margin-block-end: var(--s7); }
+  .toc { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-block-end: var(--s6); font-size: var(--step--1); }
+  .lede-text { font-size: var(--step-1); max-width: 65ch; }
+  blockquote { margin: var(--s3) 0; font-style: italic; }
+  .works { display: grid; gap: var(--s4); padding-inline-start: var(--s5); }
+  .works h3 { margin: 0; font-size: var(--step-1); }
+  .checklist { list-style: none; padding: 0; display: grid; gap: var(--s2); }
+  .checklist li { padding-inline-start: var(--s5); position: relative; }
+  .checklist li::before { content: '\2610'; position: absolute; inset-inline-start: 0; }
+  .pager { display: flex; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: var(--s4); }
+</style>

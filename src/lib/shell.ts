@@ -73,6 +73,8 @@ function render() {
 }
 
 async function openSearch() {
+  // Collapsing the menu hides a focused link; move focus to Menu first so the dialog returns focus there on close.
+  if (nav.contains(document.activeElement) && menu.offsetParent !== null) menu.focus();
   setMenu(false);
   query.value = '';
   dialog.showModal();
@@ -97,6 +99,38 @@ dialog.querySelector('.icon-button')!.addEventListener('click', () => dialog.clo
 dialog.addEventListener('click', (e) => {
   if (e.target === dialog) dialog.close();
 });
+// Close the palette before any navigation. Same-page results (glossary, FAQ, samples) also reveal and focus the target,
+// which a plain fragment link would leave hidden behind the modal.
+results.addEventListener('click', (e) => {
+  const link = (e.target as Element).closest('a');
+  if (!link) return;
+  dialog.close();
+  const target = new URL(link.href, location.href);
+  if (target.pathname !== location.pathname || !target.hash) return;
+  e.preventDefault();
+  if (location.hash !== target.hash) history.pushState(null, '', target.hash);
+  reveal(target.hash);
+});
+// Opens and focuses a fragment target: same-page search results, links from other pages (on load) and hash changes.
+// An FAQ answer is a <details>: it opens and its summary takes focus.
+function reveal(hash: string) {
+  if (!hash) return;
+  const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+  if (!el) return;
+  if (el instanceof HTMLDetailsElement) el.open = true;
+  const focusTarget = el instanceof HTMLDetailsElement ? el.querySelector('summary') ?? el : el;
+  if (focusTarget === el && !el.hasAttribute('tabindex')) el.tabIndex = -1;
+  el.scrollIntoView({ block: 'start' });
+  focusTarget.focus({ preventScroll: true });
+}
+reveal(location.hash);
+// Focus set while the page is still loading can be dropped, so check again once it has loaded.
+if (document.readyState !== 'complete') {
+  window.addEventListener('load', () => {
+    if (document.activeElement === document.body || !document.activeElement) reveal(location.hash);
+  }, { once: true });
+}
+window.addEventListener('hashchange', () => reveal(location.hash));
 query.addEventListener('input', render);
 dialog.querySelectorAll<HTMLButtonElement>('[data-suggest]').forEach((button) => {
   button.addEventListener('click', () => {

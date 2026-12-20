@@ -1,0 +1,84 @@
+---
+import { getCollection, getEntries, render, type CollectionEntry } from 'astro:content';
+import LearnList from '../../components/LearnList.astro';
+import PageHead from '../../components/PageHead.astro';
+import Shell from '../../layouts/Shell.astro';
+import { stageLabel } from '../../data/taxonomy';
+import { url } from '../../lib/routes';
+export async function getStaticPaths() {
+  return (await getCollection('usecases')).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props as { entry: CollectionEntry<'usecases'> };
+const u = entry.data;
+const [workshops, samples, pillars] = await Promise.all([getEntries(u.workshops), getEntries(u.samples), getCollection('pillars')]);
+const pillarTitle = (id: string) => pillars.find((p) => p.id === id)?.data.title ?? id;
+const related = (await getCollection('usecases')).filter((x) => x.id !== entry.id && x.data.pattern === u.pattern).slice(0, 3);
+const { Content } = await render(entry);
+const hasBody = Boolean(entry.body?.trim());
+// The use-case evidence record describes a production challenge, not a count of teams building this use case,
+// so the badge stays qualitative and any count is attached to the linked challenge itself.
+const challenge = u.evidence ? (await getCollection('patterns')).find((p) => p.data.evidence.source === u.evidence!.source) : undefined;
+const reportedBy = (e: NonNullable<typeof u.evidence>) =>
+  e.basis === 'qualitative' || e.count < 3 ? '' : e.basis === 'customers-at-least' ? `, reported by ${e.count} or more FSI teams` : `, reported by ${e.count} FSI teams`;
+---
+<Shell title={u.title} section="use-cases" description={u.summary}>
+  <PageHead eyebrow={u.pattern} title={u.title} lede={u.summary}>
+    <ul class="chips on-ink-chips" style="margin-top:var(--s4)"><li class="chip accent">{stageLabel(u.stages, u.crossStage)}</li>{u.segments.map((s) => <li class="chip">{s}</li>)}</ul>
+  </PageHead>
+  <div class="wrap section uc">
+    <section aria-labelledby="job">
+      <h2 id="job">The business problem</h2>
+      <p class="lede-text">{u.job}</p>
+      {u.evidence && <aside class="callout seen" data-seen><strong>Seen in the field</strong><p>FSI teams we work with are building this pattern. Details are anonymized.</p>{challenge && <p data-related-challenge>Related production challenge: <a href={url(`production/${challenge.data.pillar}/#${challenge.id}`)}>{challenge.data.title}</a>{reportedBy(challenge.data.evidence)}.</p>}</aside>}
+    </section>
+
+    <section aria-labelledby="built">
+      <h2 id="built">How it is built on Foundry</h2>
+      <ol class="uc-flow" aria-label="Pattern, step by step">
+        {u.built.map((b, i) => <li><span class="step-badge" aria-hidden="true">{i + 1}</span><strong>{b.step}</strong></li>)}
+      </ol>
+      <ol class="built">
+        {u.built.map((b) => <li><strong>{b.step}.</strong> {b.detail}<LearnList ids={b.learn} label={`Microsoft Learn sources for ${b.step}`} /></li>)}
+      </ol>
+      <h3>Capabilities used</h3>
+      <ul class="chips">{u.capabilities.map((c) => <li class="chip">{c}</li>)}</ul>
+    </section>
+
+    <section aria-labelledby="hard">
+      <h2 id="hard">What decides whether it reaches production</h2>
+      <ul class="grid cols-3 plain">
+        {u.hard.map((h) => <li class="card"><p>{h.text}</p><p class="meta"><a href={url(`production/${h.pillar}/`)}>{pillarTitle(h.pillar)} pillar</a></p></li>)}
+      </ul>
+    </section>
+
+    <section aria-labelledby="start">
+      <h2 id="start">Where to start</h2>
+      {workshops.length + samples.length === 0 ? (
+        <p>No public workshop or sample covers this pattern end to end yet. Start with <a href={url('start/')}>Start with Microsoft Foundry</a> and the pillars above.</p>
+      ) : (
+        <div class="grid cols-2">
+          {workshops.map((w) => <article class="card"><p class="eyebrow">Workshop</p><h3><a class="stretched" href={url(`workshops/${w.id}/`)}>{w.data.title}</a></h3><p>{w.data.tagline}</p></article>)}
+          {samples.map((s) => <article class="card"><p class="eyebrow">{s.data.type}</p><h3><a href={url(`samples/#${s.id}`)}>{s.data.title}</a></h3><p>{s.data.summary}</p></article>)}
+        </div>
+      )}
+      {hasBody && <div class="prose uc-body" data-usecase-body><Content /></div>}
+      <p class="meta">Workshops and samples use fictional customer, account and transaction data. Some samples also use public reference facts or measure usage in your own tenant. Deploying them creates billable Azure resources in your subscription.</p>
+    </section>
+
+    {related.length > 0 && (
+      <section aria-labelledby="related">
+        <h2 id="related">Related use cases</h2>
+        <ul>{related.map((r) => <li><a href={url(`use-cases/${r.id}/`)}>{r.data.title}</a></li>)}</ul>
+      </section>
+    )}
+  </div>
+</Shell>
+
+<style>
+  .uc section { margin-block-end: var(--s7); }
+  .lede-text { font-size: var(--step-1); max-width: 60ch; }
+  .uc-flow { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s3); margin-block: var(--s4); }
+  .uc-flow li { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s4); border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--surface); }
+  .uc-flow li:not(:last-child)::after { content: '\2192'; margin-inline-start: var(--s2); opacity: 0.7; }
+  .plain { list-style: none; padding: 0; }
+</style>

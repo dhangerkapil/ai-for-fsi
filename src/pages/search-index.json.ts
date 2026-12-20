@@ -1,5 +1,5 @@
-import { publishedResources, searchIndex } from '../lib/catalog';
+import { searchIndex } from '../lib/content';
 
 export async function GET() {
-  return Response.json(searchIndex(await publishedResources()));
+  return Response.json(await searchIndex());
 }

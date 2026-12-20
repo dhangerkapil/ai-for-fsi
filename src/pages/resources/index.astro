@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import LearnList from '../../components/LearnList.astro';
+import PageHead from '../../components/PageHead.astro';
+import Tabs from '../../components/Tabs.astro';
+import Shell from '../../layouts/Shell.astro';
+import { certificationSources, roleSources } from '../../lib/content';
+const [glossary, faq] = await Promise.all([getCollection('glossary'), getCollection('faq')]);
+
+const roles = roleSources;
+const topics = ['Data handling', 'Residency', 'Models', 'Costs', 'Workshops', 'This site'].filter((t) => faq.some((f) => f.data.topic === t));
+---
+<Shell title="Resources" section="resources" description="Microsoft Learn paths for architects, developers, data scientists, risk and compliance, FinOps and leaders, current certification guidance, a glossary of FSI and Foundry terms, and answers to common questions.">
+  <PageHead eyebrow="Resources" title="Learn paths, glossary and FAQ" />
+  <div class="wrap section">
+    <h2 id="learn-by-role">Learn by role</h2>
+    <Tabs label="Learn paths by role" tabs={roles}>
+      {roles.map((r, i) => <div role="tabpanel" id={`panel-${r.id}`} aria-labelledby={`tab-${r.id}`} tabindex="0" hidden={i !== 0}><p>{r.note}</p><LearnList ids={r.ids} label={`Learn sources for ${r.label}`} /></div>)}
+    </Tabs>
+    <h2 id="certifications">Certifications</h2>
+    <p>For developers building agents, Microsoft Learn lists the Azure AI Apps and Agents Developer Associate credential (exam AI-103). It covers developing agents and generative AI solutions with Python and Microsoft Foundry, plus vision, text analysis and information extraction; use its study guide to check exam coverage. The retirement register lists 30 June 2026 as the retirement date for AI-102 (Azure AI Engineer Associate), so check the register before you book any exam.</p>
+    <LearnList ids={certificationSources} label="Microsoft Learn sources for certifications" />
+    <h2 id="glossary">Glossary</h2>
+    <dl class="glossary">{glossary.sort((a, b) => a.data.term.localeCompare(b.data.term)).map((g) => <div id={`glossary-${g.id}`} tabindex="-1"><dt><strong>{g.data.term}</strong></dt><dd>{g.data.definition}{g.data.learn && <LearnList ids={[g.data.learn]} label={`Microsoft Learn source for ${g.data.term}`} />}</dd></div>)}</dl>
+    <h2 id="faq">FAQ</h2>
+    {topics.map((t) => <><h3>{t}</h3>{faq.filter((f) => f.data.topic === t).map((f) => <details id={`faq-${f.id}`}><summary>{f.data.question}</summary><p>{f.data.answer}</p><LearnList ids={f.data.learn} label="Microsoft Learn sources for this answer" /></details>)}</>)}
+  </div>
+</Shell>

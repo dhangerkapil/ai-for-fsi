@@ -1,0 +1,71 @@
+---
+// The Foundry stack as a layered architecture: security and governance frame everything, evaluation and observability
+// run beside every layer, and one request travels app, gateway, agent, tool, model with its control points lighting up.
+// The request plays once (about 4 s) and settles; under prefers-reduced-motion it renders in its settled state.
+// Under 600 px the same content renders as an HTML list so no text is scaled below 14 px.
+const amber = '#ffb900';
+const teal = '#3fd3dd';
+const blue = '#4ca6ff';
+const boxes = [
+  { id: 'gateway', x: 40, y: 122, w: 340, h: 52, label: 'AI gateway', notes: ['Identity · quotas · routing · chargeback'], color: blue },
+  { id: 'agents', x: 40, y: 188, w: 340, h: 60, label: 'Agents', notes: ['Prompt · hosted · Agent Framework workflows'], color: '#7bbdff' },
+  { id: 'knowledge', x: 40, y: 262, w: 163, h: 76, label: 'Knowledge', notes: ['Foundry IQ', 'Content Understanding'], color: blue },
+  { id: 'tools', x: 217, y: 262, w: 163, h: 76, label: 'Tools', notes: ['MCP · Toolbox', 'Web search'], color: blue },
+  { id: 'models', x: 40, y: 352, w: 340, h: 60, label: 'Models', notes: ['OpenAI · Claude · open models'], color: '#7bbdff' },
+];
+const checkpoints = [
+  { x: 355, y: 148, label: 'Identity', delay: 0.8 },
+  { x: 355, y: 218, label: 'Guardrail', delay: 1.5 },
+  { x: 355, y: 300, label: 'Permission', delay: 2.3 },
+  { x: 446, y: 382, label: 'Trace', delay: 3.3 },
+];
+const request = 'M355 40 V382 H446';
+const list = [
+  { label: 'Security and governance', note: 'Entra ID, private networking and guardrails around every layer', color: amber },
+  { label: 'AI gateway', note: 'Identity, quotas, routing and chargeback', color: blue },
+  { label: 'Agents', note: 'Prompt agents, hosted agents and Agent Framework workflows', color: '#7bbdff' },
+  { label: 'Knowledge and tools', note: 'Foundry IQ, Content Understanding, MCP, Toolbox and web search', color: blue },
+  { label: 'Models', note: 'OpenAI, Claude and open models', color: '#7bbdff' },
+  { label: 'Evaluation and observability', note: 'Evaluators, traces and red teaming beside every layer', color: teal },
+];
+---
+<figure class="stack" aria-labelledby="stack-caption">
+  <svg class="stack-diagram" viewBox="0 0 520 470" role="img" aria-labelledby="stack-title">
+    <title id="stack-title">Microsoft Foundry for FSI as a layered architecture: security and governance frame an AI gateway, agents, knowledge and tools, and models, with evaluation and observability beside every layer. A request passes identity, guardrail, permission and trace checkpoints.</title>
+    <defs>
+      <linearGradient id="box-fill" x1="0" x2="1"><stop offset="0" stop-color="#0f2748" /><stop offset="1" stop-color="#0b1a33" /></linearGradient>
+      <linearGradient id="rail-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c2f3a" /><stop offset="1" stop-color="#0b1a33" /></linearGradient>
+    </defs>
+    <rect x="311" y="6" width="88" height="34" rx="17" fill="#13294a" stroke={blue} stroke-opacity="0.6" />
+    <text x="355" y="28" text-anchor="middle" class="s-label" font-size="14">Your app</text>
+    <rect x="10" y="56" width="500" height="404" rx="22" fill="none" stroke={amber} stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="7 6" />
+    <text x="30" y="86" class="s-label" font-size="16" fill={amber}>Security and governance</text>
+    <text x="30" y="106" class="s-note" font-size="13">Entra ID · private networking · guardrails</text>
+    {boxes.map((b) => (
+      <g>
+        <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="12" fill="url(#box-fill)" stroke={b.color} stroke-opacity="0.55" />
+        <rect x={b.x} y={b.y} width="5" height={b.h} rx="2.5" fill={b.color} />
+        <text x={b.x + 18} y={b.y + 24} class="s-label" font-size="15">{b.label}</text>
+        {b.notes.map((n, i) => <text x={b.x + 18} y={b.y + 43 + i * 17} class="s-note" font-size="12.5">{n}</text>)}
+      </g>
+    ))}
+    <rect x="396" y="122" width="100" height="290" rx="12" fill="url(#rail-fill)" stroke={teal} stroke-opacity="0.6" />
+    <text x="446" y="146" text-anchor="middle" class="s-label" font-size="14">Evaluation</text>
+    <text x="446" y="164" text-anchor="middle" class="s-label" font-size="14">and</text>
+    <text x="446" y="182" text-anchor="middle" class="s-label" font-size="14">observability</text>
+    {['Evaluators', 'Traces', 'Red teaming'].map((t, i) => <text x="446" y={222 + i * 26} text-anchor="middle" class="s-note" font-size="12.5">{t}</text>)}
+    {[148, 218, 300, 382].map((y) => <line x1="380" y1={y} x2="396" y2={y} stroke={teal} stroke-opacity="0.5" stroke-dasharray="3 3" />)}
+    <path class="s-route" d={request} fill="none" stroke={teal} stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="4 5" />
+    {checkpoints.map((c, i) => (
+      <g class="s-check" style={`--d:${c.delay}s`}>
+        <circle cx={c.x} cy={c.y} r="11" fill="#06101f" stroke={amber} stroke-width="2" />
+        <text x={c.x} y={c.y + 4.5} text-anchor="middle" class="s-num" font-size="13">{i + 1}</text>
+      </g>
+    ))}
+    <circle class="s-packet" r="6" fill="#ffffff" style={`offset-path: path('${request}')`} />
+  </svg>
+  <ol class="stack-list">
+    {list.map((l) => <li style={`--rail:${l.color}`}><strong>{l.label}</strong><span>{l.note}</span></li>)}
+  </ol>
+  <figcaption id="stack-caption">Security and governance frame every layer. Each request passes four numbered checkpoints your risk team can inspect: {checkpoints.map((c, i) => <><span class="cp"><span class="cp-n" aria-hidden="true">{i + 1}</span>{c.label.toLowerCase()}</span>{i < 2 ? ', ' : i === 2 ? ' and ' : '.'}</>)}</figcaption>
+</figure>

@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import FilterBar from '../../components/FilterBar.astro';
+import PageHead from '../../components/PageHead.astro';
+import Shell from '../../layouts/Shell.astro';
+import { capabilities, segments, stageLabel, stageNames, stages } from '../../data/taxonomy';
+import { url } from '../../lib/routes';
+const usecases = (await getCollection('usecases')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+const patterns = [...new Set(usecases.map((u) => u.data.pattern))].sort();
+const usedCapabilities = capabilities.filter((c) => usecases.some((u) => u.data.capabilities.includes(c)));
+const assets = (u: (typeof usecases)[number]) => (u.data.workshops.length || u.data.samples.length ? 'Workshop or sample' : 'Guidance only');
+---
+<Shell title="Use cases" section="use-cases" description="Use-case patterns financial services teams are building on Microsoft Foundry, filterable by segment, pattern, capability, maturity stage and available asset.">
+  <PageHead eyebrow="Use cases" title="What FSI teams are building" lede={`${usecases.length} anonymized patterns, each mapped to Foundry building blocks, the production pillars that decide whether it ships, and a place to start.`} />
+  <div class="wrap section">
+    <FilterBar label="Filter use cases" target="[data-usecase]" groups={[
+      { id: 'segment', legend: 'Line of business', options: [...segments] },
+      { id: 'pattern', legend: 'Pattern', options: patterns },
+      { id: 'capability', legend: 'Foundry capability', options: usedCapabilities },
+      { id: 'stage', legend: 'Maturity stage', options: stages.map((s) => stageNames[s]) },
+      { id: 'asset', legend: 'Asset available', options: ['Workshop or sample', 'Guidance only'] },
+    ]} />
+    <div class="grid cols-3" style="margin-top:var(--s5)">
+      {usecases.map((u) => (
+        <article class="card" id={u.id} data-usecase
+          data-filter-segment={u.data.segments.join('|')}
+          data-filter-pattern={u.data.pattern}
+          data-filter-capability={u.data.capabilities.join('|')}
+          data-filter-stage={u.data.stages.map((s) => stageNames[s]).join('|')}
+          data-filter-asset={assets(u)}>
+          <p class="eyebrow">{u.data.pattern}</p>
+          <h2 style="font-size:var(--step-1)"><a class="stretched" href={url(`use-cases/${u.id}/`)}>{u.data.title}</a></h2>
+          <p>{u.data.summary}</p>
+          <ul class="chips">
+            <li class="chip accent">{stageLabel(u.data.stages, u.data.crossStage)}</li>
+            {u.data.evidence && <li class="chip seen">Seen in the field</li>}
+            {u.data.segments.map((s) => <li class="chip">{s}</li>)}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </div>
+</Shell>

@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import FilterBar from '../../components/FilterBar.astro';
+import PageHead from '../../components/PageHead.astro';
+import RepoFigure from '../../components/RepoFigure.astro';
+import Shell from '../../layouts/Shell.astro';
+import { capabilities, segments } from '../../data/taxonomy';
+import { url } from '../../lib/routes';
+const samples = (await getCollection('samples')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+const types = [...new Set(samples.map((s) => s.data.type))].sort();
+const caps = capabilities.filter((c) => samples.some((s) => s.data.capabilities.includes(c)));
+const levels = [...new Set(samples.map((s) => s.data.level))].sort();
+const usecases = await getCollection('usecases');
+const usedBy = (id: string) => usecases.filter((u) => u.data.samples.some((s) => s.id === id));
+---
+<Shell title="Samples and tools" section="samples" description="Working samples, demos and tools for financial services teams on Microsoft Foundry, with what each does and doesn't do.">
+  <PageHead eyebrow="Samples" title="Samples, demos and tools" lede="Working code you can deploy into your own subscription. Use fictional customer, account and transaction data; the batch Web IQ sample looks up public facts, and the usage metering tool reads usage and charges in your own tenant. Deploying creates billable Azure resources." />
+  <div class="wrap section">
+    <FilterBar label="Filter samples" target="[data-sample]" groups={[
+      { id: 'type', legend: 'Type', options: types },
+      { id: 'segment', legend: 'Line of business', options: [...segments] },
+      { id: 'capability', legend: 'Foundry capability', options: caps },
+      { id: 'level', legend: 'Level', options: levels },
+    ]} />
+    <div class="sample-list">
+      {samples.map((s) => (
+        <article class="card sample" id={s.id} data-sample data-filter-type={s.data.type} data-filter-segment={s.data.segments.join('|')} data-filter-capability={s.data.capabilities.join('|')} data-filter-level={s.data.level}>
+          <p class="eyebrow">{s.data.type} · Level {s.data.level}{s.data.status === 'being-updated' && ' · Being updated'}</p>
+          <h2>{s.data.title}</h2>
+          <p class="summary">{s.data.summary}</p>
+          <RepoFigure repo={s.data.repo} />
+          <div class="grid cols-2">
+            <div><h3>What it does</h3><ul>{s.data.does.map((d) => <li>{d}</li>)}</ul></div>
+            <div><h3>What it doesn't do</h3><ul>{s.data.doesNot.map((d) => <li>{d}</li>)}</ul></div>
+          </div>
+          <details><summary>Prerequisites and cost</summary><ul>{s.data.prerequisites.map((p) => <li>{p}</li>)}</ul><p><strong>Cost:</strong> {s.data.cost}</p></details>
+          <ul class="chips">{s.data.capabilities.map((c) => <li class="chip">{c}</li>)}</ul>
+          {usedBy(s.id).length > 0 && <p class="meta">Use cases: {usedBy(s.id).map((u, i) => <>{i > 0 && ', '}<a href={url(`use-cases/${u.id}/`)}>{u.data.title}</a></>)}</p>}
+          <p class="actions"><a class="button primary" href={s.data.startHere}>Open the repository</a> <span class="meta">Last reviewed <time datetime={s.data.reviewed}>{s.data.reviewed}</time></span></p>
+        </article>
+      ))}
+    </div>
+  </div>
+</Shell>
+
+<style>
+  .sample-list { display: grid; gap: var(--s5); margin-top: var(--s5); }
+  .sample h2 { font-size: var(--step-2); margin-block: var(--s2); }
+  .sample h3 { font-size: var(--step-0, 1rem); }
+  .summary { font-size: var(--step-1); max-width: 70ch; }
+  details { margin-block: var(--s3); }
+  summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+</style>

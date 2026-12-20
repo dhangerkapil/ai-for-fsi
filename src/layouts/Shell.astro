@@ -1,29 +1,24 @@
 ---
-import { Menu, Moon, Search, Sun, X, ArrowUpRight } from 'lucide-react';
-import { base } from '../lib/routes';
+import { ArrowUpRight, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { base, disclaimer, nav, url, type Section } from '../lib/routes';
 import '../styles/site.css';
 
 interface Props {
   title: string;
   description: string;
-  section?: 'cases' | 'workshops' | 'about';
+  section?: Section;
   canonical?: string;
-  context?: string;
+  noindex?: boolean;
 }
 
-const { title, description, section, canonical = Astro.url.pathname, context = base } = Astro.props;
-const guide = 'Microsoft AI for Financial Services';
-const fullTitle = title === guide ? title : `${title} | ${guide}`;
-const url = new URL(canonical, Astro.site);
-const website = { '@type': 'WebSite', name: guide, url: new URL(base, Astro.site) };
-const metadata = { '@context': 'https://schema.org', '@type': 'WebPage', isPartOf: website, name: fullTitle, url, description, inLanguage: 'en' };
-const mainLink = section === 'cases' ? '' : context;
-const nav = [
-  { label: 'Cases', url: `${mainLink}#cases`, id: 'cases' },
-  { label: 'Workshops & labs', url: `${base}workshops/`, id: 'workshops' },
-  { label: 'Architecture', url: `${mainLink}#architecture`, id: 'architecture' },
-  { label: 'Pilot review', url: `${mainLink}#pilot-review`, id: 'pilot-review' },
-];
+const { title, description, section, canonical = Astro.url.pathname, noindex = false } = Astro.props;
+const siteName = 'AI for FSI';
+const fullTitle = section === 'home' ? `${siteName}: Microsoft Foundry for financial services` : `${title} | ${siteName}`;
+const pageUrl = new URL(canonical, Astro.site);
+const metadata = {
+  '@context': 'https://schema.org', '@type': 'WebPage', name: fullTitle, url: pageUrl, description, inLanguage: 'en',
+  isPartOf: { '@type': 'WebSite', name: siteName, url: new URL(base, Astro.site) },
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -32,89 +27,30 @@ const nav = [
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <script is:inline>
       (() => {
-        const param = new URLSearchParams(window.location.search).get("scoutTheme");
-        const theme =
-          param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-        document.documentElement.setAttribute("data-theme", theme);
+        let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        try {
+          const saved = localStorage.getItem('fsi:theme');
+          if (saved === 'light' || saved === 'dark') theme = saved;
+        } catch {}
+        const forced = new URLSearchParams(location.search).get('theme');
+        if (forced === 'light' || forced === 'dark') theme = forced;
+        document.documentElement.dataset.theme = theme;
       })();
     </script>
-    <script is:inline>
-      try {
-        const saved = localStorage.getItem('fsi:theme');
-        if (!new URLSearchParams(location.search).has('scoutTheme') && (saved === 'light' || saved === 'dark')) {
-          document.documentElement.dataset.theme = saved;
-        }
-      } catch (error) {
-        console.warn('Theme preference is unavailable in this browser.', error);
-      }
-    </script>
-    <style is:global is:inline>
-      :root {
-        color-scheme: light;
-        --cp-bg: #f7f4ef;
-        --cp-bg-elevated: #fcfbf8;
-        --cp-surface: #ffffff;
-        --cp-surface-soft: #f5f5f5;
-        --cp-border: #dedede;
-        --cp-border-strong: #919191;
-        --cp-text: #242424;
-        --cp-text-muted: #5c5c5c;
-        --cp-text-soft: #6f6f6f;
-        --cp-accent: #b11f4b;
-        --cp-accent-hover: #9a1a41;
-        --cp-accent-soft: rgba(177, 31, 75, 0.08);
-        --cp-accent-fg: #ffffff;
-        --cp-success: #16a34a;
-        --cp-danger: #dc2626;
-        --cp-warning: #f59e0b;
-        --cp-link: #0078d4;
-        --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
-        --cp-overlay: rgba(255, 255, 255, 0.8);
-        --cp-panel: rgba(255, 255, 255, 0.86);
-        --cp-panel-strong: rgba(255, 255, 255, 0.96);
-        --cp-sheen: rgba(255, 255, 255, 0.55);
-        --cp-highlight: rgba(177, 31, 75, 0.12);
-      }
-      html[data-theme="dark"] {
-        color-scheme: dark;
-        --cp-bg: #3d3b3a;
-        --cp-bg-elevated: #343231;
-        --cp-surface: #292929;
-        --cp-surface-soft: #2e2e2e;
-        --cp-border: #474747;
-        --cp-border-strong: #5f5f5f;
-        --cp-text: #dedede;
-        --cp-text-muted: #919191;
-        --cp-text-soft: #b0b0b0;
-        --cp-accent: #fd8ea1;
-        --cp-accent-hover: #fb7b91;
-        --cp-accent-soft: rgba(253, 142, 161, 0.14);
-        --cp-accent-fg: #1a1a1a;
-        --cp-success: #4ade80;
-        --cp-danger: #f87171;
-        --cp-warning: #fbbf24;
-        --cp-link: #4da6ff;
-        --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
-        --cp-overlay: rgba(41, 41, 41, 0.88);
-        --cp-panel: rgba(41, 41, 41, 0.72);
-        --cp-panel-strong: rgba(41, 41, 41, 0.96);
-        --cp-sheen: rgba(255, 255, 255, 0.04);
-        --cp-highlight: rgba(253, 142, 161, 0.12);
-      }
-    </style>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#06101f" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={url} />
+    <meta property="og:url" content={pageUrl} />
     <meta property="og:image" content={new URL(`${base}social.png`, Astro.site)} />
-    <meta property="og:image:alt" content="Where should AI step in? Interactive cases for Banking, Capital Markets and Insurance." />
+    <meta property="og:image:alt" content="AI for FSI, an independent community resource. Headline: Build AI agents your risk team can approve. Beside it, a layered stack of AI gateway, agents, knowledge and tools, and models inside a security and governance frame, with evaluation alongside." />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="canonical" href={url} />
-    {section ? <script type="application/ld+json" set:html={JSON.stringify(metadata).replaceAll('<', '\\u003c')} /> : <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={pageUrl} />
+    {noindex ? <meta name="robots" content="noindex" /> : <script type="application/ld+json" set:html={JSON.stringify(metadata).replaceAll('<', '\\u003c')} />}
     <link rel="icon" type="image/svg+xml" href={`${base}mark.svg`} />
   </head>
   <body>
@@ -122,25 +58,29 @@ const nav = [
     <header class="masthead">
       <div class="wrap header-row">
         <a class="brand" href={base}>
-          <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
-            <path fill="currentColor" d="M2 10 20 1l18 9-18 9zm0 4 7 3.5V32l-7-3.5zm10 5 7 3.5V38l-7-3.5zm10 3.5L38 14v7l-9 4.8V29l7-3.6v7L22 39Z"/>
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+            <defs><linearGradient id="mark-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ca6ff"/><stop offset="1" stop-color="#00b7c3"/></linearGradient></defs>
+            <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#mark-g)"/>
+            <path d="M9 21.5 16 9l7 12.5M11.6 17h8.8" fill="none" stroke="#04121f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span><strong>Microsoft AI</strong> <span>Financial Services</span></span>
+          <span>AI for FSI<small>Microsoft Foundry field hub</small></span>
         </a>
         <nav id="sections" aria-label="Main">
-          {nav.map(({ label, url, id }) => (
-            <a href={url} data-nav={id} aria-current={section === id ? 'page' : undefined}>{label}</a>
+          {nav.map(({ id, label, href }) => (
+            <a href={href} aria-current={section === id ? 'page' : undefined}>{label}</a>
           ))}
+          <a class="menu-only" href={url('writing/')} aria-current={section === 'writing' ? 'page' : undefined}>Writing</a>
+          <a class="menu-only" href={url('about/')} aria-current={section === 'about' ? 'page' : undefined}>About</a>
         </nav>
         <div class="utilities">
-          <button class="search-open" type="button" aria-label="Search cases and workshops" aria-keyshortcuts="/ Control+k Meta+k">
-            <Search size={18} /><span>Search</span><kbd aria-hidden="true">/</kbd>
+          <button class="search-open" type="button" aria-keyshortcuts="/ Control+K Meta+K">
+            <Search size={17} aria-hidden="true" /><span>Search</span><kbd aria-hidden="true">Ctrl K</kbd>
           </button>
-          <button class="icon-button mode" type="button" aria-label="Switch color theme" aria-pressed="false" title="Switch color theme">
-            <Moon size={20} className="moon"/><Sun size={21} className="sun"/>
+          <button class="icon-button mode" type="button" aria-label="Dark theme" aria-pressed="false">
+            <Moon size={18} className="moon" aria-hidden="true" /><Sun size={18} className="sun" aria-hidden="true" />
           </button>
           <button class="icon-button mobile-menu" type="button" aria-controls="sections" aria-expanded="false" aria-label="Menu">
-            <Menu size={23} />
+            <Menu size={20} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -149,30 +89,35 @@ const nav = [
     <footer class="site-footer">
       <div class="wrap footer-row">
         <div>
-          <strong>Microsoft AI for Financial Services</strong>
-          <p>Independent guide, not an official Microsoft site. Synthetic examples only. No live model or financial advice.</p>
+          <strong>AI for FSI</strong>
+          <p>{disclaimer}</p>
         </div>
-        <nav aria-label="More information">
-          <a href={`${base}about/`}>Method & sources</a>
-          <a href="https://learn.microsoft.com/en-us/azure/foundry/">Microsoft Learn <ArrowUpRight size={14}/></a>
-          <a href={`${base}about/#privacy`}>Privacy</a>
+        <nav aria-label="Site">
+          <a href={url('writing/')}>Writing</a>
+          <a href={url('about/')}>About and contributing</a>
+          <a href={url('about/#changelog')}>What's new</a>
+        </nav>
+        <nav aria-label="Elsewhere">
+          <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">Microsoft Foundry on Learn <ArrowUpRight size={14} aria-hidden="true" /></a>
+          <a href="https://github.com/dhangerkapil">Kapil on GitHub <ArrowUpRight size={14} aria-hidden="true" /></a>
         </nav>
       </div>
     </footer>
-    <dialog id="search-dialog" aria-label="Search the field guide" data-index={`${base}search-index.json`}>
+    <dialog id="search-dialog" aria-label="Search the site" data-index={`${base}search-index.json`}>
       <div class="search-bar">
-        <Search size={22} />
-        <input id="search-query" type="search" aria-label="Search terms" placeholder="Search cases, workshops and guides" maxlength="120" autocomplete="off" />
-        <button type="button" class="icon-button" aria-label="Close search"><X size={20}/></button>
+        <Search size={20} aria-hidden="true" />
+        <input id="search-query" type="search" aria-label="Search terms" placeholder="Search workshops, use cases, guides and practices" maxlength="120" autocomplete="off" />
+        <button type="button" class="icon-button" aria-label="Close search"><X size={18} aria-hidden="true" /></button>
       </div>
       <div class="search-suggestions">
-        {['KYC', 'Settlement', 'FNOL', 'Model risk', 'Cost'].map(q => <button type="button" data-suggest={q}>{q}</button>)}
+        {['429', 'Gateway', 'Evaluation', 'Hosted agents', 'Cost'].map((q) => <button type="button" data-suggest={q}>{q}</button>)}
       </div>
       <p class="search-count" aria-live="polite"></p>
       <div class="search-results"></div>
     </dialog>
     <script>
       import '../lib/shell';
+      import '../lib/widgets';
     </script>
   </body>
 </html>

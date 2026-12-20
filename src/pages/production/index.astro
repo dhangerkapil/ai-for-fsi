@@ -1,0 +1,275 @@
+---
+import { getCollection } from 'astro:content';
+import PageHead from '../../components/PageHead.astro';
+import Radar from '../../components/Radar.astro';
+import Shell from '../../layouts/Shell.astro';
+import { pillarFamilies } from '../../data/taxonomy';
+import { url } from '../../lib/routes';
+const [pillars, paths, patterns, guides, workshops] = await Promise.all([getCollection('pillars'), getCollection('paths'), getCollection('patterns'), getCollection('guides'), getCollection('workshops')]);
+pillars.sort((a, b) => a.data.order - b.data.order);
+const order = ['1', '2', '3', 'scale'];
+paths.sort((a, b) => order.indexOf(a.data.stage) - order.indexOf(b.data.stage));
+const hrefFor = (href: string) => (/^https?:/.test(href) ? href : url(href));
+const axes = pillarFamilies.map((f) => ({ label: f.label, value: 0 }));
+const countFor = (id: string) => patterns.filter((p) => p.data.pillar === id).length;
+const guideTitle = Object.fromEntries(guides.map((g) => [g.id, g.data.title]));
+const model = pillars.map((p) => ({
+  id: p.id, title: p.data.title,
+  family: pillarFamilies.findIndex((f) => (f.pillars as readonly string[]).includes(p.id)),
+  questions: p.data.selfCheck.map((q) => ({ id: `${p.id}.${q.id}`, question: q.question, fix: q.fix })),
+  guides: p.data.guides.map((g) => ({ title: guideTitle[g.id] ?? g.id, href: url(`guides/${g.id}/`) })),
+  workshops: workshops.filter((w) => (w.data.pillars as readonly string[]).includes(p.id)).map((w) => ({ title: w.data.title, href: url(`workshops/${w.id}/`) })),
+  href: url(`production/${p.id}/`),
+}));
+const totalQuestions = model.reduce((n, p) => n + p.questions.length, 0);
+---
+<Shell title="From pilot to production" section="production" description="The maturity path, production pillars, readiness self-check, playbook and reference architecture for FSI teams on Microsoft Foundry.">
+  <PageHead eyebrow="Production" title="From pilot to production" lede="What stops FSI pilots reaching production, and what works: the maturity path, fourteen pillars, a readiness self-check, the playbook and a reference architecture." />
+  <div class="wrap section prod">
+    <nav class="toc no-print" aria-label="On this page"><a href="#path">Maturity path</a><a href="#pillars">Pillars</a><a href="#self-check">Readiness self-check</a><a href="#launch">Launch checklist</a><a href="#more">Playbook and architecture</a></nav>
+
+    <section aria-labelledby="path" class="no-print">
+      <h2 id="path">The maturity path</h2>
+      <p>FSI teams that reach production tend to follow the same order. Don't start stage 3 until stage 1 holds.</p>
+      <div class="grid cols-2">
+        {paths.map((p) => (
+          <section id={p.id} class={`card path${p.data.stage === '3' ? ' gated' : ''}`} aria-labelledby={`${p.id}-h`}>
+            <p class="eyebrow">{p.data.label}</p>
+            <h3 id={`${p.id}-h`}>{p.data.title}</h3>
+            <p>{p.data.summary}</p>
+            <ol class="path-steps">{p.data.steps.map((s) => <li><span class="chip">{s.kind}</span> <a href={hrefFor(s.href)}>{s.title}</a></li>)}</ol>
+            <p class="gate-marker">{p.data.gate}</p>
+          </section>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="pillars" class="no-print">
+      <h2 id="pillars">Production pillars</h2>
+      <p>Each pillar collects anonymized field patterns, what works, a checklist, hands-on links and verified Microsoft Learn sources.</p>
+      <ul class="grid cols-3 plain">
+        {pillars.map((p) => (
+          <li class="card">
+            <h3 style="font-size:var(--step-1)"><a class="stretched" href={url(`production/${p.id}/`)}>{p.data.title}</a></h3>
+            <p>{p.data.summary}</p>
+            <p class="meta"><span>{countFor(p.id)} field {countFor(p.id) === 1 ? 'pattern' : 'patterns'}</span><span>{p.data.checklist.length} checks</span></p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="self-check" class="self-check" data-self-check>
+      <h2 id="self-check">Readiness self-check</h2>
+      <p>{totalQuestions} questions across {pillars.length} pillars. Answer yes, partly or no. Your answers stay in this browser, saved in local storage. When you change an answer the page address records it too, and Copy share link gives you a link to these answers. Opening this page or another link to it never adds your saved answers to the address. Nothing is sent anywhere.</p>
+      <div class="sc-layout">
+        <form class="sc-form" onsubmit="return false" aria-label="Readiness questions">
+          {model.map((p) => (
+            <details class="sc-pillar" data-pillar={p.id}>
+              <summary><span>{p.title}</span> <span class="sc-score" data-score-for={p.id}>Not answered</span></summary>
+              {p.questions.map((q) => (
+                <fieldset>
+                  <legend>{q.question}</legend>
+                  <div class="choices">{['yes', 'partly', 'no'].map((v) => <label><input type="radio" name={q.id} value={v} /> {v[0].toUpperCase() + v.slice(1)}</label>)}</div>
+                </fieldset>
+              ))}
+            </details>
+          ))}
+        </form>
+        <div class="sc-result">
+          <Radar axes={axes} title="Your readiness across seven pillar families"><figcaption>Scores: yes counts 1, partly 0.5, no or unanswered 0.</figcaption></Radar>
+          <p class="sc-status" role="status" aria-live="polite">0 of {totalQuestions} answered.</p>
+          <div class="sc-plan"></div>
+          <div class="actions">
+            <button type="button" class="button primary" data-download disabled>Download plan as Markdown</button>
+            <button type="button" class="button secondary" data-share disabled>Copy share link</button>
+            <button type="button" class="button secondary" data-print>Print</button>
+            <button type="button" class="button secondary" data-reset>Clear answers</button>
+          </div>
+        </div>
+      </div>
+      <script type="application/json" id="self-check-model" set:html={JSON.stringify({ model, families: pillarFamilies.map((f) => f.label) })}></script>
+    </section>
+
+    <section aria-labelledby="launch" class="no-print">
+      <h2 id="launch">Launch checklist</h2>
+      <ul class="checklist">
+        <li>Model calls go through a gateway with managed identity and private endpoints (<a href={url('production/security-networking/')}>security and networking</a>).</li>
+        <li>Load and forced-429 tests prove spillover, failover and retries (<a href={url('guides/throughput-and-429s/')}>throughput guide</a>).</li>
+        <li>Cost is attributed per app or team and reconciled against the bill (<a href={url('production/cost-billing/')}>cost and billing</a>).</li>
+        <li>A golden set, evaluators and thresholds are agreed with risk and pass on the candidate (<a href={url('production/evaluation-quality/')}>evaluation and quality</a>).</li>
+        <li>The five release checks pass on the candidate, with evidence retained (<a href={url('production/practices/#release-checks')}>release checks</a>).</li>
+        <li>Traces, dashboards and alerts exist, with an owner and a runbook (<a href={url('production/observability-operations/')}>observability and operations</a>).</li>
+        <li>Model versions are pinned and a retirement plan exists (<a href={url('production/model-lifecycle/')}>model and API lifecycle</a>).</li>
+        <li>A named owner signs the go-live decision, with residual risks accepted in writing (<a href={url('production/governance-risk/')}>governance, risk and compliance</a>).</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="more" class="no-print">
+      <h2 id="more">Playbook and reference architecture</h2>
+      <div class="grid cols-2">
+        <article class="card"><p class="eyebrow">From Kapil's posts on the Microsoft Foundry blog</p><h3><a class="stretched" href={url('production/practices/')}>The production playbook</a></h3><p>Fourteen practices, five release checks and seven evidence gates for multi-agent systems.</p></article>
+        <article class="card"><p class="eyebrow">Kapil's synthesis from public guidance</p><h3><a class="stretched" href={url('production/architecture/')}>Reference architecture</a></h3><p>The minimum viable FSI model-serving baseline, how knowledge and agents layer on top, and four platform patterns.</p></article>
+      </div>
+    </section>
+  </div>
+</Shell>
+
+<style>
+  .prod > section { margin-block-end: var(--s8, 4rem); }
+  .toc { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-block-end: var(--s6); font-size: var(--step--1); }
+  .plain { list-style: none; padding: 0; }
+  .path.gated { border-top: 4px solid var(--amber); }
+  .sc-layout { display: grid; gap: var(--s6); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1000px) { .sc-layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .sc-result { position: sticky; top: var(--s6); align-self: start; } }
+  .sc-pillar { border: 1px solid var(--border); border-radius: var(--r-md); margin-block-end: var(--s3); background: var(--surface); }
+  .sc-pillar summary { cursor: pointer; padding: var(--s3) var(--s4); display: flex; justify-content: space-between; gap: var(--s3); font-weight: 600; min-height: 44px; align-items: center; }
+  .sc-pillar fieldset { border: 0; border-top: 1px solid var(--border); margin: 0; padding: var(--s3) var(--s4); }
+  .sc-score { font-weight: 400; color: var(--text-muted); font-size: var(--step--1); white-space: nowrap; }
+  .choices { display: flex; flex-wrap: wrap; gap: var(--s4); }
+  .choices label { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; }
+  .sc-status { font-weight: 600; }
+  .checklist { display: grid; gap: var(--s2); }
+  .print-only { display: none; }
+  .sc-result { scroll-margin-top: var(--s8, 4rem); }
+  .sc-plan h3 { font-size: var(--step-1); margin-block: var(--s4) var(--s2); }
+  .sc-plan h4 { font-size: var(--step-0, 1rem); margin-block: var(--s3) var(--s1); }
+  .sc-plan .sc-meta { color: var(--text-muted); font-size: var(--step--1); margin: 0; }
+  @media print {
+    .no-print, .sc-form, .actions, :global(.masthead), :global(.site-footer), :global(.skip) { display: none !important; }
+    .print-only { display: block; }
+    .sc-layout { display: block; }
+    .sc-result { position: static; }
+  }
+</style>
+
+<script>
+  type Q = { id: string; question: string; fix: string };
+  type Link = { title: string; href: string };
+  type P = { id: string; title: string; family: number; questions: Q[]; guides: Link[]; workshops: Link[]; href: string };
+  const root = document.querySelector<HTMLElement>('[data-self-check]');
+  if (root) {
+    const { model, families } = JSON.parse(document.getElementById('self-check-model')!.textContent!) as { model: P[]; families: string[] };
+    const form = root.querySelector<HTMLFormElement>('.sc-form')!;
+    const download = root.querySelector<HTMLButtonElement>('[data-download]')!;
+    const share = root.querySelector<HTMLButtonElement>('[data-share]')!;
+    const status = root.querySelector<HTMLElement>('.sc-status')!;
+    const key = 'fsi:self-check';
+    const weight: Record<string, number> = { yes: 1, partly: 0.5, no: 0 };
+    const total = model.reduce((n, p) => n + p.questions.length, 0);
+    const answers = (): Record<string, string> => Object.fromEntries(Array.from(form.querySelectorAll<HTMLInputElement>('input:checked')).map((i) => [i.name, i.value]));
+    const pillarScore = (p: P, a: Record<string, string>) => p.questions.reduce((s, q) => s + (weight[a[q.id]] ?? 0), 0) / p.questions.length;
+    const size = 360, c = size / 2, r = c - 40;
+    const point = (i: number, v: number) => { const ang = (Math.PI * 2 * i) / families.length - Math.PI / 2; return `${c + Math.cos(ang) * r * v},${c + Math.sin(ang) * r * v}`; };
+    const encode = (a: Record<string, string>) => Object.entries(a).map(([k, v]) => `${k}=${v[0]}`).join(';');
+    const decode = (s: string) => Object.fromEntries(s.split(';').filter(Boolean).map((x) => { const [k, v] = x.split('='); return [k, ({ y: 'yes', p: 'partly', n: 'no' } as Record<string, string>)[v] ?? '']; }));
+    const abs = (href: string) => new URL(href, location.href).href;
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
+    const linkItem = (label: string, l: Link) => { const li = el('li'); const a = el('a', `${label}: ${l.title}`); a.href = l.href; li.append(a); return li; };
+    let plan = '';
+
+    // Rendering updates the page only. It never writes the address or storage, so restoring answers can't change a link.
+    const render = () => {
+      const a = answers();
+      const scores = model.map((p) => {
+        const asked = p.questions.filter((q) => a[q.id]);
+        const no = asked.filter((q) => a[q.id] === 'no').length, partly = asked.filter((q) => a[q.id] === 'partly').length;
+        const answeredScore = asked.length ? asked.reduce((t, q) => t + weight[a[q.id]], 0) / asked.length : 0;
+        return { p, score: pillarScore(p, a), answered: asked.length, no, partly, answeredScore };
+      });
+      const fam = families.map((_, i) => { const ps = scores.filter((s) => s.p.family === i); return ps.reduce((t, s) => t + s.score, 0) / (ps.length || 1); });
+      root.querySelector('.radar-shape')?.setAttribute('points', fam.map((v, i) => point(i, v)).join(' '));
+      root.querySelectorAll<HTMLElement>('.radar-bars li').forEach((li, i) => { const pct = Math.round(fam[i] * 100); li.querySelector<HTMLElement>('.bar')!.style.setProperty('--v', `${pct}%`); li.querySelector('.value')!.textContent = `${pct}%`; });
+      const desc = root.querySelector('#radar-desc'); if (desc) desc.textContent = families.map((f, i) => `${f}: ${Math.round(fam[i] * 100)} percent`).join('; ');
+      for (const s of scores) root.querySelector(`[data-score-for="${s.p.id}"]`)!.textContent = s.answered ? `${Math.round(s.score * 100)}% (${s.answered} of ${s.p.questions.length})` : 'Not answered';
+      const done = Object.keys(a).length;
+      status.textContent = `${done} of ${total} answered.`;
+      download.disabled = share.disabled = done === 0;
+
+      // Confirmed gaps are explicit No or Partly answers, ranked by the score of the questions actually answered.
+      // Unanswered questions never rank a pillar; incomplete pillars are listed separately.
+      const gaps = scores.filter((s) => s.no + s.partly > 0).sort((x, y) => x.answeredScore - y.answeredScore || y.no - x.no || x.p.title.localeCompare(y.p.title));
+      const incomplete = scores.filter((s) => s.answered < s.p.questions.length && s.no + s.partly === 0);
+      const gapLabel = (s: (typeof scores)[number]) => `${[s.no && `${s.no} no`, s.partly && `${s.partly} partly`].filter(Boolean).join(', ')}; ${Math.round(s.answeredScore * 100)}% on ${s.answered} of ${s.p.questions.length} answered`;
+      const box = root.querySelector<HTMLElement>('.sc-plan')!;
+      box.replaceChildren();
+      const lines = ['# Readiness plan', '', `Answered ${done} of ${total} questions. Generated in your browser by AI for FSI. Scores count yes as 1, partly as 0.5, and no or unanswered as 0.`, '', '## Scores by pillar', ''];
+      const scoreList = el('ul'); scoreList.className = 'print-only';
+      for (const s of scores) {
+        const line = `${s.p.title}: ${s.answered ? `${Math.round(s.score * 100)}% (${s.answered} of ${s.p.questions.length} answered)` : 'not answered'}`;
+        lines.push(`- ${line}`); scoreList.append(el('li', line));
+      }
+      if (done) { box.append(Object.assign(el('h3', 'Scores by pillar'), { className: 'print-only' }), scoreList); }
+      if (gaps.length) {
+        const intro = 'Every pillar with a No or Partly answer, weakest first. Ranking uses only the questions you answered; unanswered questions are not scored.';
+        box.append(el('h3', 'Your top gaps'), Object.assign(el('p', intro), { className: 'sc-meta' }));
+        lines.push('', '## Your top gaps', '', intro);
+        for (const g of gaps) {
+          const sec = el('div');
+          const h = el('h4'); const link = el('a', g.p.title); link.href = g.p.href; h.append(link);
+          sec.append(h, Object.assign(el('p', gapLabel(g)), { className: 'sc-meta' }));
+          lines.push('', `### ${g.p.title}`, '', `${gapLabel(g)}. Pillar: ${abs(g.p.href)}`, '');
+          const ul = el('ul');
+          for (const q of g.p.questions.filter((q) => a[q.id] === 'no' || a[q.id] === 'partly')) { ul.append(el('li', q.fix)); lines.push(`- ${q.fix}`); }
+          for (const gd of g.p.guides) { ul.append(linkItem('Field guide', gd)); lines.push(`- Field guide: ${gd.title} (${abs(gd.href)})`); }
+          for (const w of g.p.workshops) { ul.append(linkItem('Workshop', w)); lines.push(`- Workshop: ${w.title} (${abs(w.href)})`); }
+          sec.append(ul); box.append(sec);
+        }
+      } else if (done) {
+        box.append(el('p', 'No confirmed gaps in the questions you answered.'));
+        lines.push('', 'No confirmed gaps in the questions you answered.');
+      }
+      if (done && incomplete.length) {
+        const note = 'These pillars have no No or Partly answer yet and still have unanswered questions, so they are not ranked.';
+        box.append(el('h3', 'Not yet answered'), Object.assign(el('p', note), { className: 'sc-meta' }));
+        lines.push('', '## Not yet answered', '', note, '');
+        const ul = el('ul');
+        for (const s of incomplete) {
+          const li = el('li'); const l = el('a', s.p.title); l.href = s.p.href; li.append(l, ` (${s.answered} of ${s.p.questions.length} answered)`); ul.append(li);
+          lines.push(`- ${s.p.title}: ${s.answered} of ${s.p.questions.length} answered (${abs(s.p.href)})`);
+        }
+        box.append(ul);
+      }
+      plan = done ? lines.join('\n') + '\n' : '';
+    };
+
+    const shareUrl = () => { const hash = encode(answers()); return `${location.pathname}${location.search}${hash ? `#self-check=${hash}` : '#self-check'}`; };
+    // Called only when the reader changes, clears or shares answers.
+    const persist = () => {
+      const a = answers();
+      try { if (Object.keys(a).length) localStorage.setItem(key, JSON.stringify(a)); else localStorage.removeItem(key); } catch {}
+      history.replaceState(history.state, '', shareUrl());
+    };
+
+    const apply = (set: Record<string, string>) => {
+      form.reset();
+      for (const [name, value] of Object.entries(set)) { const i = form.querySelector<HTMLInputElement>(`input[name="${CSS.escape(name)}"][value="${CSS.escape(value)}"]`); if (i) i.checked = true; }
+      render();
+    };
+    const sharedHash = () => location.hash.match(/^#self-check=(.+)$/);
+    // A shared link replaces any answers on the page, opens their pillars and lands on the results, without saving them.
+    const openShared = (m: RegExpMatchArray) => {
+      apply(decode(decodeURIComponent(m[1])));
+      for (const d of form.querySelectorAll<HTMLDetailsElement>('.sc-pillar')) d.open = !!d.querySelector('input:checked');
+      requestAnimationFrame(() => root.querySelector('.sc-result')?.scrollIntoView({ block: 'start' }));
+    };
+
+    const m = sharedHash();
+    if (m) openShared(m);
+    else { let saved: Record<string, string> = {}; try { saved = JSON.parse(localStorage.getItem(key) ?? '{}'); } catch {} apply(saved); }
+    window.addEventListener('hashchange', () => { const h = sharedHash(); if (h) openShared(h); });
+
+    form.addEventListener('change', () => { render(); persist(); });
+    root.querySelector('[data-reset]')!.addEventListener('click', () => { form.reset(); render(); persist(); });
+    root.querySelector('[data-print]')!.addEventListener('click', () => window.print());
+    share.addEventListener('click', async () => {
+      persist();
+      try { await navigator.clipboard.writeText(location.href); status.textContent = `${status.textContent?.replace(/ Link copied\.$/, '')} Link copied.`; } catch { status.textContent = `${status.textContent} Copy the link from the address bar.`; }
+    });
+    download.addEventListener('click', () => {
+      if (!plan) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([plan], { type: 'text/markdown' }));
+      a.download = 'readiness-plan.md'; a.click(); URL.revokeObjectURL(a.href);
+    });
+  }
+</script>

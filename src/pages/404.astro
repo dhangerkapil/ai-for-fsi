@@ -1,13 +1,13 @@
 ---
+import PageHead from '../components/PageHead.astro';
 import Shell from '../layouts/Shell.astro';
-import { base } from '../lib/routes';
-import '../styles/library.css';
+import { base, url } from '../lib/routes';
 ---
-<Shell title="Page not found" description="Choose a financial services case or browse the practice library." canonical={`${base}404.html`}>
-  <article class="wrap document prose">
-    <p class="eyebrow">404 · Page not found</p>
-    <h1>We couldn’t find this page.</h1>
-    <p>Try a case in <a href={`${base}banking/`}>Banking</a>, <a href={`${base}capital-markets/`}>Capital Markets</a> or <a href={`${base}insurance/`}>Insurance</a>.</p>
-    <a class="button primary" href={`${base}workshops/`}>Browse workshops & labs</a>
-  </article>
+<Shell title="Page not found" description="This page doesn't exist. Search the site or start from the home page." canonical={`${base}404.html`} noindex>
+  <PageHead eyebrow="404" title="We couldn't find that page" lede="Press / or Ctrl+K to search, or pick a starting point." />
+  <div class="wrap section actions">
+    <a class="button primary" href={url('start/')}>Start here</a>
+    <a class="button secondary" href={url('workshops/')}>Workshops</a>
+    <a class="button secondary" href={url('production/')}>Production</a>
+  </div>
 </Shell>

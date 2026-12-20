@@ -14,7 +14,7 @@
     "test": "playwright test",
     "validate": "npm run check && npm run build && npm test",
     "check:links": "node scripts/validate.mjs --external",
-    "sync": "node scripts/sources.mjs"
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "@astrojs/react": "7.1.9",
@@ -31,6 +31,7 @@
     "@types/node": "24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "chrome-launcher": "1.2.3",
     "lighthouse": "13.8.0",
     "linkedom": "0.18.15",
     "playwright-core": "1.64.0",

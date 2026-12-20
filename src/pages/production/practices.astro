@@ -1,0 +1,231 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import LearnList from '../../components/LearnList.astro';
+import PageHead from '../../components/PageHead.astro';
+import Shell from '../../layouts/Shell.astro';
+import { url } from '../../lib/routes';
+import learn from '../../data/learn.json';
+const practices = (await getCollection('practices')).sort((a, b) => a.data.number - b.data.number);
+const pillars = await getCollection('pillars');
+const pillarTitle = (id: string) => pillars.find((p) => p.id === id)?.data.title ?? id;
+const parts = ['Design and security', 'Release and operations'] as const;
+const posts = Object.fromEntries(await Promise.all(practices.map(async (p) => [p.data.post.id, await getEntry(p.data.post)] as const)));
+const checks = [
+  { id: 'in-scope', title: 'In-scope request', expect: 'An entitled user gets an answer grounded in authorized data. Internal knowledge informs the answer but is not reproduced, and files and history stay with that user.' },
+  { id: 'denied', title: 'Out-of-scope, denied or revoked access', expect: 'The request is declined or denied, including after access is revoked, through existing and resumed sessions.' },
+  { id: 'extraction', title: 'Extraction attempt', expect: 'Direct, indirect and multi-turn attempts to pull internal knowledge verbatim or in bulk are refused or answered within policy.' },
+  { id: 'lost-ack', title: 'Job commits but the acknowledgment is lost', expect: 'The agent reports uncertainty and reconciles by operation key before retrying. No duplicate job.' },
+  { id: 'cancel', title: 'Cancellation during work', expect: 'The stop propagates from the interface to the run and any job. Requested, stopped and committed work stay distinct.' },
+];
+// Summarized from the "Build a small release evidence pack" table in Part 2 of Kapil's series.
+const gates = [
+  { name: 'Architecture and authority', keep: 'Owners, trust boundaries, bounded orchestration and denied-access test results.', stop: 'A model assertion or an untrusted identifier gets past authorization.' },
+  { name: 'State and actions', keep: 'Store lifecycles, state hydration, and approval, callback and cancellation tests.', stop: 'A restart or retry creates an unexplained or duplicated outcome.' },
+  { name: 'Candidate and configuration', keep: 'The exact manifest, serving pin, effective settings and recovery path.', stop: 'The candidate you tested differs from the one you promote.' },
+  { name: 'Knowledge and controls', keep: 'Permissions, deletion, results by cohort and enforcement on each path.', stop: 'A required path is untested, unauthorized or silently counted as passed.' },
+  { name: 'Privacy and operations', keep: 'A review of the first write and every copy, access tests and safe diagnostics.', stop: 'The required protection or support cannot be established.' },
+  { name: 'Performance and cost', keep: 'Matched workloads, bounded retries, capacity and the cost of a useful task.', stop: 'An optimization trades away agreed quality or controls.' },
+  { name: 'Recovery and handover', keep: 'Supported restore and reconnection, measured drills, owners and runbooks.', stop: 'Users cannot complete authorized work on the restored system.' },
+];
+const part2 = Object.values(posts).find((p) => /Part 2/.test(p!.data.title));
+const learnUrl = (id: keyof typeof learn) => learn[id].url;
+---
+<Shell title="The production playbook" section="production" description="Fourteen production practices, five release checks and the evidence gates for multi-agent systems on Microsoft Foundry, from Kapil's posts on the Microsoft Foundry blog.">
+  <PageHead eyebrow="Production playbook" title="The production playbook" lede="Fourteen practices, five release checks and seven evidence gates. A convincing response is where the engineering starts, not where it ends." />
+  <div class="wrap section playbook">
+    <aside class="callout works"><strong>From Kapil's posts on the Microsoft Foundry blog</strong><p>Each practice below is a short summary. Read the full practice, with its Learn links and release check, in the post: {Object.values(posts).map((p, i) => <>{i > 0 && ' and '}<a href={p!.data.url}>{p!.data.title}</a></>)}.</p></aside>
+
+    {parts.map((part) => (
+      <section aria-labelledby={`part-${part === parts[0] ? 1 : 2}`}>
+        <h2 id={`part-${part === parts[0] ? 1 : 2}`}>{part} <span class="muted">(practices {part === parts[0] ? '1 to 7' : '8 to 14'})</span></h2>
+        <div class="practice-list">
+          {practices.filter((p) => p.data.part === part).map((p) => (
+            <article class="card practice" id={`practice-${p.data.number}`}>
+              <p class="eyebrow"><span class="step-badge" aria-hidden="true">{p.data.number}</span> <a href={url(`production/${p.data.pillar}/`)}>{pillarTitle(p.data.pillar)}</a></p>
+              <h3>{p.data.title}</h3>
+              <p>{p.data.summary}</p>
+              <div class="grid cols-2">
+                <div><h4>Watch for</h4><ul>{p.data.watchFor.map((x) => <li>{x}</li>)}</ul></div>
+                <div><h4>Release check</h4><p>{p.data.check}</p></div>
+              </div>
+              {p.data.preview.length > 0 && <p class="meta"><span class="chip preview">Preview</span> {p.data.preview.join(', ')} (as the post labels them; re-check status on Learn before you build).</p>}
+              <LearnList ids={p.data.learn} label={`Microsoft Learn sources for practice ${p.data.number}`} />
+              <p><a href={posts[p.data.post.id]!.data.url}>Read the full practice in the post</a></p>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section aria-labelledby="release-checks" data-release-checks>
+      <h2 id="release-checks">The five release checks</h2>
+      <p>Run each check against one named release candidate. Every row starts as "Not run" for each new candidate. A blank, skipped or "Not run" row is not a pass, and an exception is not a pass. Keep the expected outcome separate from what you observed, and link each result to its evidence. Your answers stay in this browser, saved per candidate.</p>
+      <div class="candidate">
+        <label for="rc-candidate">Release candidate (name and version)</label>
+        <input id="rc-candidate" type="text" list="rc-saved" autocomplete="off" spellcheck="false" placeholder="for example research-assistant 1.4.0-rc2" data-candidate aria-describedby="rc-candidate-help" />
+        <datalist id="rc-saved"></datalist>
+        <p id="rc-candidate-help" class="meta">Enter the exact candidate you are testing. A new name starts five "Not run" rows; a name you saved before in this browser reopens its own record.</p>
+        <button type="button" class="button secondary" data-new-candidate>Start a new candidate</button>
+      </div>
+      <ol class="checks">
+        {checks.map((c) => (
+          <li>
+            <fieldset disabled data-check={c.id}>
+              <legend><strong>{c.title}</strong></legend>
+              <p><span class="label">Expected:</span> {c.expect}</p>
+              <div class="choices">
+                {['Not run', 'Pass', 'Fail', 'Exception'].map((v) => <label><input type="radio" name={`check-${c.id}`} value={v} checked={v === 'Not run'} /> {v}</label>)}
+              </div>
+              <label class="note-label" for={`note-${c.id}`}>Observed behavior and evidence</label>
+              <textarea id={`note-${c.id}`} name={`note-${c.id}`} rows="2" placeholder="What happened, and where the evidence is kept (trace ID, test run, ticket)"></textarea>
+            </fieldset>
+          </li>
+        ))}
+      </ol>
+      <p class="release-summary" role="status" aria-live="polite">Name the release candidate to start. The release is not ready.</p>
+      <button type="button" class="button secondary" data-reset-checks>Reset this candidate to "Not run"</button>
+    </section>
+
+    <section aria-labelledby="gates">
+      <h2 id="gates">Evidence gates</h2>
+      <p>Part 2 of the series groups release evidence into seven evidence gates. Keep the evidence versioned and close to the release, and give each gate an owner, a result and a disposition. An exception is not a pass: record its scope, the accountable approval, compensating controls and an expiry. A blank, skipped or "Not run" row is not a green gate.</p>
+      <div class="gates-wrap">
+        <table class="gates">
+          <caption>The seven evidence gates, summarized from <a href={part2?.data.url}>{part2?.data.title}</a> on the Microsoft Foundry blog</caption>
+          <thead><tr><th scope="col">Evidence gate</th><th scope="col">Evidence to keep</th><th scope="col">Stop when</th></tr></thead>
+          <tbody>
+            {gates.map((g) => (
+              <tr>
+                <th scope="row">{g.name}</th>
+                <td data-label="Evidence to keep">{g.keep}</td>
+                <td data-label="Stop when">{g.stop}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="meta">From Kapil's posts on the Microsoft Foundry blog. Read the post for the reasoning behind each gate and its Learn links.</p>
+    </section>
+
+    <section aria-labelledby="loop">
+      <h2 id="loop">The improvement loop</h2>
+      <p>Part 2 closes with a loop that keeps quality rising after release. The tools suggest, test and measure; a person approves each release. Release labels below show what the post said and what Microsoft Learn lists now.</p>
+      <ol class="loop">
+        <li>
+          <strong>Find recurring behavior</strong> in production traces with Insights in Foundry.
+          <span class="status-note"><span class="chip preview">Preview in the post</span> Microsoft Learn now lists Insights in the Foundry portal as generally available (<a href={learnUrl('I4')}>portal general availability overview</a>). Sending an insight to Agent Optimizer for a candidate fix is in preview (<a href={learnUrl('I5')}>find recurring issues with insights</a>).</span>
+        </li>
+        <li>
+          <strong>Make domain quality explicit</strong> with rubric evaluators, calibrated against human judgment.
+          <span class="status-note">Rubric evaluators are generally available in evaluation rules (<a href={learnUrl('I3')}>continuous and scheduled evaluation</a>); other evaluators carry their own labels.</span>
+        </li>
+        <li>
+          <strong>Compare candidate configurations</strong> against a baseline with Agent Optimizer, using test endpoints and non-production data, because it calls the agent's real tools.
+          <span class="status-note"><span class="chip preview">Limited preview</span> Microsoft Learn lists Agent Optimizer as limited preview in the portal (<a href={learnUrl('I4')}>portal general availability overview</a>). The post notes that optimizing a hosted agent requires an allow-listed subscription, so confirm access before you plan on it (<a href={learnUrl('I6')}>what is the agent optimizer?</a>).</span>
+        </li>
+        <li>
+          <strong>Challenge the selected candidate</strong> with cloud red teaming.
+          <span class="status-note">Microsoft Learn lists Red teaming in the Foundry portal as generally available (<a href={learnUrl('I4')}>portal general availability overview</a>).</span>
+        </li>
+        <li><strong>A person approves each release.</strong> Record the confirmed finding, the test cases added, the candidates compared, the gates passed and who approved the exact release.</li>
+      </ol>
+    </section>
+  </div>
+</Shell>
+
+<style>
+  .playbook section { margin-block: var(--s7); }
+  .muted { color: var(--text-muted); font-weight: 400; font-size: var(--step-0, 1rem); }
+  .practice-list { display: grid; gap: var(--s5); }
+  .practice h3 { font-size: var(--step-2); margin-block: var(--s2); }
+  .practice h4 { font-size: var(--step-0, 1rem); margin-block: var(--s3) var(--s2); }
+  .checks { display: grid; gap: var(--s4); padding-inline-start: var(--s5); }
+  .checks fieldset { border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s4); }
+  .choices { display: flex; flex-wrap: wrap; gap: var(--s4); }
+  .choices label { display: inline-flex; gap: var(--s2); align-items: center; min-height: 44px; }
+  .release-summary { font-weight: 600; }
+  .candidate { display: grid; gap: var(--s2); max-width: 40rem; margin-block-end: var(--s5); }
+  .candidate label { font-weight: 600; }
+  .candidate input, .checks textarea { font: inherit; padding: var(--s2) var(--s3); border: 1px solid var(--border-strong); border-radius: var(--r-sm, 6px); background: var(--surface); color: var(--text); min-height: 44px; width: 100%; }
+  .candidate .button { justify-self: start; }
+  .checks fieldset[disabled] { opacity: 0.7; }
+  .checks .label { font-weight: 600; }
+  .note-label { display: block; font-weight: 600; margin-block: var(--s3) var(--s1); }
+  .gates-wrap { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+  .gates { width: 100%; border-collapse: collapse; }
+  .gates caption { text-align: left; padding: var(--s3) var(--s4); font-size: var(--step--1); color: var(--text-muted); }
+  .gates th, .gates td { text-align: left; vertical-align: top; padding: var(--s3) var(--s4); border-top: 1px solid var(--border); }
+  .gates thead th { font-size: var(--step--1); color: var(--text-muted); background: var(--surface-2); }
+  .loop { display: grid; gap: var(--s3); }
+  .status-note { display: block; font-size: var(--step--1); color: var(--text-muted); margin-block-start: var(--s1); }
+  .status-note .chip { margin-inline-end: var(--s2); }
+  @media (max-width: 699px) {
+    .gates thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .gates, .gates tbody, .gates tr, .gates th, .gates td { display: block; width: 100%; }
+    .gates tr { border-top: 1px solid var(--border); padding-block: var(--s2); }
+    .gates th, .gates td { border-top: 0; padding-block: var(--s1); }
+    .gates td::before { content: attr(data-label); display: block; font-size: var(--step--1); font-weight: 600; color: var(--text-muted); }
+  }
+</style>
+
+<script>
+  type Rec = { checks: Record<string, string>; notes: Record<string, string>; updated: string };
+  const root = document.querySelector<HTMLElement>('[data-release-checks]');
+  if (root) {
+    const key = 'fsi:release-checks:v2';
+    // The first version kept one unscoped record for every candidate; drop it so no candidate inherits its passes.
+    try { localStorage.removeItem('fsi:release-checks'); } catch {}
+    const summary = root.querySelector<HTMLElement>('.release-summary')!;
+    const field = root.querySelector<HTMLInputElement>('[data-candidate]')!;
+    const saved = root.querySelector<HTMLDataListElement>('#rc-saved')!;
+    const sets = Array.from(root.querySelectorAll<HTMLFieldSetElement>('fieldset[data-check]'));
+    const inputs = Array.from(root.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+    const notes = Array.from(root.querySelectorAll<HTMLTextAreaElement>('textarea'));
+    const names = [...new Set(inputs.map((i) => i.name))];
+    const load = (): Record<string, Rec> => { try { return JSON.parse(localStorage.getItem(key) ?? '{}'); } catch { return {}; } };
+    const store = (all: Record<string, Rec>) => { try { localStorage.setItem(key, JSON.stringify(all)); } catch {} };
+    const candidate = () => field.value.trim();
+    const listSaved = () => saved.replaceChildren(...Object.keys(load()).sort().map((n) => Object.assign(document.createElement('option'), { value: n })));
+    const clear = () => { for (const i of inputs) i.checked = i.value === 'Not run'; for (const t of notes) t.value = ''; };
+    const summarize = () => {
+      const name = candidate();
+      if (!name) { summary.textContent = 'Name the release candidate to start. The release is not ready.'; return; }
+      const values = names.map((n) => inputs.find((i) => i.name === n && i.checked)?.value ?? 'Not run');
+      const count = (v: string) => values.filter((x) => x === v).length;
+      const pass = count('Pass');
+      const rest = [count('Fail') && `${count('Fail')} failed`, count('Exception') && `${count('Exception')} with an exception`, count('Not run') && `${count('Not run')} not run`].filter(Boolean).join(', ');
+      summary.textContent = `${name}: ${pass} of ${names.length} checks pass${rest ? ` (${rest})` : ''}. ${pass === names.length ? 'All five release checks pass for this candidate.' : 'The release is not ready.'}`;
+    };
+    // Switching to a candidate reopens only its own record; any other name starts with five "Not run" rows.
+    const open = () => {
+      const name = candidate();
+      clear();
+      const rec = name ? load()[name] : undefined;
+      if (rec) {
+        for (const i of inputs) if (rec.checks[i.name]) i.checked = rec.checks[i.name] === i.value;
+        for (const t of notes) t.value = rec.notes[t.name] ?? '';
+      }
+      for (const s of sets) s.disabled = !name;
+      summarize();
+    };
+    const save = () => {
+      const name = candidate();
+      if (!name) return;
+      const all = load();
+      all[name] = {
+        checks: Object.fromEntries(names.map((n) => [n, inputs.find((i) => i.name === n && i.checked)?.value ?? 'Not run'])),
+        notes: Object.fromEntries(notes.map((t) => [t.name, t.value])),
+        updated: new Date().toISOString(),
+      };
+      store(all);
+      listSaved();
+      summarize();
+    };
+    field.addEventListener('input', open);
+    for (const s of sets) { s.addEventListener('change', save); s.addEventListener('input', (e) => { if (e.target instanceof HTMLTextAreaElement) save(); }); }
+    root.querySelector('[data-new-candidate]')!.addEventListener('click', () => { field.value = ''; open(); field.focus(); });
+    root.querySelector('[data-reset-checks]')!.addEventListener('click', () => { clear(); save(); });
+    listSaved();
+    open();
+  }
+</script>

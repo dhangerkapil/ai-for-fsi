@@ -1,0 +1,16 @@
+---
+// A labelled filter group: toggle chips with aria-pressed, a live result count and a reset. Script in src/lib/widgets.ts.
+// Items opt in with data-filter-<group>="value|value". Every group's state is kept in the page address.
+interface Props { label: string; groups: { id: string; legend: string; options: string[] }[]; target: string }
+const { label, groups, target } = Astro.props;
+---
+<form class="filter-bar" data-filter={target} aria-label={label} onsubmit="return false">
+  {groups.map((g) => (
+    <fieldset data-group={g.id}>
+      <legend>{g.legend}</legend>
+      {g.options.map((o) => <button type="button" class="chip" aria-pressed="false" data-value={o}>{o}</button>)}
+    </fieldset>
+  ))}
+  <button type="reset" class="button secondary small" disabled>Reset filters</button>
+  <p class="filter-count" aria-live="polite" role="status"></p>
+</form>

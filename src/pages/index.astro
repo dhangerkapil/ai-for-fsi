@@ -1,0 +1,286 @@
+---
+import { getCollection } from 'astro:content';
+import { ArrowRight, Building2, CreditCard, LineChart, Shield, Wallet } from 'lucide-react';
+import HeroStack from '../components/HeroStack.astro';
+import RepoFigure from '../components/RepoFigure.astro';
+import Shell from '../layouts/Shell.astro';
+import LearnList from '../components/LearnList.astro';
+import Radar from '../components/Radar.astro';
+import { homeSourceGroups, siteStats } from '../lib/content';
+import { disclaimer } from '../lib/routes';
+import { pillarFamilies } from '../data/taxonomy';
+import { url } from '../lib/routes';
+
+const stats = await siteStats();
+const paths = await getCollection('paths');
+const pathFor = (stage: string) => paths.find((p) => p.data.stage === stage);
+const usecases = await getCollection('usecases');
+
+const stages = [
+  { stage: '1', title: 'Serve models well', start: 'Start here if teams call models directly or you cannot attribute cost per app.', points: ['Gateway front door', 'Private endpoints and managed identity', 'Mixed deployment types and regions', 'Usage attribution and chargeback'] },
+  { stage: '2', title: 'Ground in your knowledge', start: 'Start here if serving is governed and answers must cite your own documents.', points: ['Foundry IQ knowledge bases', 'Document processing at volume', 'Per-user access at query time'] },
+  { stage: '3', title: 'Build agents', start: 'Start here if grounding works and the agent must act, not just answer.', points: ['Tools, MCP and the harness', 'Hosted agents', 'Evaluations before every release'] },
+  { stage: 'scale', title: 'Operate at scale', start: 'Start here if more than one agent is live and releases need discipline.', points: ['Release discipline', 'Cost per outcome', 'Exercised recovery'] },
+];
+
+const lines = [
+  { segment: 'Banking', icon: Building2, text: 'Contract review, reporting, colleague assistants and controls evidence.' },
+  { segment: 'Payments', icon: CreditCard, text: 'Agent-assisted commerce, merchant enrichment and safe money movement.' },
+  { segment: 'Capital Markets', icon: LineChart, text: 'Market and company briefs, research assistants and document pipelines.' },
+  { segment: 'Insurance', icon: Shield, text: 'Claims intake, underwriting submissions and benefits benchmarking.' },
+  { segment: 'Wealth & Asset Management', icon: Wallet, text: 'Advisor assistants, plan analysis and client reporting.' },
+];
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const statTiles = [
+  [stats.practices, stats.practices === 1 ? 'field practice' : 'field practices'],
+  [stats.usecases, stats.usecases === 1 ? 'use case' : 'use cases'],
+  [stats.pillars, stats.pillars === 1 ? 'production pillar' : 'production pillars'],
+  [stats.guides, stats.guides === 1 ? 'field guide' : 'field guides'],
+  [stats.workshops, stats.workshops === 1 ? 'workshop' : 'workshops'],
+  [stats.modules, 'workshop modules'],
+  [stats.samples, stats.samples === 1 ? 'working sample' : 'working samples'],
+  [stats.learn, 'Microsoft sources cited'],
+];
+const featured = (await getCollection('workshops')).filter((w) => w.data.featured).slice(0, 4);
+const pillarList = await getCollection('pillars');
+const guideList = await getCollection('guides');
+// The six top-ranked themes in brief/challenges.md ("Top themes, ranked by how often they block production"), each mapped to a pillar listed in its row and one field guide that responds to it.
+const blockers = [
+  { rank: 1, theme: 'Foundation first', text: 'Serve models well before agents: a gateway, identity, private networking, spillover and chargeback.', pillar: 'poc-to-production', guide: 'genai-gateway' },
+  { rank: 2, theme: 'Approvals and environment access', text: 'Approvals and environment access, not the model, set the pace from PoC to production.', pillar: 'governance-risk', guide: 'poc-to-production-handover' },
+  { rank: 3, theme: 'Cost you can attribute and cap', text: 'Per-request metering, token limits, reconciliation with the bill and cost per outcome.', pillar: 'cost-billing', guide: 'attribute-and-cap-cost' },
+  { rank: 4, theme: 'Capacity and regions', text: 'A bill of materials per region, two regions, and the fact that a reservation is not capacity.', pillar: 'capacity-throughput', guide: 'throughput-and-429s' },
+  { rank: 5, theme: 'Trusted evaluation', text: 'Golden sets, the right baseline, weighted fields and evidence for next-day model swaps.', pillar: 'evaluation-quality', guide: 'evaluate-document-pipelines' },
+  { rank: 6, theme: 'Layered controls', text: 'Content guardrails, gateway limits, limits in code and the network perimeter, each doing its own job.', pillar: 'security-networking', guide: 'layer-controls-for-agents' },
+].map((b) => {
+  const p = pillarList.find((x) => x.id === b.pillar);
+  const g = guideList.find((x) => x.id === b.guide);
+  if (!p || !g) throw new Error(`Home blockers: missing pillar ${b.pillar} or guide ${b.guide}`);
+  return { ...b, pillarTitle: p.data.title, guideTitle: g.data.title };
+});
+const posts = (await getCollection('writing')).sort((a, b) => a.data.date.localeCompare(b.data.date)).slice(0, 2);
+const samples = (await getCollection('samples')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+const news = (await getCollection('changelog')).sort((a, b) => b.data.date.localeCompare(a.data.date)).slice(0, 3);
+const teaser = pillarFamilies.map((f, i) => ({ label: f.label, value: [0.8, 0.55, 0.45, 0.65, 0.5, 0.7, 0.4][i] }));
+const forSegment = (segment: string) => usecases.filter((u) => u.data.segments.includes(segment as never));
+---
+<Shell title="AI for FSI" section="home" description="Hands-on workshops, working samples and field-tested guidance for banks, payments, capital markets and insurers building AI agents on Microsoft Foundry.">
+  <section class="hero on-ink" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow rise">Microsoft Foundry for financial services</p>
+        <h1 id="hero-title" class="rise d1">Build AI agents your <span class="gradient">risk team can approve.</span></h1>
+        <p class="lede rise d2">Hands-on workshops, working samples and field-tested guidance for banks, payments, capital markets and insurers building on Microsoft Foundry.</p>
+        <div class="actions rise d3">
+          <a class="button primary" href={url('start/')}>Start here <ArrowRight size={18} aria-hidden="true" /></a>
+          <a class="button secondary" href={url('workshops/')}>Browse workshops</a>
+          <a class="button secondary" href={url('production/#self-check')}>Check production readiness</a>
+        </div>
+        <p class="hero-note">Written from FSI field work on Microsoft Foundry. Capabilities link to their Microsoft Learn pages, labelled Preview or GA where Learn says so. <a href="#stack-sources">Check the sources for this stack</a>. Independent community resource.</p>
+      </div>
+      <HeroStack />
+    </div>
+  </section>
+
+  <div class="wrap">
+    <dl class="stats" aria-label="What's on this site">
+      {statTiles.map(([value, label]) => <div data-stat={label}><dt class="visually-hidden">{label}</dt><dd style="margin:0"><strong>{value}</strong><span aria-hidden="true">{label}</span></dd></div>)}
+    </dl>
+    <p class="stats-note">Samples and workshops use fictional customer, account and transaction data. Some samples also use public reference facts (the batch Web IQ sample) or measure usage in your own tenant (the usage metering sample).</p>
+  </div>
+
+  <section class="section" aria-labelledby="where-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">The path FSI teams actually follow</p>
+          <h2 id="where-title">Where are you today?</h2>
+          <p>In the FSI teams we work with, most production AI is still model consumption. Teams that skip the serving foundation come back to fix it before they can scale.</p>
+          <p><span class="chip seen">Seen in the field</span></p>
+        </div>
+      </div>
+      <ol class="stepper">
+        {stages.map((s, i) => {
+          const path = pathFor(s.stage);
+          const name = s.stage === 'scale' ? s.title : `Stage ${s.stage}: ${s.title}`;
+          return (
+            <li class:list={[{ gated: s.stage === '3', 'gated-after': stages[i + 1]?.stage === '3' }]}>
+              <div class="card">
+                <span class="step-badge" aria-hidden="true">{s.stage === 'scale' ? '∞' : s.stage}</span>
+                {s.stage === '3' && <p class="gate">Gate: start only when stage 1 holds</p>}
+                <h3>{path ? <a class="stretched" href={url(`production/#${path.id}`)}>{name}</a> : name}</h3>
+                <p class="start-if">{s.start}</p>
+                <ul>{s.points.map((p) => <li>{p}</li>)}</ul>
+                {path && <ul class="chips" aria-label={`${path.data.steps.length} steps on this path`}><li class="chip accent">{path.data.steps.length} steps</li></ul>}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section compact" aria-labelledby="stack-sources">
+    <div class="wrap">
+      <h2 id="stack-sources" class="sources-title">Every layer of the stack links to Microsoft Learn</h2>
+      <ul class="chips layer-row">{homeSourceGroups.map((g) => <li class="chip">{g.layer}</li>)}</ul>
+      <details class="sources-detail">
+        <summary>Show the sources for each layer, with the Preview or GA label where Learn gives one</summary>
+        <p>Agent Framework workflows are covered only by the Foundry workflow page, which records that the visual designer was retired and points to Agent Framework. For a worked example with a source on every step, see <a href={url('use-cases/contract-review/')}>contract review with evidence</a>.</p>
+        <div class="source-groups">
+          {homeSourceGroups.map((g) => (
+            <div class="source-group">
+              <h3>{g.layer}</h3>
+              <p>{g.covers}</p>
+              <LearnList ids={g.ids} label={`${g.layer}: Microsoft Learn sources`} />
+            </div>
+          ))}
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section class="section tint" aria-labelledby="lob-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Lines of business</p>
+          <h2 id="lob-title">Start from your part of financial services</h2>
+          <p>Each opens the use-case explorer filtered to patterns that teams in that segment are building.</p>
+        </div>
+      </div>
+      <div class="grid cols-5">
+        {lines.map(({ segment, icon: Icon, text }) => (
+          <a class="lob" href={url(`use-cases/?segment=${encodeURIComponent(segment)}`)}>
+            <span class="card-icon icon" aria-hidden="true" style="display:inline-grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:10px;background:var(--accent-soft);color:var(--accent)"><Icon size={22} /></span>
+            <strong>{segment}</strong>
+            <span>{text}</span>
+            {forSegment(segment).length > 0
+              ? <ul class="chips" aria-label={plural(forSegment(segment).length, 'use case', 'use cases')}>{forSegment(segment).slice(0, 3).map((u) => <li class="chip">{u.data.title.split(' with ')[0]}</li>)}</ul>
+              : <span class="chip">Use cases in progress</span>}
+            <span class="go">{forSegment(segment).length ? `Explore ${plural(forSegment(segment).length, 'use case', 'use cases')}` : 'Open the explorer'} <ArrowRight size={16} aria-hidden="true" /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="featured-title">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Hands-on</p><h2 id="featured-title">Featured workshops</h2><p>Run them with your engineers on fictional data. Running them creates billable Azure resources.</p></div><a href={url('workshops/')}>All workshops</a></div>
+      <div class="grid cols-2">
+        {featured.map((w) => (
+          <article class="card feature">
+            <RepoFigure repo={w.data.repo} />
+            <p class="eyebrow">{w.data.format.join(' · ')}</p>
+            <h3><a class="stretched" href={url(`workshops/${w.id}/`)}>{w.data.title}</a></h3>
+            <p>{w.data.tagline}</p>
+            <p class="meta"><span>{w.data.duration}</span><span>{w.data.moduleCount} modules</span><span>{w.data.level === 'Mixed' ? 'Mixed levels' : `Level ${w.data.level}`}</span></p>
+            <p><strong>You build:</strong> {w.data.outcomes[0]}</p>
+          </article>
+        ))}
+        <article class="card">
+          <p class="eyebrow">Not sure which fits?</p>
+          <h3><a class="stretched" href={url('start/#chooser')}>Answer three questions</a></h3>
+          <p>Role, goal and the time you have. The chooser recommends a starting track or sample, then what to do next in the time you have.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tint" aria-labelledby="blockers-title">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">From the field</p><h2 id="blockers-title">What stops FSI pilots reaching production</h2><p>The six themes that most often block production in our anonymized field notes, in rank order, with the pillar and the field guide that respond.</p></div><a href={url('production/')}>All {stats.pillars} pillars</a></div>
+      <ol class="grid cols-3 plain blockers" data-blockers>
+        {blockers.map((b) => (
+          <li class="card" data-blocker={b.pillar}>
+            <p class="eyebrow">Blocker {b.rank}</p>
+            <h3>{b.theme}</h3>
+            <p>{b.text}</p>
+            <p class="meta"><strong>Pillar:</strong> <a href={url(`production/${b.pillar}/`)}>{b.pillarTitle}</a></p>
+            <p class="meta"><strong>What works:</strong> <a href={url(`guides/${b.guide}/`)}>{b.guideTitle}</a></p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="check-title">
+    <div class="wrap teaser">
+      <div>
+        <p class="eyebrow">Readiness self-check</p>
+        <h2 id="check-title">How ready is your platform?</h2>
+        <p>Answer yes, partly or no across {stats.pillars} pillars. You get a radar, your confirmed gaps ranked weakest first and the guides that close them, as a page you can print or a Markdown file. Nothing leaves your browser.</p>
+        <p><a class="button primary" href={url('production/#self-check')}>Take the self-check</a></p>
+      </div>
+      <Radar axes={teaser} title="Example readiness profile across seven pillar families"><figcaption>Example profile. Your answers draw your own.</figcaption></Radar>
+    </div>
+  </section>
+
+  <section class="section tint playbook-band" aria-labelledby="playbook-title">
+    <div class="wrap">
+      <p class="eyebrow">From Kapil's posts on the Microsoft Foundry blog</p>
+      <h2 id="playbook-title">The production playbook</h2>
+      <p class="quote">A convincing response is where the engineering starts, not where it ends.</p>
+      <div class="grid cols-2">
+        {posts.map((p) => (
+          <article class="card">
+            <h3><a class="stretched" href={p.data.url}>{p.data.title}</a></h3>
+            <p>{p.data.summary}</p>
+            <p class="meta"><time datetime={p.data.date}>{p.data.date}</time></p>
+          </article>
+        ))}
+      </div>
+      <p style="margin-top:var(--s5)"><a class="button primary" href={url('production/practices/')}>Read the 14 practices and five release checks</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="samples-title">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Working code</p><h2 id="samples-title">Samples and demos</h2></div><a href={url('samples/')}>All samples</a></div>
+      <div class="grid cols-3">
+        {samples.map((s) => (
+          <article class="card">
+            <RepoFigure repo={s.data.repo} />
+            <p class="eyebrow">{s.data.type}</p>
+            <h3><a class="stretched" href={url(`samples/#${s.id}`)}>{s.data.title}</a></h3>
+            <p>{s.data.summary}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section tint" aria-labelledby="news-title">
+    <div class="wrap two-col">
+      <div>
+        <p class="eyebrow">What's new</p>
+        <h2 id="news-title">Latest changes</h2>
+        <ul class="news">{news.map((n) => <li><time datetime={n.data.date}>{n.data.date}</time> <strong>{n.data.title}.</strong> {n.data.detail}</li>)}</ul>
+        <p><a href={url('about/#changelog')}>Full changelog</a></p>
+      </div>
+      <div>
+        <p class="eyebrow">About</p>
+        <h2>Maintained by Kapil Dhanger</h2>
+        <p>Principal Solution Engineer for AI at Microsoft, working with US financial services teams on Microsoft Foundry. Workshops and samples come from his public <a href="https://github.com/dhangerkapil">GitHub</a> repositories.</p>
+        <p class="meta">{disclaimer}</p>
+        <p><a href={url('about/')}>About this site</a></p>
+      </div>
+    </div>
+  </section>
+</Shell>
+
+<style>
+  .teaser { display: grid; gap: var(--s6); align-items: center; }
+  @media (min-width: 900px) { .teaser, .two-col { grid-template-columns: 1fr 1fr; display: grid; gap: var(--s7); } }
+  .playbook-band .quote { font-size: var(--step-2); max-width: 40ch; margin-block: var(--s3) var(--s5); }
+  .news { display: grid; gap: var(--s3); padding-inline-start: var(--s4); }
+  .feature h3 { font-size: var(--step-2); }
+  .compact { padding-block: var(--s6); }
+  .sources-title { font-size: var(--step-1); }
+  .layer-row { margin-block: var(--s3); }
+  .sources-detail summary { cursor: pointer; color: var(--accent); }
+  .blockers { list-style: none; padding: 0; }
+</style>

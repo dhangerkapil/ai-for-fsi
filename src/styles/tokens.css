@@ -1,0 +1,89 @@
+/* Design tokens: AI for FSI v2. Light is the default; dark overrides below. All text pairs meet WCAG AA. */
+:root {
+  color-scheme: light;
+  /* Color: neutrals */
+  --bg: #f7f9fc;
+  --surface: #ffffff;
+  --surface-2: #eef3f9;
+  --border: #d5dde8;
+  --border-strong: #8a9ab0;
+  --text: #0e1a2b;          /* 16.4:1 on --bg */
+  --text-muted: #44546a;    /* 7.6:1 on --bg */
+  /* Color: brand */
+  --accent: #0f6cbd;        /* 5.0:1 on white */
+  --accent-hover: #0c5aa0;
+  --accent-fg: #ffffff;
+  --accent-soft: #e3effa;
+  --teal: #007a83;          /* text-safe teal on light, 5.1:1 */
+  --teal-bright: #00b7c3;   /* decoration only */
+  --amber: #8a5a00;         /* text-safe amber on light */
+  --amber-bright: #ffb900;  /* badge fill */
+  --amber-soft: #fff4d6;
+  --success: #107c41;
+  --danger: #b3261e;
+  /* Hero (always dark) */
+  --ink: #06101f;
+  --ink-2: #0b1a33;
+  --ink-text: #e8f0fb;
+  --ink-muted: #a9bcd6;     /* 9.4:1 on --ink */
+  --ink-accent: #4ca6ff;
+  --ink-border: rgb(120 160 220 / 0.22);
+  /* Type */
+  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  --step--1: clamp(0.83rem, 0.8rem + 0.1vw, 0.88rem);
+  --step-0: clamp(1rem, 0.97rem + 0.12vw, 1.06rem);
+  --step-1: clamp(1.15rem, 1.09rem + 0.28vw, 1.3rem);
+  --step-2: clamp(1.4rem, 1.27rem + 0.6vw, 1.75rem);
+  --step-3: clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem);
+  --step-4: clamp(2.25rem, 1.8rem + 2.2vw, 3.75rem);
+  --step-5: clamp(2.6rem, 2rem + 3vw, 4.6rem);
+  --leading: 1.6;
+  --leading-tight: 1.08;
+  --tracking-tight: -0.025em;
+  /* Space (4px base) */
+  --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem; --s8: 4rem; --s9: 6rem;
+  --wrap: 76rem;
+  /* Radius */
+  --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-xl: 24px; --r-pill: 999px;
+  /* Shadow */
+  --shadow-1: 0 1px 2px rgb(14 26 43 / 0.06), 0 1px 1px rgb(14 26 43 / 0.04);
+  --shadow-2: 0 8px 24px rgb(14 26 43 / 0.08), 0 2px 6px rgb(14 26 43 / 0.05);
+  --shadow-3: 0 24px 56px rgb(14 26 43 / 0.14);
+  --focus-ring: #0f6cbd;    /* 5.0:1 on white surfaces */
+  --focus-ring-ink: #ffd65c; /* 13:1 on --ink; distinct from the blue nav highlight */
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 140ms;
+  --t-med: 260ms;
+  --t-slow: 600ms;
+}
+
+html[data-theme="dark"] {
+  --focus-ring: #ffd65c;
+  color-scheme: dark;
+  --bg: #07111f;
+  --surface: #0e1b2e;
+  --surface-2: #13243b;
+  --border: #233955;
+  --border-strong: #4f6a8c;
+  --text: #e8f0fb;          /* 15.9:1 on --bg */
+  --text-muted: #a9bcd6;    /* 9.6:1 on --bg */
+  --accent: #4ca6ff;        /* 7.3:1 on --bg */
+  --accent-hover: #7bbdff;
+  --accent-fg: #04121f;
+  --accent-soft: #10294a;
+  --teal: #3fd3dd;
+  --amber: #ffcb4d;
+  --amber-soft: #2e2306;
+  --success: #5bd38c;
+  --danger: #ff8a80;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 10px 28px rgb(0 0 0 / 0.38);
+  --shadow-3: 0 28px 64px rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t-med: 0ms; --t-slow: 0ms; }
+}

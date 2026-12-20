@@ -1,34 +1,25 @@
-# Microsoft AI for Financial Services
+# AI for FSI
 
-**[Open the interactive field guide](https://dhangerkapil.github.io/ai-for-fsi/)** · [Banking](https://dhangerkapil.github.io/ai-for-fsi/banking/) · [Capital Markets](https://dhangerkapil.github.io/ai-for-fsi/capital-markets/) · [Insurance](https://dhangerkapil.github.io/ai-for-fsi/insurance/)
+**[Open the site](https://dhangerkapil.github.io/ai-for-fsi/)** · [Start here](https://dhangerkapil.github.io/ai-for-fsi/start/) · [Workshops](https://dhangerkapil.github.io/ai-for-fsi/workshops/) · [Production readiness](https://dhangerkapil.github.io/ai-for-fsi/production/)
 
-A trade shows 10,000 shares executed and 9,900 allocated. A rule can tell you that 100 shares are missing. Can an AI assistant draft a useful handoff **without inventing the reason or changing the trade**?
+A Microsoft Foundry field hub for financial services: banks, payments companies, capital markets firms and insurers. It brings together hands-on workshops, working samples, use cases by line of business and field-tested guidance for getting AI agents from pilot to production.
 
-This independent field guide gives Operations, Engineering and Risk a way to answer questions like that together. Open a synthetic case, change one fact and take an editable pilot brief to the next review. No account, model deployment or customer records are needed. This is not an official Microsoft publication.
+An independent community resource maintained by Kapil Dhanger. It is not official Microsoft documentation. Samples use fictional customer data. Nothing here is financial, legal or compliance advice.
 
-![Banking case with the source records, review note and Change one fact control](docs/field-guide.png)
+## What is on the site
 
-## Try a case
+| Section | What it gives you |
+| --- | --- |
+| Start | Foundry in 10 minutes, the first 30 days (with the network decision before week 1), the decisions to make early and a chooser that suggests a starting track or sample for your role, goal and time. |
+| Workshops | Agendas, prerequisites, setup steps and outcomes for each hands-on workshop. Running them creates billable Azure resources. |
+| Use cases | Use cases by segment, pattern, capability and maturity stage, each with how it is built, what is hard and where to start. |
+| Production readiness | Fourteen pillars built from anonymized field patterns, a readiness self-check, the 14 practices and five release checks from Kapil's posts on the Microsoft Foundry blog, and a reference architecture. |
+| Samples | Working code with what each sample does and doesn't do, prerequisites and cost, and an image from the repository where one is suitable. |
+| Resources | Microsoft Learn paths for six roles (architects, developers, data scientists, risk and compliance, FinOps and leaders), current certification guidance with the AI-102 retirement date, a glossary and an FAQ. |
 
-| Industry | First decision | Other cases under **Switch case** |
-| --- | --- | --- |
-| **Banking** | The register says 37% and the declaration says 31%. What should the analyst verify before contacting the applicant? | Posted refunds and missing units in a credit memo |
-| **Capital Markets** | A block trade is short 100 shares. Is the operations message evidence of the cause? | Superseded advisor mandates and mismatched benchmark dates |
-| **Insurance** | Two first-observation dates straddle renewal. What should the adjuster retrieve before asking the claimant for more? | Benefits comparisons and incomplete property schedules |
+Every capability links to its Microsoft Learn page and is labelled Preview or GA only where Learn says so. Field patterns are anonymized: no customer, partner or person is named.
 
-1. **Operations:** pick an industry and select **Change one fact**. Read the numbered records before accepting the note. Select an evidence ID to find the supporting line.
-2. **Engineering:** open **Architecture**. Separate the deterministic check from optional drafting. Compare against the existing form or template. Use **Check the draft** to challenge an unsupported conclusion.
-3. **Risk:** open **Pilot review**. Identify the reviewer, the evidence still needed and a failure that should stop the trial. Download the Markdown brief or print the handoff.
-
-The shortest route is **industry → Change one fact → Download brief**. A shared case link preserves the selected example, not your checklist or estimates. Use `/` or `Ctrl+K` to search by task or term, such as `allocation break`, `KYC`, `FNOL` or `agent evaluation`. Save exercises in **Workshops & labs** to return to them in the same browser.
-
-### Run a small drafting experiment
-
-Each case includes an optional prompt for an approved Microsoft Foundry test environment and a downloadable JSONL test set. The website itself never runs a model. It switches between authored examples, not predictions. The four rows cover the original file, one changed fact, a missing source and an unavailable drafting service.
-
-Send only `input` with the drafting instructions. Keep `reference` for independent review. When `draft_available` is false, skip inference and exercise the manual route. Count unsupported assertions, missed exceptions and time spent correcting drafts. Keep the simpler workflow if it performs as well. Four examples are a starting point for tests, not a performance estimate.
-
-Use [Microsoft Learn for evaluation methods](https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-overview#choose-where-to-start). The [research behind the cases](RESEARCH.md) explains why the financial decision, not the product catalog, comes first.
+The site has no server-side code, analytics or forms that submit data; search loads its index from the same site. The self-check and release checks save answers in local storage; the self-check and the Start chooser put answers in the page address after the #, which browsers do not send to the web server. The filters on Samples and Use cases put the selected filters in the query string (after the ?), and a ?theme= value is read if a link carries one, so those values are part of the address requested from GitHub Pages when you reload or share that link.
 
 ## Run locally
 
@@ -39,32 +30,30 @@ npm ci
 npm run dev
 ```
 
-Open [the local field guide](http://localhost:4321/ai-for-fsi/). Keep the `/ai-for-fsi/` base path. `npm run build` generates `dist/`; `npm run preview` serves that build. Serve the folder over HTTP rather than opening a generated page as a file.
+Open [the local site](http://localhost:4321/ai-for-fsi/). Keep the `/ai-for-fsi/` base path.
 
 | Command | Purpose |
 | --- | --- |
-| `npm run check` | Check Astro and TypeScript, including the Markdown schema. |
-| `npm run build` | Generate the static site and check links, metadata, search coverage and allowed sources. |
-| `npx playwright install chromium` | Install the test browser once. On Linux, include `--with-deps`. |
-| `npm test` | Run browser journeys and automated accessibility checks against the built site. |
-| `npm run validate` | Run checks, build and browser tests in order. |
-| `npm run check:links` | Check the built site's external destinations without employee credentials. |
-| `npm run sync` | Compare reviewed revisions with public source heads. This command never edits content. |
+| `npm run check` | Check Astro and TypeScript, including the strict content schemas. |
+| `npm run build` | Generate the static site, then run `scripts/validate.mjs`: links, metadata, search coverage, allowed external destinations, Learn labels and confidentiality rules. |
+| `npx playwright install chromium` | Install the test browser once. On Linux, add `--with-deps`. |
+| `npm test` | Run browser journeys and axe accessibility checks (light and dark) against the built site. |
+| `npm run validate` | Run check, build and tests in order. |
+| `npm run check:links` | Check the built site's external destinations. |
+| `npm run lighthouse` | Run Lighthouse (mobile) on eight key pages of the built site against the targets in the [release review](docs/review.md) and write `artifacts/lighthouse-summary.json`. |
+| `node scripts/sync-data.mjs` | Refresh `src/data/catalog.json` and `src/data/learn.json` from the maintainer's source files. |
 
 ## How it works
 
-Astro builds static case and resource pages. A React component handles the case interaction and creates downloads in the browser. Search loads a static index on demand; it never sends the query to a search service. Browser storage holds only the theme, checked items per case and saved resource IDs. Browsing still works if storage is blocked. Estimates are not stored but are included in the brief. Do not enter sensitive data.
+Astro 7 builds static pages from Markdown and JSON content collections in `src/content/`, validated by strict schemas in `src/content.config.ts`. Taxonomy (segments, capabilities, pillars, stages) lives in `src/data/taxonomy.ts`. Microsoft Learn sources live in `src/data/learn.json`, and pages cite them by ID so every link and label comes from one place. Every count on the site is computed from the collections in `src/lib/content.ts`, never typed by hand.
 
 | Change | Start here |
 | --- | --- |
-| Financial facts, authority and stop conditions | [Case definitions](src/data/cases.ts) |
-| Case interaction, prompts, test pairs and handoffs | [Case desk](src/components/CaseDesk.tsx) and [export logic](src/lib/brief.ts) |
-| A workshop, lab, guide or sample | [Markdown collection](src/content/resources) and [authoring guide](CONTRIBUTING.md) |
-| Approved repositories and reviewed revisions | [Source inventory](src/data/sources.json) |
-| Evidence, coverage gaps and measured results | [Release review](docs/review.md) and [mobile handoff](docs/insurance-mobile.png) |
-
-Exercises link to related public techniques, not verified end-to-end implementations of these cases. External exercises have their own prerequisites, terms and potential charges. The guide provides no financial, legal or insurance advice, compliance determination or deployment approval.
+| A workshop, sample, use case, pillar, field pattern, guide or practice | [Content collections](src/content) and the [authoring guide](CONTRIBUTING.md) |
+| Glossary, FAQ or changelog | `src/content/glossary.json`, `faq.json`, `changelog.json` |
+| Microsoft Learn sources and their Preview or GA scope | `src/data/learn.json` and `releaseScope` in `src/lib/content.ts` |
+| Review evidence and known gaps | [Release review](docs/review.md) |
 
 ## Publication
 
-[Validation](.github/workflows/validate.yml) runs on pull requests and pushes to `main`. It does **not** publish the website. The [separate Pages workflow](.github/workflows/pages.yml) requires a manual run with the approved revision. See [release instructions](CONTRIBUTING.md#release-the-site) before enabling Pages. Source repository access and public website access are separate decisions.
+[Validation](.github/workflows/validate.yml) runs on pull requests and pushes to `main`. It does **not** publish the site. The [Pages workflow](.github/workflows/pages.yml) needs a manual run with the approved commit. See [release instructions](CONTRIBUTING.md#release-the-site).

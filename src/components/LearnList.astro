@@ -1,0 +1,28 @@
+---
+// Learn citations as a list, each with its Preview or GA label as learn.json records it, the capability that label
+// covers (releaseScope), and the retirement notice for a page whose feature was partly retired.
+import { learnLink, releaseScope } from '../lib/content';
+interface Props { ids: string[]; label?: string }
+const { ids, label = 'On Microsoft Learn' } = Astro.props;
+---
+{ids.length > 0 && (
+  <ul class="learn-list" aria-label={label}>
+    {ids.map((id) => {
+      const l = learnLink(id);
+      const scope = releaseScope[id];
+      if (l.status !== 'unknown' && !scope) throw new Error(`${id} has a ${l.status} label but no releaseScope entry`);
+      return (
+        <li data-retirement={l.retirement ? '' : undefined}>
+          <a href={l.url}>{l.status === 'preview' ? l.title.replace(/\s*\((?:public )?preview\)/i, '') : l.title}</a>
+          {l.status !== 'unknown' && (
+            <span class="learn-label" data-release-scope={id}>
+              <span class={l.status === 'preview' ? 'chip preview' : 'chip'}>{l.status === 'preview' ? 'Preview' : 'GA'}</span>
+              <span class="learn-scope">for {scope}</span>
+            </span>
+          )}
+          {l.retirement && <><span class="chip watch">Partly retired</span><span class="learn-note">{l.retirement}</span></>}
+        </li>
+      );
+    })}
+  </ul>
+)}

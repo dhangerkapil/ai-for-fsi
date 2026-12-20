@@ -1,0 +1,21 @@
+---
+// The image for a repository (src/lib/content.ts repoVisuals), with its alt text and a credit line. Renders nothing
+// for a repository without one.
+import { repoVisuals } from '../lib/content';
+import { url } from '../lib/routes';
+interface Props { repo: string; eager?: boolean }
+const { repo, eager = false } = Astro.props;
+const v = repoVisuals[repo];
+---
+{v && (
+  <figure class="repo-figure">
+    <img src={url(v.src)} width={v.width} height={v.height} alt={v.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    <figcaption>{v.credit} · <a href={url(v.src)}>View full size<span class="visually-hidden"> ({repo} image)</span></a></figcaption>
+  </figure>
+)}
+
+<style>
+  .repo-figure { margin: 0 0 var(--s3); }
+  .repo-figure img { display: block; width: 100%; height: auto; max-height: 22rem; object-fit: contain; background: #fff; border: 1px solid var(--border); border-radius: var(--r-md); }
+  .repo-figure figcaption { margin-top: var(--s1); font-size: 0.8rem; color: var(--text-muted); }
+</style>

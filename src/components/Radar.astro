@@ -1,0 +1,33 @@
+---
+// Readiness radar. Values run 0 to 1. Wide screens get the SVG radar; under 600 px the same data renders as
+// labelled bars, because axis text inside a scaled SVG falls below 12 px on phones. The self-check redraws both.
+interface Props {
+  axes: { label: string; value: number }[];
+  title: string;
+  size?: number;
+}
+const { axes, title, size = 360 } = Astro.props;
+const c = size / 2;
+const r = c - 40;
+const point = (i: number, v: number) => {
+  const a = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
+  return [c + Math.cos(a) * r * v, c + Math.sin(a) * r * v] as const;
+};
+const ring = (v: number) => axes.map((_, i) => point(i, v).join(',')).join(' ');
+const shape = axes.map((x, i) => point(i, Math.max(0, Math.min(1, x.value))).join(',')).join(' ');
+const pct = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 100);
+---
+<figure class="radar">
+  <svg class="radar-chart" viewBox={`-150 -10 ${size + 300} ${size + 20}`} role="img" aria-labelledby="radar-title radar-desc">
+    <title id="radar-title">{title}</title>
+    <desc id="radar-desc">{axes.map((x) => `${x.label}: ${pct(x.value)} percent`).join('; ')}</desc>
+    {[0.25, 0.5, 0.75, 1].map((v) => <polygon class="radar-ring" points={ring(v)} />)}
+    {axes.map((_, i) => { const [x, y] = point(i, 1); return <line class="radar-spoke" x1={c} y1={c} x2={x} y2={y} />; })}
+    <polygon class="radar-shape" points={shape} />
+    {axes.map((x, i) => { const [px, py] = point(i, 1.12); return <text class="radar-label" x={px} y={py} text-anchor={Math.abs(px - c) < 4 ? 'middle' : px > c ? 'start' : 'end'} dominant-baseline="middle">{x.label}</text>; })}
+  </svg>
+  <ul class="radar-bars" aria-label={title}>
+    {axes.map((x) => <li><span>{x.label}</span><span class="bar" style={`--v:${pct(x.value)}%`}></span><span class="value">{pct(x.value)}%</span></li>)}
+  </ul>
+  <slot />
+</figure>

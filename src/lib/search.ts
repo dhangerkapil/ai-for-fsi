@@ -32,6 +32,7 @@ export function search(items: SearchItem[], query: string) {
     let score = 0;
     for (const term of terms) {
       if (title.includes(term)) score += 6;
+      else if (title.some((word) => word.startsWith(term))) score += 5;
       else if (index.includes(term)) score += 4;
       else if (/\d/.test(term)) return { item, score: 0 };
       else if (index.some((word) => word.startsWith(term))) score += 2;

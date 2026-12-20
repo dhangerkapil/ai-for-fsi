@@ -18,6 +18,6 @@ export default defineConfig({
     command: 'npm run preview -- --host 127.0.0.1 --port 4567',
     url: baseURL,
     reuseExistingServer: false,
-    timeout: 30000,
+    timeout: 120000,
   },
 });

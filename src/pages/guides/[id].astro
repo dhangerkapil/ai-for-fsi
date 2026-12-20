@@ -1,0 +1,43 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import PageHead from '../../components/PageHead.astro';
+import Shell from '../../layouts/Shell.astro';
+import LearnList from '../../components/LearnList.astro';
+import { repoUrl } from '../../lib/content';
+import { url } from '../../lib/routes';
+export async function getStaticPaths() {
+  return (await getCollection('guides')).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props as { entry: CollectionEntry<'guides'> };
+const g = entry.data;
+const { Content } = await render(entry);
+const pillars = await getCollection('pillars', (p) => g.pillars.includes(p.id as never));
+---
+<Shell title={g.title} section="guides" description={g.summary}>
+  <PageHead eyebrow="Field guide" title={g.title} lede={g.summary}>
+    <ul class="chips on-ink-chips" style="margin-top:var(--s4)">{g.audience.map((a) => <li class="chip">{a}</li>)}</ul>
+  </PageHead>
+  <div class="wrap section guide">
+    <aside class="callout watch"><strong>When you need it</strong><p>{g.whenYouNeedIt}</p></aside>
+    <div class="prose"><Content /></div>
+    <div class="grid cols-2">
+      <section aria-labelledby="checks"><h2 id="checks">Prove it before production</h2><ul class="checklist">{g.checks.map((c) => <li>{c}</li>)}</ul></section>
+      <section aria-labelledby="traps"><h2 id="traps">Pitfalls</h2><ul>{g.traps.map((t) => <li>{t}</li>)}</ul></section>
+    </div>
+    {g.repos.length > 0 && (
+      <section aria-labelledby="code"><h2 id="code">Code to start from</h2>
+        {g.repos.map((r) => <><p><a href={repoUrl(r)}>{r}</a> on GitHub (fictional customer data; deploying creates billable Azure resources).</p></>)}
+      </section>
+    )}
+    <h2>Microsoft Learn</h2>
+    <LearnList ids={g.learn} label="Microsoft Learn sources for this guide" />
+    <p class="meta">Pillars: {pillars.map((p, i) => <>{i > 0 && ', '}<a href={url(`production/${p.id}/`)}>{p.data.title}</a></>)}. Last reviewed <time datetime={g.reviewed}>{g.reviewed}</time>.</p>
+  </div>
+</Shell>
+
+<style>
+  .guide > * + * { margin-block-start: var(--s6); }
+  .prose { max-width: 75ch; }
+  .prose :global(table) { border-collapse: collapse; display: block; overflow-x: auto; }
+  .prose :global(th), .prose :global(td) { border-bottom: 1px solid var(--border); padding: var(--s2) var(--s3); text-align: start; vertical-align: top; }
+</style>

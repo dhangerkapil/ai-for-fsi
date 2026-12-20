@@ -1,0 +1,271 @@
+---
+// "Which workshop fits?": three radio questions mapped to an itinerary of workshop tracks and samples. A few hours
+// points at one track or a quick sample, about a day at a one-day cut, two days or more at a multi-day sequence; the
+// role picks between alternatives where a different starting point fits better. Track links use the anchors on each
+// workshop page (same rule as src/pages/workshops/[id].astro). State lives in the URL fragment (#role=&goal=&time=),
+// which the browser never sends to a server; an old ?role=&goal=&time= link is still read once and moved to the fragment.
+// Without JavaScript the result area links every workshop and sample.
+import { getCollection } from 'astro:content';
+import { url } from '../lib/routes';
+
+const [workshops, samples] = await Promise.all([getCollection('workshops'), getCollection('samples')]);
+
+const roles = [
+  { id: 'architect', label: 'Architect or platform engineer' },
+  { id: 'developer', label: 'Developer or data scientist' },
+  { id: 'lead', label: 'AI or innovation lead' },
+  { id: 'risk', label: 'Risk, compliance or InfoSec' },
+  { id: 'finops', label: 'FinOps or platform owner' },
+];
+const goals = [
+  { id: 'first-agent', label: 'Build a first agent with tools' },
+  { id: 'knowledge', label: 'Answer from our own documents' },
+  { id: 'evaluate', label: 'Evaluate and govern agents' },
+  { id: 'cost', label: 'See and control cost and capacity' },
+  { id: 'production', label: 'Run agents in production' },
+];
+const times = [
+  { id: 'hours', label: 'A few hours' },
+  { id: 'day', label: 'About a day' },
+  { id: 'days', label: 'Two days or more' },
+];
+
+const trackId = (title: string) => {
+  const code = title.match(/^(T\d+)\b/);
+  return `track-${(code ? code[1] : title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+};
+type Step = { kind: 'track' | 'workshop' | 'sample'; title: string; href: string; duration: string; note?: string };
+// Refs: "imm:T1" or "claude:Phase 5" is a track whose title starts with that prefix; "ft" alone is the whole workshop;
+// "s:<id>" is a sample. A second element overrides the note shown under the step.
+const short: Record<string, string> = { imm: 'agentic-ai-immersion', claude: 'foundry-claude-workshop', ft: 'foundry-compute-finetuning' };
+function step(ref: string, note?: string): Step {
+  const [head, prefix] = ref.split(':');
+  if (head === 's') {
+    const s = samples.find((x) => x.id === prefix);
+    if (!s) throw new Error(`Chooser: unknown sample ${prefix}`);
+    return { kind: 'sample', title: s.data.title, href: url(`samples/#${s.id}`), duration: `${s.data.type}, level ${s.data.level}`, note };
+  }
+  const w = workshops.find((x) => x.id === short[head]);
+  if (!w) throw new Error(`Chooser: unknown workshop ${head}`);
+  if (!prefix) return { kind: 'workshop', title: w.data.title, href: url(`workshops/${w.id}/`), duration: w.data.duration, note };
+  const t = w.data.tracks.find((x) => x.title.startsWith(prefix));
+  if (!t) throw new Error(`Chooser: no track ${prefix} in ${w.id}`);
+  return { kind: 'track', title: `${w.data.title}: ${t.title}`, href: url(`workshops/${w.id}/#${trackId(t.title)}`), duration: t.duration, note };
+}
+
+type Plan = { steps: Step[]; why: string };
+const plan = (why: string, ...steps: Step[]): Plan => ({ why, steps });
+// plans[goal][time] is the default; roleFit[goal][time][role] replaces it where another start fits that role better.
+const plans: Record<string, Record<string, Plan>> = {
+  'first-agent': {
+    hours: plan('One focused lab session on building agents with tools.', step('claude:Phase 5')),
+    day: plan('A full day of agent building, then frame your own use case.', step('imm:T1'), step('imm:T8')),
+    days: plan('Readiness first, then build, ground and orchestrate agents across several days.', step('imm:T0'), step('imm:T1'), step('imm:T2'), step('imm:T3')),
+  },
+  knowledge: {
+    hours: plan('Knowledge and Foundry IQ in one session.', step('claude:Phase 8')),
+    day: plan('Cited answers, memory and document extraction, then a working evidence-grounded sample.', step('imm:T2'), step('s:ai-agents-contract-review-evidence-grounded')),
+    days: plan('Readiness, knowledge and orchestration, then the same skills with Claude models.', step('imm:T0'), step('imm:T2'), step('imm:T3'), step('claude:Phase 8')),
+  },
+  evaluate: {
+    hours: plan('Evaluate, observe and improve agents in one session.', step('claude:Phase 11')),
+    day: plan('Evaluation in the morning, guardrails and governance in the afternoon.', step('imm:T4'), step('claude:Phase 12')),
+    days: plan('Evaluate, secure and ship, with evidence you can show a risk committee.', step('imm:T0'), step('imm:T4'), step('imm:T5'), step('imm:T6')),
+  },
+  cost: {
+    hours: plan('Operate agents and see what they cost in one short session.', step('claude:Phase 13')),
+    day: plan('Measure before you tune and price the choice, using the documented one-day cut.', step('ft', 'Run the one-day cut documented on the workshop page.'), step('s:foundry-usage-metering')),
+    days: plan('The full evaluate-then-tune programme across two days, with the optional third day if you need it.', step('ft:Setup'), step('ft:Core labs'), step('ft:Workflow labs'), step('ft:Governance')),
+  },
+  production: {
+    hours: plan('Hosted agents in one session.', step('claude:Phase 10')),
+    day: plan('Ship and operate in a day, with cost and capacity at the end.', step('imm:T6'), step('claude:Phase 13')),
+    days: plan('Readiness, security and operations, then a durable multi-agent reference to deploy.', step('imm:T0'), step('imm:T5'), step('imm:T6'), step('s:microsoft-iq-durable-harness-foundry')),
+  },
+};
+const roleFit: Record<string, Record<string, Record<string, Plan>>> = {
+  'first-agent': {
+    hours: {
+      architect: plan('Readiness and model choices before anyone builds.', step('imm:T0'), step('imm:T7')),
+      lead: plan('Get grounded in what Claude on Foundry does, then give it tools.', step('claude:Phase 1'), step('claude:Phase 4')),
+      risk: plan('See what the agent can reach before it is built.', step('imm:T0'), step('claude:Phase 1')),
+      finops: plan('See what each request costs before the first agent scales.', step('s:foundry-usage-metering'), step('imm:T0')),
+    },
+  },
+  knowledge: {
+    hours: {
+      lead: plan('Try a finished evidence-grounded sample before committing a team.', step('s:ai-agents-contract-review-evidence-grounded')),
+      risk: plan('Every answer carries a citation a reviewer can check.', step('s:ai-agents-contract-review-evidence-grounded')),
+    },
+  },
+  evaluate: {
+    hours: {
+      risk: plan('Secure and govern agents in one short session.', step('claude:Phase 12')),
+      lead: plan('Measure a base model against a tuned one and price the choice; the workshop documents a two-hour executive briefing.', step('ft', 'Ask for the two-hour executive briefing documented on the workshop page.')),
+    },
+  },
+  cost: {
+    hours: {
+      finops: plan('Meter each request and audit the bill.', step('s:foundry-usage-metering')),
+      developer: plan('Cut batch cost by running each web search once.', step('s:batch-web-iq-search-optimization')),
+      lead: plan('Measure before you tune and price the choice.', step('ft', 'Ask for the two-hour executive briefing documented on the workshop page.')),
+    },
+    day: { finops: plan('Operate and cost in the morning, ship and operate after, then request-level metering.', step('claude:Phase 13'), step('imm:T6'), step('s:foundry-usage-metering')) },
+  },
+  production: {
+    hours: {
+      architect: plan('Secure and govern agents before go-live.', step('claude:Phase 12')),
+      risk: plan('Secure and govern agents before go-live.', step('claude:Phase 12')),
+      finops: plan('Operate agents and see what they cost in one short session.', step('claude:Phase 13')),
+    },
+  },
+};
+const questions = [
+  { name: 'role', legend: 'What is your role?', options: roles },
+  { name: 'goal', legend: 'What do you want to do first?', options: goals },
+  { name: 'time', legend: 'How much time do you have?', options: times },
+];
+---
+<form id="chooser-form" class="chooser" data-plans={JSON.stringify(plans)} data-role-fit={JSON.stringify(roleFit)} data-times={JSON.stringify(times)}>
+  <div class="chooser-questions">
+    {questions.map((q) => (
+      <fieldset>
+        <legend>{q.legend}</legend>
+        {q.options.map((o) => (
+          <label class="choice">
+            <input type="radio" name={q.name} value={o.id} />
+            <span>{o.label}</span>
+          </label>
+        ))}
+      </fieldset>
+    ))}
+  </div>
+  <div class="chooser-result" id="chooser-result" aria-live="polite">
+    <div data-default>
+      <p><strong>Not sure yet?</strong> Every workshop and sample is a click away.</p>
+      <ul>
+        {workshops.map((w) => <li><a href={url(`workshops/${w.id}/`)}>{w.data.title}</a> (workshop)</li>)}
+        {samples.map((s) => <li><a href={url(`samples/#${s.id}`)}>{s.data.title}</a> (sample)</li>)}
+      </ul>
+      <p class="actions"><a class="button secondary small" href={url('workshops/')}>All workshops</a><a class="button secondary small" href={url('samples/')}>All samples</a></p>
+    </div>
+  </div>
+</form>
+
+<script>
+  type Step = { kind: 'track' | 'workshop' | 'sample'; title: string; href: string; duration: string; note?: string };
+  type Plan = { steps: Step[]; why: string };
+
+  const form = document.querySelector<HTMLFormElement>('#chooser-form');
+  const result = document.querySelector<HTMLElement>('#chooser-result');
+  if (form && result) {
+    const plans = JSON.parse(form.dataset.plans ?? '{}') as Record<string, Record<string, Plan>>;
+    const roleFit = JSON.parse(form.dataset.roleFit ?? '{}') as Record<string, Record<string, Record<string, Plan>>>;
+    const times = JSON.parse(form.dataset.times ?? '[]') as { id: string; label: string }[];
+    const names = ['role', 'goal', 'time'] as const;
+    const fallback = result.innerHTML;
+
+    const value = (n: string) => form.querySelector<HTMLInputElement>(`input[name="${n}"]:checked`)?.value ?? '';
+    const el = (tag: string, text?: string, cls?: string) => {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      if (cls) node.className = cls;
+      return node;
+    };
+    const link = (s: Step) => {
+      const a = el('a', s.title) as HTMLAnchorElement;
+      a.href = s.href;
+      return a;
+    };
+
+    function render() {
+      const role = value('role');
+      const goal = value('goal');
+      const time = value('time') || 'day';
+      if (!goal || !plans[goal]) {
+        result!.innerHTML = fallback;
+        if (role || value('time')) result!.prepend(el('p', 'Pick a goal to get a recommendation.', 'meta'));
+        return;
+      }
+      const chosen = roleFit[goal]?.[time]?.[role] ?? plans[goal][time];
+      const [first, ...rest] = chosen.steps;
+      const card = el('div', undefined, 'card pick');
+      card.dataset.first = first.href;
+      const label = times.find((t) => t.id === time)?.label ?? '';
+      card.append(el('p', `${value('time') ? label : 'About a day (pick a time to adjust)'}: start here`, 'eyebrow'));
+      const h = el('h3');
+      h.append(link(first));
+      card.append(h, el('p', `${first.kind === 'sample' ? 'Type' : 'Time'}: ${first.duration}.`, 'meta'));
+      if (first.note) card.append(el('p', first.note));
+      card.append(el('p', chosen.why));
+      if (rest.length) {
+        card.append(el('p', 'Then:', 'meta'));
+        const ol = el('ol', undefined, 'why');
+        for (const s of rest) {
+          const li = el('li');
+          li.append(link(s), document.createTextNode(` (${s.duration})`));
+          ol.append(li);
+        }
+        card.append(ol);
+      }
+      result!.replaceChildren(card);
+    }
+
+    function sync() {
+      const params = new URLSearchParams();
+      for (const n of names) if (value(n)) params.set(n, value(n));
+      const state = params.toString();
+      history.replaceState(null, '', `${location.pathname}${state ? `#${state}` : ''}`);
+      render();
+    }
+
+    // A shared link replaces every answer: anything the link does not carry starts unanswered, as on a fresh load.
+    function restore() {
+      const fromHash = location.hash.includes('=') ? new URLSearchParams(location.hash.slice(1)) : null;
+      const fromQuery = new URLSearchParams(location.search);
+      const source = fromHash ?? fromQuery;
+      form!.reset();
+      for (const n of names) {
+        const v = source.get(n);
+        const input = v ? form!.querySelector<HTMLInputElement>(`input[name="${n}"][value="${CSS.escape(v)}"]`) : null;
+        if (input) input.checked = true;
+      }
+      // An older link carried the answers in the query string; keep them on this page but move them to the fragment.
+      if (!fromHash && names.some((n) => fromQuery.has(n))) sync();
+      else render();
+      if (names.some((n) => value(n))) result!.scrollIntoView({ block: 'start' });
+    }
+
+    form.addEventListener('change', sync);
+    form.addEventListener('submit', (e) => { e.preventDefault(); sync(); });
+    window.addEventListener('hashchange', () => { if (location.hash.includes('=')) restore(); });
+    // Same-page links to the chooser scroll to it without replacing the answers in the address.
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element | null)?.closest?.('a[href="#chooser"]');
+      const target = document.getElementById('chooser');
+      if (!a || !target || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      target.scrollIntoView({ block: 'start' });
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    });
+    restore();
+  }
+</script>
+
+<style>
+  .chooser { display: grid; gap: var(--s6); grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  .chooser-questions { display: grid; gap: var(--s5); }
+  fieldset { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); padding: var(--s4) var(--s5); margin: 0; display: grid; gap: var(--s2); }
+  legend { font-weight: 600; padding: 0 var(--s2); }
+  .choice { display: flex; gap: var(--s3); align-items: center; padding: var(--s2) var(--s3); border-radius: var(--r-sm); cursor: pointer; }
+  .choice:hover { background: var(--surface-2); }
+  .choice input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); margin: 0; }
+  .choice:has(input:checked) { background: var(--accent-soft); }
+  .choice:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .chooser-result { position: sticky; top: var(--s6); }
+  .chooser-result ul { padding-left: var(--s5); }
+  .chooser-result :global(.why) { padding-left: var(--s5); margin: var(--s3) 0; }
+  .chooser-result :global(.pick h3) { margin: var(--s1) 0 var(--s2); }
+  @media (max-width: 860px) { .chooser { grid-template-columns: 1fr; } .chooser-result { position: static; } }
+</style>

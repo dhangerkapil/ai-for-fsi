@@ -1,0 +1,6 @@
+[
+  { "id": "2026-12-18-v2-plan", "date": "2026-12-18", "title": "AI for FSI v2 in progress", "detail": "New information architecture: start, workshops, use cases, production readiness, samples and resources." },
+  { "id": "2026-12-19-use-cases-guides", "date": "2026-12-19", "title": "Use cases and field guides drafted", "detail": "Draft use case pages across financial services segments, each linked to the workshops and samples that show how to build it, plus field guides for recurring problems such as throughput limits, cost attribution and model retirement." },
+  { "id": "2026-12-19-production-readiness", "date": "2026-12-19", "title": "Production readiness pillars and practices drafted", "detail": "Draft production readiness pillars with checklists and self-checks, and the 14 practices from Kapil's two-part series on running multi-agent systems in production, each with its release check." },
+  { "id": "2026-12-19-glossary-faq", "date": "2026-12-19", "title": "Glossary and FAQ added", "detail": "Plain-language definitions of common Foundry and financial services AI terms, and answers to frequent questions on data handling, residency, models, costs and workshops, each linked to Microsoft Learn." }
+]

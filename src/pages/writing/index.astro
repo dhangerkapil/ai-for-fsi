@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+import PageHead from '../../components/PageHead.astro';
+import Shell from '../../layouts/Shell.astro';
+const posts = (await getCollection('writing')).sort((a, b) => b.data.date.localeCompare(a.data.date));
+---
+<Shell title="Writing" section="writing" description="Kapil's published posts on taking AI agents to production on Microsoft Foundry.">
+  <PageHead eyebrow="Writing" title="Published posts" lede="Kapil's posts on the Microsoft Foundry blog." />
+  <div class="wrap section grid cols-2">
+    {posts.map((p) => <article class="card" id={p.id}><h2 style="font-size:var(--step-1)"><a class="stretched" href={p.data.url}>{p.data.title}</a></h2><p>{p.data.summary}</p><p class="meta"><span>{p.data.venue}</span><time datetime={p.data.date}>{p.data.date}</time></p></article>)}
+  </div>
+</Shell>

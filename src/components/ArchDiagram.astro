@@ -1,0 +1,185 @@
+---
+// Layered diagram of the minimum viable FSI model-serving baseline, with stages 2 and 3 on top.
+// The SVG is a picture (role="img"); the list below it carries the same layers as links for keyboard and screen
+// reader users and replaces the picture under 900px, where the SVG text would scale below a readable size.
+// Clicking a layer in the picture jumps to its section. All SVG text is at least 16 units, so it renders at 11px or more
+// from 900px up.
+const layers = [
+  { id: 'stage-3', name: 'Stage 3: agents', note: 'Agent networking mode chosen at creation; harness with governed enterprise connectors.' },
+  { id: 'stage-2', name: 'Stage 2: knowledge', note: 'Foundry IQ knowledge bases and document processing, behind the same front door.' },
+  { id: 'central-serving', name: 'Callers', note: 'Applications on any cloud and business-unit agent resources call one endpoint.' },
+  { id: 'gateway', name: 'GenAI gateway', note: 'One endpoint for every model: authentication, token limits, routing, failover and usage records.' },
+  { id: 'private-endpoints', name: 'Private endpoints, public network access disabled', note: 'Inbound only through a private endpoint, with public network access disabled on the resource.' },
+  { id: 'managed-identity', name: 'Managed identity', note: 'The gateway calls models with Entra ID, not keys.' },
+  { id: 'central-serving', name: 'Central model-serving Foundry resource', note: 'Owned by the platform team, separate from business-unit agent resources.' },
+  { id: 'content-safety', name: 'Content safety guardrails', note: 'Checks on input, output and, where supported, tool calls. Several agent guardrails are in preview.' },
+  { id: 'deployment-mix', name: 'Deployment mix and regions', note: 'Provisioned base, standard spillover, Global or Data Zone, two or more regions.' },
+  { id: 'monitoring', name: 'Monitoring and usage attribution', note: 'Application Insights, Azure Monitor and per-request usage by team and app.' },
+  { id: 'environments', name: 'Delivery lane: environment boundaries', note: 'Separate dev, test and prod resources and data; changes reach prod only through the pipeline.' },
+  { id: 'ci-cd', name: 'Delivery lane: CI/CD pipeline', note: 'Infrastructure and agent configuration as code; build a pinned candidate in dev.' },
+  { id: 'evaluation-gates', name: 'Delivery lane: evaluation gates', note: 'Golden set, safety evaluation and red teaming in test; a failed gate stops the release.' },
+  { id: 'ci-cd', name: 'Delivery lane: promote to prod', note: 'Promote the exact version you tested; the runtime controls above then apply to it.' },
+];
+---
+<figure class="arch">
+  <svg viewBox="0 0 1200 1016" role="img" aria-labelledby="arch-title arch-desc" class="arch-svg">
+    <title id="arch-title">Minimum viable FSI model-serving baseline, with knowledge and agent layers on top and a delivery lane below</title>
+    <desc id="arch-desc">Stacked layers from top to bottom. Two dashed layers that come later: stage 3 agents, then stage 2 knowledge. The stage 1 baseline: callers (applications and business-unit agent resources) send every request to a GenAI gateway; the gateway reaches the models through private endpoints, with public network access disabled on the resource, using a managed identity; a central model-serving Foundry resource applies content safety guardrails and holds a mix of deployments (provisioned for base load, standard for spillover, Global or Data Zone) in two regions. A monitoring and usage attribution column runs beside every baseline layer. Below, a delivery lane inside separate dev, test and prod environments: a CI/CD pipeline builds a pinned candidate, evaluation gates test it, and only the exact tested version is promoted to prod, where the runtime controls above apply.</desc>
+    <defs>
+      <marker id="arch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="arrow-head" /></marker>
+    </defs>
+
+    <g class="layer later" data-target="stage-3">
+      <rect x="20" y="16" width="1160" height="68" rx="12" />
+      <text x="44" y="46" class="t-title">Stage 3: agents</text>
+      <text x="44" y="72" class="t-note">Networking mode decided at creation · hosted and prompt agents · harness with governed enterprise connectors</text>
+    </g>
+    <g class="layer later" data-target="stage-2">
+      <rect x="20" y="96" width="1160" height="68" rx="12" />
+      <text x="44" y="126" class="t-title">Stage 2: knowledge</text>
+      <text x="44" y="152" class="t-note">Foundry IQ knowledge bases · document processing · permissions checked at query time</text>
+    </g>
+
+    <text x="20" y="198" class="t-band">Stage 1 baseline: build this first</text>
+
+    <g class="layer" data-target="central-serving">
+      <rect x="20" y="210" width="910" height="62" rx="12" />
+      <text x="44" y="238" class="t-title">Callers</text>
+      <text x="44" y="262" class="t-note">Applications on any cloud · business-unit Foundry resources for agents (connected models)</text>
+    </g>
+    <line x1="475" y1="272" x2="475" y2="290" class="flow" marker-end="url(#arch-arrow)" />
+
+    <g class="layer key" data-target="gateway">
+      <rect x="20" y="292" width="910" height="72" rx="12" />
+      <text x="44" y="322" class="t-title">GenAI gateway (front door, any product)</text>
+      <text x="44" y="348" class="t-note">One endpoint for N models · auth · token and rate limits · routing and failover · logging</text>
+    </g>
+    <line x1="475" y1="364" x2="475" y2="382" class="flow" marker-end="url(#arch-arrow)" />
+
+    <g class="layer" data-target="private-endpoints">
+      <rect x="20" y="384" width="445" height="86" rx="12" />
+      <text x="44" y="412" class="t-title">Private endpoints</text>
+      <text x="44" y="436" class="t-note">Inbound only through a private endpoint,</text>
+      <text x="44" y="458" class="t-note">public network access disabled</text>
+    </g>
+    <g class="layer" data-target="managed-identity">
+      <rect x="485" y="384" width="445" height="86" rx="12" />
+      <text x="509" y="412" class="t-title">Managed identity</text>
+      <text x="509" y="436" class="t-note">Entra ID from gateway to backend,</text>
+      <text x="509" y="458" class="t-note">no keys</text>
+    </g>
+    <line x1="475" y1="470" x2="475" y2="488" class="flow" marker-end="url(#arch-arrow)" />
+
+    <g class="layer serving" data-target="central-serving">
+      <rect x="20" y="490" width="910" height="266" rx="12" />
+      <text x="44" y="518" class="t-title">Central model-serving Foundry resource</text>
+      <text x="44" y="542" class="t-note">Owned by the platform team, separate from business-unit agent resources</text>
+    </g>
+    <g class="layer guard" data-target="content-safety">
+      <rect x="40" y="556" width="870" height="64" rx="10" />
+      <text x="60" y="582" class="t-sub">Content safety guardrails</text>
+      <text x="60" y="606" class="t-note">Input, output and, where supported, tool calls · several agent guardrails in preview</text>
+    </g>
+    <g class="layer region" data-target="deployment-mix">
+      <rect x="40" y="634" width="425" height="106" rx="10" />
+      <text x="60" y="662" class="t-sub">Region A</text>
+      <text x="60" y="688" class="t-note">Provisioned (base load) · Standard spillover</text>
+      <text x="60" y="712" class="t-note">Global or Data Zone deployments</text>
+    </g>
+    <g class="layer region" data-target="deployment-mix">
+      <rect x="485" y="634" width="425" height="106" rx="10" />
+      <text x="505" y="662" class="t-sub">Region B</text>
+      <text x="505" y="688" class="t-note">Second region for failover and capacity</text>
+      <text x="505" y="712" class="t-note">Same models, its own quota</text>
+    </g>
+
+    <g class="layer side" data-target="monitoring">
+      <rect x="950" y="210" width="230" height="546" rx="12" />
+      <text x="970" y="242" class="t-title">Monitoring</text>
+      <text x="970" y="272" class="t-title">and usage</text>
+      <text x="970" y="302" class="t-title">attribution</text>
+      <text x="970" y="336" class="t-note">Application Insights</text>
+      <text x="970" y="360" class="t-note">Azure Monitor</text>
+      <text x="970" y="400" class="t-note">Usage per request,</text>
+      <text x="970" y="424" class="t-note">team and app</text>
+      <text x="970" y="464" class="t-note">Cost by tag and</text>
+      <text x="970" y="488" class="t-note">resource</text>
+    </g>
+
+    <text x="20" y="800" class="t-band">Delivery lane: how a change reaches production</text>
+
+    <g class="layer lane" data-target="environments">
+      <rect x="20" y="812" width="1160" height="188" rx="12" />
+      <text x="44" y="840" class="t-title">Environment boundaries: dev, test and prod</text>
+      <text x="44" y="866" class="t-note">Separate resources and data per environment · changes reach prod only through the pipeline</text>
+    </g>
+    <g class="layer" data-target="ci-cd">
+      <rect x="40" y="882" width="340" height="100" rx="10" />
+      <text x="60" y="910" class="t-sub">CI/CD pipeline (dev)</text>
+      <text x="60" y="936" class="t-note">Infrastructure and agent config</text>
+      <text x="60" y="958" class="t-note">as code · pinned candidate</text>
+    </g>
+    <line x1="380" y1="932" x2="424" y2="932" class="flow" marker-end="url(#arch-arrow)" />
+    <g class="layer key" data-target="evaluation-gates">
+      <rect x="430" y="882" width="340" height="100" rx="10" />
+      <text x="450" y="910" class="t-sub">Evaluation gates (test)</text>
+      <text x="450" y="936" class="t-note">Golden set, safety, red teaming</text>
+      <text x="450" y="958" class="t-note">A failed gate stops the release</text>
+    </g>
+    <line x1="770" y1="932" x2="814" y2="932" class="flow" marker-end="url(#arch-arrow)" />
+    <g class="layer" data-target="ci-cd">
+      <rect x="820" y="882" width="340" height="100" rx="10" />
+      <text x="840" y="910" class="t-sub">Promote to prod</text>
+      <text x="840" y="936" class="t-note">The exact version you tested;</text>
+      <text x="840" y="958" class="t-note">runtime controls above apply</text>
+    </g>
+  </svg>
+  <figcaption>Kapil's synthesis from public guidance, not an official Microsoft reference architecture. Select a layer to read why it is there.</figcaption>
+  <ol class="arch-list" aria-label="Layers in the diagram">
+    {layers.map((l) => <li><a href={`#${l.id}`}>{l.name}</a><span>{l.note}</span></li>)}
+  </ol>
+</figure>
+
+<script>
+  for (const layer of document.querySelectorAll<SVGGElement>('.arch-svg .layer[data-target]')) {
+    layer.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const target = document.getElementById(layer.dataset.target ?? '');
+      if (!target) return;
+      history.replaceState(null, '', `#${target.id}`);
+      target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  .arch { margin: 0; display: grid; gap: var(--s4); }
+  .arch-svg { width: 100%; height: auto; display: block; font-family: var(--font); }
+  .layer { cursor: pointer; }
+  .layer rect { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.5; transition: fill var(--t-fast) var(--ease); }
+  .layer:hover > rect { fill: var(--accent-soft); stroke: var(--accent); }
+  .layer.key > rect { stroke: var(--accent); stroke-width: 2.5; }
+  .layer.later > rect { fill: var(--surface-2); stroke-dasharray: 8 6; }
+  .layer.serving > rect { fill: var(--surface-2); }
+  .layer.region > rect { fill: var(--surface); }
+  .layer.side > rect { fill: var(--accent-soft); stroke: var(--teal); }
+  .layer.guard > rect { fill: var(--surface); stroke: var(--teal); stroke-width: 2; }
+  .layer.lane > rect { fill: var(--surface-2); stroke: var(--border-strong); stroke-dasharray: 3 5; }
+  .t-title { font-size: 21px; font-weight: 650; fill: var(--text); }
+  .t-sub { font-size: 18px; font-weight: 650; fill: var(--text); }
+  .t-note { font-size: 16px; fill: var(--text-muted); }
+  .t-band { font-size: 16px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--teal); }
+  .flow { stroke: var(--accent); stroke-width: 2.5; }
+  .arrow-head { fill: var(--accent); }
+  .arch figcaption { font-size: var(--step--1); color: var(--text-muted); }
+  .arch-list { margin: 0; padding-left: var(--s5); display: grid; gap: var(--s1) var(--s5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); font-size: var(--step--1); }
+  .arch-list li span { display: block; color: var(--text-muted); }
+  @media (prefers-reduced-motion: reduce) { .layer rect { transition: none; } }
+  @media (max-width: 899px) {
+    .arch-svg { display: none; }
+    .arch-list { grid-template-columns: 1fr; font-size: var(--step-0); gap: var(--s3); }
+    .arch-list li { border-left: 3px solid var(--accent); padding-left: var(--s3); }
+  }
+</style>

@@ -1,0 +1,71 @@
+---
+import { getCollection } from 'astro:content';
+import PageHead from '../../components/PageHead.astro';
+import Shell from '../../layouts/Shell.astro';
+import { disclaimer, url } from '../../lib/routes';
+const changelog = (await getCollection('changelog')).sort((a, b) => b.data.date.localeCompare(a.data.date));
+const github = 'https://github.com/dhangerkapil';
+---
+<Shell title="About" section="about" description="Who maintains AI for FSI, why it exists, how to engage, the disclaimer and the changelog.">
+  <PageHead eyebrow="About" title="About this site" lede={disclaimer} />
+
+  <section class="section" aria-labelledby="who">
+    <div class="wrap about-grid">
+      <div>
+        <h2 id="who">Who runs it</h2>
+        <p><strong>Kapil Dhanger</strong> is a Principal Solution Engineer for AI at Microsoft, working with US Financial Services teams: banks, payments companies, capital markets firms and insurers building on Microsoft Foundry.</p>
+        <p>He builds the workshops and samples linked here, and writes about running multi-agent systems in production on the Microsoft Foundry blog (see <a href={url('writing/')}>Writing</a>). His public code is on <a href={github}>GitHub</a>.</p>
+      </div>
+      <div>
+        <h2 id="why">Why this site exists</h2>
+        <p>FSI teams can get an agent demo working in days. Getting it through security, architecture and model risk review, and running it at scale, takes much longer, and the same blockers come up from team to team.</p>
+        <p>This site puts in one place what those teams ask for: how to start with Foundry, the right hands-on workshop, a working sample for the use case, and specific guidance for the blocker in front of them (networking, capacity, cost, evaluation, governance). Every product claim links to Microsoft Learn, and patterns from field work are anonymized.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tint" aria-labelledby="engage">
+    <div class="wrap">
+      <h2 id="engage">How to engage</h2>
+      <div class="grid cols-3">
+        <article class="card">
+          <h3>Bring a workshop to your team</h3>
+          <p>Ask your Microsoft account team to bring a workshop to you. Each <a href={url('workshops/')}>workshop page</a> lists the prerequisites, roles and model quota to arrange first.</p>
+        </article>
+        <article class="card">
+          <h3>Send feedback or a correction</h3>
+          <p>Found something wrong or out of date? Open an issue in the <strong>ai-for-fsi</strong> repository on <a href={github}>Kapil's GitHub</a>. Corrections to Preview or GA labels and Learn links are especially welcome.</p>
+        </article>
+        <article class="card">
+          <h3 id="contribute">Contribute</h3>
+          <p>Content lives in typed Markdown and JSON collections: adding a workshop, sample, use case or guide is one file. The repository's CONTRIBUTING.md explains the authoring and review steps. Never include customer names or real data.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="disclaimer">
+    <div class="wrap">
+      <h2 id="disclaimer">Disclaimer</h2>
+      <aside class="callout watch">
+        <strong>Independent community resource</strong>
+        <p>{disclaimer}</p>
+      </aside>
+      <p>Product names refer to Microsoft products as documented on Microsoft Learn. Preview features can change; check the linked Learn page before you rely on one. Deploying any workshop or sample creates billable Azure resources.</p>
+    </div>
+  </section>
+
+  <section class="section tint" aria-labelledby="changelog">
+    <div class="wrap">
+      <h2 id="changelog">Changelog</h2>
+      <ul class="changelog">{changelog.map((c) => <li id={`changelog-${c.id}`}><time datetime={c.data.date}>{c.data.date}</time>: <strong>{c.data.title}.</strong> {c.data.detail}</li>)}</ul>
+    </div>
+  </section>
+</Shell>
+
+<style>
+  .about-grid { display: grid; gap: var(--s7); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  .card h3 { font-size: var(--step-1); }
+  .changelog { padding-left: var(--s5); display: grid; gap: var(--s3); }
+  .changelog time { font-variant-numeric: tabular-nums; color: var(--text-muted); }
+</style>
