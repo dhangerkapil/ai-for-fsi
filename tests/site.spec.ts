@@ -200,7 +200,8 @@ test('mobile navigation reaches every link in a short landscape viewport and Esc
   await axe(page);
 });
 
-// The header switches to the menu button at 78em, so it tracks the browser's default font size.
+// The header switches to the menu button at 85em, so it tracks the browser's default font size.
+// (78em fitted Windows fonts but overflowed by about 60 px with text spacing on Linux CI fonts; 85em also fits Verdana.)
 // Text spacing is the WCAG 1.4.12 set: letter 0.12em, word 0.16em, line height 1.5.
 // Phone widths cover both sides of the 480 px subtitle switch at the default size.
 for (const fontSize of [16, 20, 24]) {
@@ -208,7 +209,7 @@ for (const fontSize of [16, 20, 24]) {
     test(`header controls stay in the viewport around the menu switch at ${fontSize}px${spaced ? ' with text spacing' : ''}`, async ({ page }) => {
       test.setTimeout(120_000);
       if (fontSize !== 16) await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: fontSize } });
-      const breakpoint = 78 * fontSize;
+      const breakpoint = 85 * fontSize;
       for (const width of [375, 480, 481, breakpoint, breakpoint + 1, Math.max(1440, breakpoint + 200)]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto('');

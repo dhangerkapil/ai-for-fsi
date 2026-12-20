@@ -47,7 +47,7 @@ main:focus { outline: none; }
 html[data-theme="dark"] .mode .sun { display: block; }
 .mobile-menu { display: none; }
 /* em breakpoint: follows the browser's default font size, with room for user text spacing (WCAG 1.4.12). */
-@media (max-width: 78em) {
+@media (max-width: 85em) {
   .search-open kbd { display: none; }
   .search-open span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .search-open { padding: 0; width: 2.5rem; height: 2.5rem; justify-content: center; }
