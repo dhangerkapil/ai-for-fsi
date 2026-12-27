@@ -160,7 +160,8 @@ html[data-theme="dark"] .mode .sun { display: block; }
 .grid.cols-5 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
 .card { position: relative; display: flex; flex-direction: column; gap: var(--s3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--s5); box-shadow: var(--shadow-1); transition: transform var(--t-med) var(--ease), box-shadow var(--t-med) var(--ease), border-color var(--t-med); }
 .card:has(a.stretched):hover { transform: translateY(-3px); box-shadow: var(--shadow-2); border-color: var(--accent); }
-.card a.stretched { color: var(--text); text-decoration: none; }
+/* Give the link itself a target even when its text fits on one short line. */
+.card a.stretched { display: block; min-width: 24px; min-height: 24px; color: var(--text); text-decoration: none; }
 .card a.stretched::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .card a.stretched:focus-visible { outline: none; }
 .card .repo-figure figcaption { position: relative; z-index: 1; }

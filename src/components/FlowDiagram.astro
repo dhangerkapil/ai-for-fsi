@@ -68,9 +68,11 @@ for (const e of drawn) for (const n of flow.nodes) {
   if (n.id !== e.a && n.id !== e.b && hits(e, { x: p.x + 2, y: p.y + 2, w: W - 4, h: H - 4 }))
     throw new Error(`${flow.id}: the edge ${e.a} -> ${e.b} passes through node ${n.id}; move a node so the line is clear`);
 }
-// Node labels wrap onto two lines when they would overflow the box (about 7.3 px per character at 15 px).
+// Budget for wide system fonts at 15 px, including DejaVu Sans on Linux.
+// Numbered nodes reserve 40 px for the badge and 8 px at the right edge.
+const labelCharWidth = 9.5;
 const wrap = (label: string, room: number): string[] => {
-  if (label.length * 7.3 <= room) return [label];
+  if (label.length * labelCharWidth <= room) return [label];
   const words = label.split(' ');
   let best = [label], widest = Infinity;
   for (let i = 1; i < words.length; i++) {
@@ -78,7 +80,7 @@ const wrap = (label: string, room: number): string[] => {
     const w = Math.max(l[0].length, l[1].length);
     if (w < widest) { widest = w; best = l; }
   }
-  if (widest * 7.3 > room) throw new Error(`${flow.id}: node label "${label}" is too long for two lines in a ${W} px box`);
+  if (widest * labelCharWidth > room) throw new Error(`${flow.id}: node label "${label}" is too long for two lines in a ${W} px box`);
   return best;
 };
 const namedSteps = flow.steps.some((s) => s.badge !== undefined);
@@ -97,6 +99,20 @@ type Pt = [number, number];
 const along = (from: Pt, to: Pt, d: number): Pt => {
   const len = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
   return [from[0] + ((to[0] - from[0]) * d) / len, from[1] + ((to[1] - from[1]) * d) / len];
+};
+// A diagonal edge can be nearly parallel to the box boundary. Keep the packet's
+// 7 px radius outside that boundary even when a label uses both lines.
+const packetRest = (e: typeof drawn[number], atEnd: boolean): Pt => {
+  const tip: Pt = atEnd ? [e.x2, e.y2] : [e.x1, e.y1];
+  const other: Pt = atEnd ? [e.x1, e.y1] : [e.x2, e.y2];
+  const c = center(atEnd ? e.b : e.a);
+  const length = Math.hypot(other[0] - tip[0], other[1] - tip[1]);
+  const normal = Math.abs(tip[0] - c.x) >= W / 2 - 0.01
+    ? Math.abs(other[0] - tip[0]) / length : Math.abs(other[1] - tip[1]) / length;
+  const distance = Math.max(REST, 8 / normal);
+  if (!Number.isFinite(distance) || distance > length - 8)
+    throw new Error(`${flow.id}: edge ${e.a} -> ${e.b} needs room for the packet`);
+  return along(tip, other, distance);
 };
 const outgoing = (id: string) => [...new Set(drawn.filter((d) => d.a === id).map((d) => d.b))];
 const incoming = (id: string) => [...new Set(drawn.filter((d) => d.b === id).map((d) => d.a))];
@@ -136,14 +152,15 @@ const route = (stepIndex: number): Pt[] => {
     if (!e) throw new Error(`${flow.id}: route for step ${stepIndex + 1} runs ${ids![i]} -> ${b} against or off the arrows`);
     pts.push([e.x1, e.y1], [e.x2, e.y2]);
   });
-  pts[pts.length - 1] = along(pts[pts.length - 1], pts[pts.length - 2], REST);
+  const last = drawn.find((d) => d.a === ids![ids!.length - 2] && d.b === to)!;
+  pts[pts.length - 1] = packetRest(last, true);
   return pts;
 };
 // Where the packet rests on a node it reached without a route: on its first incoming arrow (else its outgoing one).
 const restAt = (id: string): Pt => {
   const e = drawn.find((d) => d.b === id) ?? drawn.find((d) => d.a === id);
   if (!e) throw new Error(`${flow.id}: step node ${id} has no edge`);
-  return e.b === id ? along([e.x2, e.y2], [e.x1, e.y1], REST) : along([e.x1, e.y1], [e.x2, e.y2], REST);
+  return packetRest(e, e.b === id);
 };
 const routes = flow.steps.slice(1).map((_, i) => route(i + 1));
 const rests: Pt[] = [];
