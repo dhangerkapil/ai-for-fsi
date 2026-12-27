@@ -1,0 +1,105 @@
+---
+title: Compliance evidence
+summary: "Map each control to where its setting lives, the export or report that proves it, who keeps the proof and when it is refreshed, so an audit request is a lookup rather than a project."
+order: 3
+eyebrow: Governance · Evidence
+roles: [Risk and compliance, Security, Platform admin]
+refs: [T6, U1, K3, C6, Y4, Y5, Y11, I1, Z2, P5, I3, K2, E2, Q3, Q4, Q5, Q6, L1, Y19, K1, Y9, W74, W134, W80, W73, X5]
+guides: []
+patterns: []
+repos: []
+lessons:
+  - text: "Legal holds and discovery requests reached the agent's stores: conversation history, files and traces. Teams that had listed every store with its retention and deletion owner could answer the request; others had to search for where the data lived."
+    evidence: { basis: customers, count: 2 }
+  - text: "A framework upgrade changed the agent's behavior without a code change in the app. The team that kept a dated evaluation result for each release could show when the change happened and what it affected."
+    evidence: { basis: qualitative }
+reviewed: "2026-12-20"
+---
+
+## What FSI teams run into
+
+- **Screenshots as evidence.** A screenshot without a date or scope proves little. Exports and reports from policy compliance, Defender and Purview carry both. <Cite ids={['Y4', 'Y5', 'Y11']} />
+- **Evidence for the model only.** The tools, permissions and data around the model need evidence too. Evaluation results and traces show what the agent did. <Cite ids={['I1', 'Z2']} />
+- **Evidence that goes stale.** Settings drift between releases unless the evidence is refreshed. <Cite ids={['I3']} />
+
+## Step 1: Map each control to its setting
+
+| Control | Where the setting lives |
+|---|---|
+| No key-based access | Local authentication disabled on the resource <Cite ids={['T6']} /> |
+| No public network path | Public network access and private endpoints on the resource <Cite ids={['U1']} /> |
+| Content checks on | The assigned guardrail configuration where supported and the replacement control for each gap <Cite ids={['K2', 'K3']} /> |
+| Your own encryption key | The customer-managed key configuration <Cite ids={['C6']} /> |
+
+## Step 2: Build the control-coverage matrix
+
+List every boundary an agent run crosses. Guardrails can check user input and output. Tool call and tool response checks apply only to [supported tools](../../security/guardrails/#step-2-choose-controls-for-each-intervention-point). <Cite ids={['K3']} /> Check model and agent coverage separately. <Cite ids={['K2']} /> Token and request limits belong in the gateway. <Cite ids={['E2']} />
+
+**Give every tool its own row.** Record the actual tool type, who checks its arguments and what screens its results. For an unsupported tool, name the replacement application controls or keep the tool disabled. Run a permitted case, a prohibited call and a response containing a planted instruction through each configured tool path. Save the expected and observed actions separately. A pass for one tool cannot close a gap on another.
+
+| Boundary | Control | Proof | Keeper | Refresh trigger |
+|---|---|---|---|---|
+| Caller to Foundry | Local authentication off <Cite ids={['T6']} />, public network access off <Cite ids={['U1']} /> | Azure Policy compliance export for the scope, dated <Cite ids={['Y4']} /> | Platform admin | Every release, and monthly |
+| Input, tool call, tool response, output | Assigned guardrail at each supported point or a named replacement for each gap <Cite ids={['K3']} /> | Configuration and dated results per tool for permitted calls, prohibited calls and planted instructions in responses | Security | Every release and every model, agent, tool or guardrail change |
+| Gateway | Token and request limits per consumer <Cite ids={['E2']} /> | Gateway policy export and a throttled test request | Platform admin | Every policy change |
+| Data at rest | Customer-managed key where supported <Cite ids={['C6']} /> | Key configuration per resource, with the documented exceptions | Security | Key rotation and every new store |
+| Runtime threats | AI threat protection alerts <Cite ids={['Y5']} /> | Alert routing configuration and a test alert in the operations queue | Security operations | Quarterly |
+| Data security and audit | Purview auditing and data security posture for Foundry interactions <Cite ids={['Y11']} /> | Purview audit search export for a test interaction | Risk and compliance | Quarterly, and when a new agent goes live |
+| Agent behavior | Evaluation results <Cite ids={['I1']} /> and traces <Cite ids={['Z2']} /> | Dated evaluation report tied to the agent version | Developer | Every release, and on the scheduled evaluation cycle <Cite ids={['I3']} /> |
+| Intended use and known limits | The transparency note for the model family you deployed, and the one for Agent Service, read against this use case <Cite ids={['Y19', 'K1']} /> | The review record naming the model and version, the note's limitations that apply here, and the human oversight you added for them; add the safety-evaluation note where you rely on automated risk and safety scores <Cite ids={['Y9']} /> | Model risk with the agent owner | Every model or version change, and every new use case |
+
+Make the matrix part of the production readiness review. <Cite ids={['P5']} />
+
+## Step 3: Map questionnaire questions to evidence
+
+Regulator and vendor-risk questionnaires ask about a specific service in a specific scope. Answer each question with written, dated evidence for the exact service and model in use, and never generalize one service's certification, encryption statement or terms to every Foundry component or partner model. The table below is a starting template built from questions FSI teams have received; adjust the owner roles to your firm.
+
+| Service scope | Regulatory question | Evidence artifact | Owner role | Refresh trigger |
+|---|---|---|---|---|
+| Foundry resource and the models sold by Azure you deploy | FFIEC IT examination: is the provider's control environment independently audited? | The SOC 1 Type 2, SOC 2 Type 2 and SOC 3 reports from the Service Trust Portal, with the in-scope service list checked for each component you use <Cite ids={['Q3', 'Q4']} /> | Third-party risk | Each new audit period, and when you add a service |
+| Agent conversation stores, traces and your records archive | SEC 17a-4: are required records preserved in a non-rewriteable, non-erasable format, and for how long? | Your records decision (which prompts, responses, tool calls and traces are records), and the archive you copy them to. Foundry itself isn't on the SEC 17a-4 list of in-scope services, so name the in-scope store (for example Azure Blob Storage), the option you use (Option A, the audit-trail alternative, or Option B, non-rewriteable, non-erasable storage such as immutable Blob Storage with a locked policy), and Section 1.3 of that service's independent assessment report for the features and scope assessed <Cite ids={['Q5']} /> | Records management with legal | Any change to stores, retention or record definitions |
+| Every store holding customer information, and each model's data terms | GLBA safeguards: how is customer information protected, and who can access it from where? | Encryption and key settings per store, network and identity settings, the data terms for each model, and the in-scope service list <Cite ids={['Q6', 'C6', 'U1']} /> | Security with privacy | Every new model, store or region |
+| Each model version and agent in production | Model risk management, in the style of SR 11-7: is the model validated, monitored and its limits known? | Dated evaluation results tied to the version, the model's lifecycle and retirement dates, and the monitoring plan <Cite ids={['I1', 'L1']} /> | Model risk | Every model or prompt change, and the validation cycle |
+
+A Service Trust Portal link on its own doesn't demonstrate coverage. The portal publishes Microsoft's audit reports and compliance information <Cite ids={['Q3']} />; the answer must still name the service in scope, the report section that covers it, and your own configuration that keeps the workload inside that scope. Microsoft's reports and offerings support your compliance; they don't certify that your firm or workload is compliant, and the offering pages aren't legal advice. <Cite ids={['Q5']} />
+
+## Step 4: Work one hold through every store
+
+Run a hold and a discovery export once, as a drill, before a real request arrives. In this fictional example, legal places a hold on April 15 for three advisers who used a statement assistant agent between March 1 and March 31.
+
+| Store | Retention decision | Hold | Discovery export | Proof |
+|---|---|---|---|---|
+| Prompts and responses captured by Purview | A retention policy on the Enterprise AI apps location, for the period records management set <Cite ids={['Y11', 'W74']} /> | A hold policy in the eDiscovery case with the three users' mailboxes as data sources; the items count as preserved only once the policy shows each mailbox on hold (steps below) <Cite ids={['W134']} /> | After the hold is confirmed, a separate search on the `ItemClass` value `IPM.SkypeTeams.Message.ConnectedAIApp.AzureAI.<resource name>`, then a separate export or add to a review set <Cite ids={['Y11', 'W80']} /> | The hold policy name, data sources, scope and dated hold status; later, the search query and export summary |
+| Agent conversation history and files in your own stores | Your records decision from Step 3 | Pause the deletion job for the named users and copy their threads and files to the records archive | Export from the archive | The deletion job change, and the archive manifest |
+| Traces in the monitoring workspace | The workspace retention setting <Cite ids={['X5']} /> | Copy the matching traces to the archive before they expire | A query export by user and date range | The query and the export file |
+| Audit records of the interactions | The audit retention your entitlement provides <Cite ids={['W73']} /> | Export the records into the archive if the audit retention ends before the review window does | Audit search export for the three users <Cite ids={['Y11']} /> | The dated audit export |
+
+For the Purview row, a case on its own doesn't preserve anything: the hold policy does, and it can take up to 24 hours to take effect. Run the steps in this order. <Cite ids={['W134']} />
+
+1. **Open the case (eDiscovery manager in legal).** Create or open the eDiscovery case for the matter. Before adding anyone, confirm each of the three users has a license that includes eDiscovery hold rights; a date-range or query-based hold needs the higher tier the hold page lists.
+2. **Create the hold policy.** On the case's **Hold policies** tab, create a policy, add the three users' mailboxes as data sources, set the scope (all content, or a date range or query; for query-based holds keep conditions to date, participants and type), and select **Apply hold**.
+3. **Confirm the hold.** Allow up to 24 hours, then open the policy's **Details** tab and check that each mailbox shows as on hold, with no error. Keep the policy name, data sources, scope and a dated record of that status. Until this check passes, treat the records as not yet preserved.
+4. **Search, then export, as separate later steps.** Run the `ItemClass` search, then export the results or add them to a review set. <Cite ids={['Y11', 'W80']} />
+
+Before relying on the first row, enable Microsoft Purview Data Security in the Foundry Control Plane or through Microsoft Defender for Cloud. Enable pay-as-you-go billing for policy management and configure a collection policy for prompts and responses. Use a fictional exchange to confirm both are captured. A licensed Audit record alone does not prove that the content was collected. <Cite ids={['Y11']} /> The traces are the tightest deadline: if the workspace keeps traces for 90 days, the March 1 traces expire on May 30, so the team has 45 days from the hold to copy them.
+
+## Step 5: Refresh on every release and on a cycle
+
+For example, have the control owner record a maximum age and a refresh trigger on each row. If a permission changes before the expiry date, mark the old access test stale immediately. At each release, send missing or stale rows to their owners and hold sign-off until the replacement evidence is attached. Record skipped tests as untested. Scheduled evaluation rules keep the quality evidence current between releases. <Cite ids={['I3']} />
+
+## Checklist
+
+<ul class="checklist">
+  <li id="check-coverage-matrix">A control-coverage matrix lists every boundary (input, tool call, tool response, output, gateway, network, data at rest) with its control, proof, keeper and refresh trigger. Each tool has its own call and response results and a named replacement wherever guardrails do not apply. <Cite ids={['K2', 'K3']} /></li>
+  <li id="check-questionnaire-map">Each questionnaire question is answered with dated evidence for the named service scope, not a portal link. <Cite ids={['Q3']} /></li>
+  <li id="check-transparency-note">The review record cites the transparency note for the deployed model and for Agent Service, with the limitations that apply and the oversight added for them. <Cite ids={['Y19', 'K1']} /></li>
+  <li id="check-hold-drill">A hold and discovery export has been drilled across Purview-captured interactions, your conversation and file stores, traces and audit records, with the Purview hold policy confirmed on hold for each mailbox before search and export. <Cite ids={['W134', 'Y11', 'W80']} /></li>
+</ul>
+
+## Prove it
+
+- Each control has a setting location, a named proof, a keeper and a refresh date.
+- Every artifact carries a date and a scope.
+- The evidence covers the tools, permissions and data, not only the model.
+- Each questionnaire answer names the service in scope, the report or setting that proves it, an owner and a refresh trigger.
+- For each store an agent writes to, you can name its retention decision, how a hold reaches it and how its contents are exported.

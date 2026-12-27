@@ -4,24 +4,32 @@
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
 body {
   margin: 0; background: var(--bg); color: var(--text); font: var(--step-0) / var(--leading) var(--font);
-  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 img, svg { max-width: 100%; height: auto; }
 a { color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
 a:hover { color: var(--accent-hover); text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .masthead :focus-visible, .on-ink :focus-visible, .hero :focus-visible, .page-head :focus-visible, .site-footer :focus-visible { outline-color: var(--focus-ring-ink); }
-h1, h2, h3, h4 { font-family: var(--font-display); line-height: var(--leading-tight); letter-spacing: var(--tracking-tight); margin: 0 0 var(--s4); text-wrap: balance; }
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: var(--leading-tight); letter-spacing: var(--tracking-tight); margin: 0 0 var(--s4); }
+h1 { text-wrap: balance; }
 h1 { font-size: var(--step-5); font-weight: 650; }
 h2 { font-size: var(--step-3); font-weight: 650; }
 h3 { font-size: var(--step-1); font-weight: 600; letter-spacing: -0.01em; }
-p { margin: 0 0 var(--s4); text-wrap: pretty; }
-code, kbd { font-family: var(--mono); font-size: 0.92em; }
+p { margin: 0 0 var(--s4); }
+@media (min-width: 48em) {
+  h2, h3, h4 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+code, kbd { font-family: var(--mono); font-size: 0.92em; overflow-wrap: anywhere; }
 .wrap { width: min(100% - 2.5rem, var(--wrap)); margin-inline: auto; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: var(--s4); top: -4rem; z-index: 100; background: var(--accent); color: var(--accent-fg); padding: var(--s2) var(--s4); border-radius: var(--r-md); }
 .skip:focus { top: var(--s3); }
 main { display: block; }
+body.fallback { min-height: 100vh; display: flex; flex-direction: column; }
+body.fallback main { flex: 1; }
+time[datetime], .model-id { white-space: nowrap; }
 main:focus { outline: none; }
 
 /* Header */
@@ -29,7 +37,7 @@ main:focus { outline: none; }
 .header-row { display: flex; align-items: center; gap: var(--s5); min-height: 4rem; }
 .brand { display: inline-flex; align-items: center; gap: var(--s3); color: var(--ink-text); text-decoration: none; font-weight: 600; white-space: nowrap; }
 .brand:hover { color: #fff; text-decoration: none; }
-.brand small { display: block; font-size: 0.72rem; font-weight: 500; color: var(--ink-muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.brand small { font-size: 0.72rem; font-weight: 500; color: var(--ink-muted); letter-spacing: 0.04em; text-transform: uppercase; }
 .brand .mark { width: 32px; height: 32px; flex: none; }
 #sections { display: flex; gap: var(--s1); margin-left: auto; }
 #sections a { color: var(--ink-muted); text-decoration: none; padding: var(--s2) var(--s3); border-radius: var(--r-md); font-weight: 500; font-size: 0.95rem; white-space: nowrap; transition: color var(--t-fast), background var(--t-fast); }
@@ -46,6 +54,17 @@ main:focus { outline: none; }
 .mode .sun, html[data-theme="dark"] .mode .moon { display: none; }
 html[data-theme="dark"] .mode .sun { display: block; }
 .mobile-menu { display: none; }
+/* Six tabs (Production readiness is the longest label). The header row gets a wider wrapper than the content (96rem, not 76rem) and compact link padding, so the
+   full navigation fits from 85em with Verdana-width fonts and WCAG text spacing. The brand subtitle needs about 12rem
+   more than that, so it shows in the menu layout (38em to 85em) and again from 95em, where the wrapper has space
+   for it; both sides of each switch are measured in tests/site.spec.ts and brief/final-review/header_fonts.mjs. */
+.masthead .wrap { width: min(100% - 2.5rem, 96rem); }
+.brand small { display: none; }
+@media (min-width: 38.01em) and (max-width: 85em), (min-width: 95.01em) {
+  .brand small { display: block; }
+}
+#sections { gap: 0; }
+#sections a { padding-inline: var(--s2); }
 /* em breakpoint: follows the browser's default font size, with room for user text spacing (WCAG 1.4.12). */
 @media (max-width: 85em) {
   .search-open kbd { display: none; }
@@ -53,6 +72,7 @@ html[data-theme="dark"] .mode .sun { display: block; }
   .search-open { padding: 0; width: 2.5rem; height: 2.5rem; justify-content: center; }
   .mobile-menu { display: inline-grid; }
   #sections { display: none; position: absolute; inset: 4rem 0 auto; max-height: calc(100dvh - 4rem); overflow-y: auto; overscroll-behavior: contain; flex-direction: column; padding: var(--s4) 1.25rem var(--s5); background: var(--ink); border-bottom: 1px solid var(--ink-border); box-shadow: var(--shadow-3); }
+  #sections { gap: var(--s1); }
   #sections.expanded { display: flex; }
   #sections a { padding: var(--s3) var(--s4); font-size: 1.05rem; }
   #sections .menu-only { display: block; }
@@ -125,14 +145,13 @@ html[data-theme="dark"] .mode .sun { display: block; }
 .section-head h2 { margin-bottom: var(--s3); }
 .divider { height: 1px; border: 0; margin: 0; background: linear-gradient(90deg, transparent, var(--accent), var(--teal-bright), transparent); opacity: 0.5; }
 
-/* Stats strip */
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; margin-top: calc(-1 * var(--s7)); position: relative; z-index: 2; box-shadow: var(--shadow-2); }
-.stats div { background: var(--surface); padding: var(--s5) var(--s4); text-align: center; }
-.stats-note { margin: var(--s3) 0 0; text-align: center; font-size: var(--step--1); color: var(--text-muted); }
-.stats strong { display: block; font: 650 var(--step-3) / 1 var(--font-display); letter-spacing: var(--tracking-tight); color: var(--text); }
-.stats span { display: block; margin-top: var(--s2); font-size: var(--step--1); color: var(--text-muted); }
-@media (max-width: 1180px) { .stats { margin-top: var(--s6); } }
-@media (max-width: 480px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+/* Home goals band */
+.goals { margin: 0; }
+.goal { display: flex; flex-direction: column; gap: var(--s3); }
+.goal h3 { font-size: var(--step-1); margin: 0; }
+.goal p { margin: 0; color: var(--text-muted); }
+.goal .go { margin-top: auto; color: var(--accent); font-weight: 600; font-size: var(--step--1); display: inline-flex; align-items: center; gap: var(--s2); }
+.goals-note { margin: var(--s5) 0 0; font-size: var(--step--1); color: var(--text-muted); }
 
 /* Cards */
 .grid { display: grid; gap: var(--s5); }
@@ -145,6 +164,8 @@ html[data-theme="dark"] .mode .sun { display: block; }
 .card a.stretched::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .card a.stretched:focus-visible { outline: none; }
 .card .repo-figure figcaption { position: relative; z-index: 1; }
+/* Citation links sit above a stretched card link so each [n] still opens its reference. */
+.card .cite a { position: relative; z-index: 1; }
 .card:has(a.stretched:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .card[hidden] { display: none; }
 .card h3 { margin: 0; }
@@ -165,14 +186,15 @@ html[data-theme="dark"] .mode .sun { display: block; }
 .stepper > li.gated-after::before { background: repeating-linear-gradient(90deg, var(--amber) 0 8px, transparent 8px 14px); opacity: 0.9; }
 .stepper > li.gated .card { border-top: 3px solid var(--amber); }
 .stepper ul { margin: 0; padding-left: 1.1rem; color: var(--text-muted); font-size: 0.95rem; }
-@media (max-width: 960px) { .stepper { grid-template-columns: 1fr 1fr; } .stepper > li::before { display: none; } }
-@media (max-width: 560px) { .stepper { grid-template-columns: 1fr; } }
+/* em breakpoints, so the four columns need room at larger default font sizes and with text spacing (WCAG 1.4.10, 1.4.12). */
+@media (max-width: 60em) { .stepper { grid-template-columns: 1fr 1fr; } .stepper > li::before { display: none; } }
+@media (max-width: 35em) { .stepper { grid-template-columns: 1fr; } }
 
 /* Chips */
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); list-style: none; margin: 0; padding: 0; }
 .chip { display: inline-flex; align-items: center; gap: var(--s1); font-size: var(--step--1); font-weight: 500; padding: 0.2rem 0.65rem; border-radius: var(--r-pill); background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
 .chip.accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
-.chip.preview { background: transparent; color: var(--teal); border-color: currentColor; }
+.chip.updating { background: transparent; color: var(--teal); border-color: currentColor; }
 .chip.seen { background: var(--amber-soft); color: var(--amber); border-color: transparent; font-weight: 600; }
 .chip.watch { background: transparent; color: var(--amber); border-color: currentColor; font-weight: 600; }
 button.chip { cursor: pointer; font: inherit; font-size: var(--step--1); }
@@ -188,8 +210,8 @@ button.chip[aria-pressed="true"] { background: var(--accent); color: var(--accen
 .callout.preview { border-left-color: var(--teal-bright); }
 
 /* Tabs */
-.tabs [role="tablist"] { display: flex; gap: var(--s1); border-bottom: 1px solid var(--border); overflow-x: auto; }
-.tabs [role="tab"] { font: inherit; font-weight: 600; color: var(--text-muted); background: none; border: 0; padding: var(--s3) var(--s4); border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+.tabs [role="tablist"] { display: flex; flex-wrap: wrap; gap: var(--s1); border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tabs [role="tab"] { font: inherit; font-weight: 600; color: var(--text-muted); background: none; border: 0; padding: var(--s3) var(--s4); border-bottom: 2px solid transparent; cursor: pointer; overflow-wrap: anywhere; }
 .tabs [role="tab"][aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 .tabs [role="tab"]:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; border-radius: var(--r-sm, 6px); }
 .tabs [role="tabpanel"] { padding-top: var(--s5); }
@@ -209,6 +231,15 @@ button.chip[aria-pressed="true"] { background: var(--accent); color: var(--accen
 /* Page header for inner pages */
 .page-head { background: var(--ink); color: var(--ink-text); padding-block: var(--s8) var(--s7); position: relative; overflow: hidden; isolation: isolate; }
 .page-head::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(40rem 20rem at 85% 0%, rgb(0 183 195 / 0.2), transparent 70%), radial-gradient(40rem 20rem at 10% 0%, rgb(76 166 255 / 0.22), transparent 70%); }
+@media (max-width: 600px) {
+  /* Use the platform's UI face for both text and headings to reduce first-layout work. */
+  :root { --font: system-ui, sans-serif; --font-display: var(--font); }
+  .masthead { background: var(--ink); backdrop-filter: none; }
+  .hero::before, .hero::after, .page-head::before { content: none; }
+  .hero, .page-head { background: linear-gradient(135deg, #14375b, var(--ink) 75%); }
+  .grid.cols-2, .grid.cols-3 { grid-template-columns: minmax(0, 1fr); }
+  .card, .lob, .button, #sections a { transition: none; }
+}
 .page-head h1 { color: #fff; font-size: var(--step-4); max-width: 22ch; }
 .page-head p { color: var(--ink-muted); font-size: var(--step-1); max-width: 42rem; margin: 0; }
 
@@ -247,13 +278,15 @@ button.chip[aria-pressed="true"] { background: var(--accent); color: var(--accen
 
 @media print {
   .masthead, .site-footer, #search-dialog, .hero::before, .hero::after { display: none !important; }
+  :is(.reference-sources, .network-review, .meter-map, .sample-body)::details-content { display: block; content-visibility: visible; }
+  .topic .table-wrap { overflow: visible; }
+  .topic .table-wrap table { min-width: 0 !important; overflow-wrap: anywhere; }
   body { background: #fff; color: #000; }
 }
 
-/* em, like the menu switch, so the subtitle hides before larger text crowds out the controls. */
+/* em, like the menu switch, so the header row tightens its gap as text grows. */
 @media (max-width: 34em) {
   .header-row { gap: var(--s3); }
-  .brand small { display: none; }
 }
 /* On the narrowest screens with large text, the brand name shortens so the controls stay on screen. */
 @media (max-width: 26em) {
@@ -282,8 +315,6 @@ button.chip[aria-pressed="true"] { background: var(--accent); color: var(--accen
 .learn-list { list-style: none; margin: var(--s2) 0 0; padding: 0; display: grid; gap: var(--s2); font-size: 0.95rem; }
 .learn-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .learn-list .learn-note { flex-basis: 100%; font-size: var(--step--1); color: var(--text-muted); }
-.learn-list .learn-label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s1); }
-.learn-list .learn-scope { font-size: var(--step--1); color: var(--text-muted); }
 .source-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--s5); }
 .source-group { border-top: 3px solid var(--border); padding-top: var(--s3); }
 .source-group h3 { margin: 0; font-size: var(--step-0); }
@@ -310,3 +341,67 @@ ol.built { display: grid; gap: var(--s4); padding-left: 1.25rem; }
 .on-ink-chips .chip { background: rgb(255 255 255 / 0.08); color: var(--ink-text); border-color: var(--ink-border); }
 .on-ink-chips .chip.seen { background: rgb(255 185 0 / 0.16); color: #ffd65c; }
 .lob .chips { margin-top: var(--s1); }
+/* Shared data tables (Security, FinOps): scroll sideways inside a focusable region on narrow screens. */
+.topic details > summary { cursor: pointer; padding: var(--s3) var(--s4); color: var(--accent); font-weight: 600; border: 1px solid var(--border); border-radius: var(--r-md); }
+.table-wrap[data-overflow]::before, .table-scroll[data-overflow]::before {
+  content: "Scroll sideways for more columns ↔";
+  display: block; position: sticky; left: 0; width: fit-content; max-width: 100%;
+  background: var(--surface-2); color: var(--text); font-size: var(--step--1);
+  font-weight: 600; padding: var(--s2) var(--s3); border-radius: var(--r-sm);
+}
+@media print { .table-wrap[data-overflow]::before, .table-scroll[data-overflow]::before { display: none; } }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); margin-block: var(--s4); }
+.table-wrap table { width: 100%; min-width: 40rem; border-collapse: collapse; }
+.table-wrap th, .table-wrap td { text-align: left; vertical-align: top; padding: var(--s3) var(--s4); border-top: 1px solid var(--border); }
+.table-wrap thead th { border-top: 0; font-size: var(--step--1); color: var(--text-muted); background: var(--surface-2); }
+.table-wrap tbody th { font-weight: 600; }
+
+/* Page-level "On this page" links and unstyled card lists, shared by every page that uses them. */
+.toc { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-block-end: var(--s6); font-size: var(--step--1); }
+.toc a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: var(--s1); }
+.plain { list-style: none; padding: 0; }
+/* Numbered references and the inline citations that jump to them. */
+.ref-list { display: grid; gap: var(--s3); padding-left: 1.75rem; font-size: 0.95rem; }
+.ref-list li { scroll-margin-top: 5rem; min-width: 0; }
+/* Titles that are long file paths (a sample's ledger.py, say) have no spaces, so they break anywhere on a phone. */
+.ref-list li > a { overflow-wrap: anywhere; }
+.ref-list li > a + * { margin-left: 0; }
+.ref-list li > * + .chip { margin-left: var(--s2); }
+.ref-list .ref-meta, .ref-list .learn-note { font-size: var(--step--1); color: var(--text-muted); }
+.ref-list li:target { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-sm); }
+/* One bracketed group per claim, \"[2, 5]\": comma separated, each number a 24 px target (WCAG 2.5.8). */
+.cite { white-space: nowrap; font-size: 0.9em; color: var(--text-muted); }
+.cite.long { white-space: normal; }
+.cite a { display: inline-block; min-width: 24px; min-height: 24px; line-height: 24px; text-align: center; }
+/* Tables marked .table-cards become one card per row on narrow screens; each cell shows its column name. Empty cells
+   stay in the table, visually hidden, so each cell keeps its position under its column header. */
+@media (max-width: 40em) {
+  .table-wrap.table-cards table, .table-wrap.table-cards tbody, .table-wrap.table-cards tr, .table-wrap.table-cards th, .table-wrap.table-cards td { display: block; min-width: 0; }
+  .table-wrap.table-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table-wrap.table-cards tr { border: 1px solid var(--border); border-radius: var(--r-sm); padding: var(--s3); margin-block-end: var(--s3); }
+  .table-wrap.table-cards th, .table-wrap.table-cards td { border: 0; padding: var(--s1) 0; }
+  .table-wrap.table-cards td.empty { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .table-wrap.table-cards td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; }
+}
+
+/* Several references in one table cell: separate 24 px targets (WCAG 2.5.8). */
+.ref-links { display: inline-flex; flex-wrap: wrap; gap: var(--s1); }
+.ref-links a { display: inline-block; min-width: 24px; min-height: 24px; line-height: 24px; text-align: center; }
+
+/* Sections below the first screen (Home, Use cases, Production readiness) skip style and layout until they near the viewport. */
+.defer-render { content-visibility: auto; contain-intrinsic-size: auto 640px; overflow-clip-margin: 8px; }
+@supports not (overflow-clip-margin: 8px) {
+  .defer-render { content-visibility: visible; }
+}
+.table-wrap { scroll-padding: 8px; }
+.table-wrap :is(a,button,input,summary):focus-visible { outline-offset: -3px; }
+
+
+main :is(.grid, .callout, .chips, .built, .uc-flows) + :is(p, h2, h3),
+main .references, main :is(ul, ol, .table-wrap, details) + :is(h2, h3) { margin-block-start: var(--s6); }
+main pre { padding: var(--s4); overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-sm); }
+main pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+main p code { overflow-wrap: normal; }
+.cite { display: inline-block; }
+.cite.long { display: inline; }
+.cite-unit { white-space: nowrap; display: inline-block; }

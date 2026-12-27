@@ -1,0 +1,188 @@
+---
+// Security tab overview. Six layers in a suggested review sequence, a risk-by-layer
+// matrix, and the practice 7 trust boundaries. Each claim carries the IDs of the sources that support it and renders
+// them right after the claim; references are numbered by first use in render order (layers, matrix, boundaries).
+import { getCollection } from 'astro:content';
+import Shell from '../../../layouts/Shell.astro';
+import PageHead from '../../../components/PageHead.astro';
+import Cite from '../../../components/Cite.astro';
+import References from '../../../components/References.astro';
+import { firstUse } from '../../../lib/content';
+import { url } from '../../../lib/routes';
+import FlowDiagram from '../../../components/FlowDiagram.astro';
+import { flowRefs } from '../../../lib/flow';
+import { securityRequest } from '../../../data/flows/security';
+
+type Claim = { text: string; refs: string[] };
+const layers: { id: string; name: string; q: string; claims: Claim[] }[] = [
+  { id: 'identity', name: 'Identity', q: 'Who or what is calling, and what is it allowed to reach?', claims: [
+    { text: 'Use Microsoft Entra ID rather than API keys: Entra ID supports Conditional Access, managed identities and per-principal auditing, and API keys can\u2019t trace a call to a person.', refs: ['D1'] },
+    { text: 'For direct calls through AzureRbac, check the Foundry token and permission to invoke the agent. For invocation only, prefer Foundry Agent Consumer at agent scope. Project scope covers every agent in the project. The Azure portal assigns this role only at account scope, so use the Azure CLI for narrower access.', refs: ['T11', 'D2'] },
+    { text: 'AgentBlueprint checks the individual blueprint audience and token-validation rules without requiring a Foundry role. For app-only calls, token_validation_rules.allowed_clients must be nonempty and include the caller’s application ID. Test an unlisted app with a blueprint token and confirm it fails even with a Foundry role.', refs: ['T11', 'T10'] },
+    { text: 'For Teams or Microsoft 365, BotServiceRbac checks each signed-in user’s Azure permission to invoke the agent. Prefer Foundry Agent Consumer for invocation only. BotServiceTenant admits signed-in users in the configured tenant without individual Foundry roles. Test that an outside user is denied.', refs: ['T11', 'T10'] },
+    { text: 'At setup, grant Foundry User on the Foundry resource to the creating user and the project’s managed identity. Both grants are automatic only when you create the project in the Foundry portal UI and the creator can assign roles. For CLI, Bicep, Terraform or any other nonportal deployment, or if that permission is missing, have an authorized administrator explicitly assign Foundry User to both and check Access control (IAM).', refs: ['D2', 'D3'] },
+    { text: 'A newly created agent has its own Entra identity, separate from the caller, and incoming access and downstream access are authorized separately. Legacy agents without a unique identity use the shared project identity, so they lack that separation. An agent can also act on behalf of a user, which requires agent blueprint endpoint access.', refs: ['D4'] },
+    { text: 'Hosted agent sessions are isolated by the caller\u2019s identity by default, but Foundry User, and any other project role with the Microsoft.CognitiveServices/* data action, can list and manage every session on the agent. Foundry Agent Consumer includes only the invoke data action, not Microsoft.CognitiveServices/*.', refs: ['D5', 'D2'] },
+  ] },
+  { id: 'network', name: 'Network', q: 'Which paths in and out exist, and which are private?', claims: [
+    { text: 'Without network configuration the Foundry endpoint is publicly reachable. Network injection is chosen when you create the account, and moving to another virtual network configuration needs a new account.', refs: ['C1'] },
+    { text: 'A private endpoint for Azure AI Search covers inbound access to the search service; on its own it still allows outbound calls to public data sources.', refs: ['C3'] },
+    { text: 'A network security perimeter in Transition mode logs traffic without blocking it, so you can review the logs before Enforced mode blocks unmatched traffic.', refs: ['C4'] },
+    { text: 'Hosted agent egress controls, including Transform rules, govern outbound traffic from hosted agents.', refs: ['K2'] },
+    { text: 'You can govern hosted agent egress with Azure Policy in the listed regions, auditing settings before you deny noncompliant changes.', refs: ['C5'] },
+    { text: 'An AI gateway in Azure API Management can balance requests across AI endpoints and manage token consumption across applications, and Foundry projects can consume models through it.', refs: ['E1', 'E4'] },
+  ] },
+  { id: 'data', name: 'Data', q: 'Where are prompts, files, memory and traces stored and processed?', claims: [
+    { text: 'Processing location depends on the deployment type: Standard deployments process within the geography you choose, DataZone deployments anywhere within the data zone, and Global deployments in any geography where the model is deployed.', refs: ['F3'] },
+    { text: 'Data at rest, including the abuse monitoring store for Global and DataZone deployments, stays in the customer-designated geography.', refs: ['F3'] },
+    { text: 'For both Claude hosting options the provider is the seller, operator and independent data processor under its own terms. Hosted on Azure keeps prompts and outputs on Azure. Provider-hosted processing can take place outside Azure and your selected geography.', refs: ['F6'] },
+    { text: 'Basic agent setup uses Microsoft-managed keys. Customer-managed keys for agents need your own Azure Cosmos DB, Storage and Foundry IQ resources, each configured with the key, and exclude the $HOME and memory snapshots that fully managed hosted sessions keep on platform storage.', refs: ['C6'] },
+  ] },
+  { id: 'guardrails', name: 'Guardrails', q: 'Which checks run on input, output and tool traffic?', claims: [
+    { text: 'Map checks to four intervention points: user input, tool calls, tool responses and output. The two tool points have no effect on unsupported tools; the supported list includes Foundry IQ, Azure Functions, OpenAPI and Browser Automation.', refs: ['K3'] },
+    { text: 'Agents can use content safety guardrails and the PII and Task Adherence controls, but don\u2019t support the Spotlighting or Groundedness controls.', refs: ['K2'] },
+    { text: 'Design human oversight for actions that could have unintended consequences.', refs: ['K1'] },
+  ] },
+  { id: 'tools', name: 'Tools and actions', q: 'What can the agent change, and who approves it?', claims: [
+    { text: 'Check infrastructure roles, registry image pulls and Foundry data-plane permissions separately.', refs: ['D3'] },
+    { text: 'Prefer Foundry-managed delegation through a toolbox. An application-managed on-behalf-of flow, where the application owns consent and token acquisition, is for hosted code that must call a downstream API directly.', refs: ['D6'] },
+    { text: 'For supported tools, tool call checks examine the proposed action and its arguments, and tool response checks run before returned content enters memory or reaches the user.', refs: ['K3'] },
+    { text: 'Gateway token limits apply to model APIs and count usage per key; the same gateway can also front MCP servers.', refs: ['E2', 'E1'] },
+  ] },
+  { id: 'monitoring', name: 'Monitoring and governance', q: 'What evidence exists, who can read it, and who reviews it?', claims: [
+    { text: 'With project monitoring on, Foundry-managed hosting sends traces, logs and metrics to the linked Application Insights resource by default.', refs: ['J1'] },
+    { text: 'On your own AKS cluster, Foundry can record the invocation even when the agent code sends no traces. The built-in agent export requires API key authentication and cannot deliver those traces with Project Managed Identity. Keep Entra-only ingestion where required and check the separately configured OpenTelemetry export.', refs: ['A2', 'Z17'] },
+    { text: 'Before sign-off, match a named span from the agent code to the test invocation at the approved destination. An invocation alone leaves agent telemetry unverified.', refs: ['J1', 'Z17'] },
+    { text: 'To protect sensitive trace content, the subscription Owner, or an operator with Microsoft.Features/* actions, registers the feature with az feature register --namespace Microsoft.Insights --name protectGenAISensitiveData. Until routing takes effect, content can appear in both the standard tables and AppGenAIContent.', refs: ['J2'] },
+    { text: 'The monitoring administrator sets AppGenAIContent as Protected, then grants Privileged Monitoring Data Reader on the linked Application Insights resource to the approved readers.', refs: ['J2'] },
+    { text: 'The reviewer generates a fresh test trace. Confirm that a user with only Log Analytics Reader cannot see its content and a privileged reader can. In standard tables, the attribute key remains and its value becomes a short pointer to AppGenAIContent.', refs: ['J2'] },
+    { text: 'The data owner separately handles older traces because earlier data stays queryable in its original tables. Teams that need time to migrate dashboards after dedicated routing becomes the default can register the temporary optOutProtectGenAISensitiveData flag.', refs: ['J2'] },
+    { text: 'Two traps: setting OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=false in your agent code covers only the spans your code emits, not the Responses API spans Foundry emits for the same request (cloud_RoleName, or AppRoleName in Log Analytics, set to responsesapi); and after routing, custom queries, alerts, dashboards and workbooks that read these values from the standard tables must move to AppGenAIContent.', refs: ['J2'] },
+    { text: 'Review Purview data governance and Defender threat protection coverage separately; each integration has its own prerequisites.', refs: ['K6'] },
+    { text: 'For generated media, C2PA Content Credentials can show which application created the content and whether it was modified; finding no marker leaves AI generation possible.', refs: ['K4', 'K5'] },
+    { text: 'Insights surface recurring failures and token spikes in an agent\u2019s traces; you can send an insight to Agent Optimizer to propose a candidate fix.', refs: ['I5'] },
+  ] },
+];
+
+// Risk rows by layer columns. An empty cell means another layer carries the primary control, not that the risk
+// doesn't apply.
+type Cell = Claim | null;
+const row = (risk: string, cells: Partial<Record<string, Claim>>) => ({ risk, cells: Object.fromEntries(layers.map((l) => [l.id, cells[l.id] ?? null])) as Record<string, Cell> });
+const risks = [
+  row('Harmful content', { guardrails: { text: 'Content safety checks on input and output', refs: ['K2', 'K3'] }, monitoring: { text: 'Review flagged runs in traces and insights', refs: ['J1', 'I5'] } }),
+  row('Direct prompt attack', { identity: { text: 'Traceable caller identity', refs: ['D1'] }, guardrails: { text: 'User input checks', refs: ['K3'] } }),
+  row('Indirect injection through retrieved content or tool output', { guardrails: { text: 'Tool response checks for supported tools; agents don\u2019t support Spotlighting', refs: ['K3', 'K2'] }, tools: { text: 'Least-privilege tool permissions and delegated tokens', refs: ['D3', 'D6'] } }),
+  row('Data leakage', { identity: { text: 'Check session access and the enabled scheme. Limit AzureRbac and BotServiceRbac grants, validate AgentBlueprint tokens and check tenant membership for BotServiceTenant.', refs: ['D5', 'T11'] }, network: { text: 'Perimeter and private endpoints', refs: ['C4', 'C3'] }, data: { text: 'Keys, processing location and hosting option', refs: ['C6', 'F3', 'F6'] }, guardrails: { text: 'PII control', refs: ['K2'] }, tools: { text: 'Delegated, scoped tokens and tool response checks', refs: ['D6', 'K3'] }, monitoring: { text: 'Protected table for sensitive trace fields, with a privileged reader role', refs: ['J2'] } }),
+  row('Excessive agency', { identity: { text: 'Agent identity separate from the caller', refs: ['D4'] }, guardrails: { text: 'Tool call checks and human oversight', refs: ['K3', 'K1'] }, tools: { text: 'Delegated, scoped tokens', refs: ['D6'] }, monitoring: { text: 'Governance coverage review', refs: ['K6'] } }),
+  row('Exfiltration through egress', { network: { text: 'Egress controls, governed with Azure Policy', refs: ['K2', 'C5'] }, tools: { text: 'Tool call checks on the proposed action', refs: ['K3'] }, monitoring: { text: 'Defender threat protection', refs: ['K6'] } }),
+  row('Runaway cost or volume', { network: { text: 'Gateway token limits on model APIs, counted per key', refs: ['E1', 'E2'] }, monitoring: { text: 'Token spikes in insights', refs: ['I5'] } }),
+];
+
+// Production practice 7: each boundary names its layer, the control, the evidence to keep and the gap that remains.
+const boundaries: { boundary: string; layer: string; control: string; evidence: string; gap: string; refs: string[] }[] = [
+  { boundary: 'User input', layer: 'Guardrails', control: 'User input checks', evidence: 'One allowed and one blocked prompt, with the guardrail result in the trace', gap: 'Filtering can vary with API configuration and application design', refs: ['K3', 'K2', 'J1'] },
+  { boundary: 'Retrieved content and tool output', layer: 'Guardrails', control: 'Tool response checks before content enters memory or reaches the user', evidence: 'A passing and a blocked response for each supported tool', gap: 'No effect on unsupported tools; agents don\u2019t support Spotlighting', refs: ['K3', 'K2'] },
+  { boundary: 'Tool calls', layer: 'Tools and actions', control: 'Tool call checks on the proposed action and arguments, with delegated tokens through a toolbox', evidence: 'One allowed and one blocked tool call, each with its trace record in Application Insights', gap: 'Unsupported tools aren\u2019t checked; in an application-managed flow the application owns consent', refs: ['K3', 'D6', 'J1'] },
+  { boundary: 'Handoffs between agents', layer: 'Identity', control: 'Each agent\u2019s own Entra identity, with incoming and downstream access authorized separately', evidence: 'The role assignments for each agent identity and one denied downstream call. Before accepting them, check that no agent uses the shared project identity', gap: 'Legacy agents share the project identity; acting on behalf of a user needs agent blueprint endpoint access', refs: ['D4'] },
+  { boundary: 'Generated code', layer: 'Tools and actions', control: 'Separate permissions for hosted agent operations, and human review before consequential actions', evidence: 'The permission set the hosted agent runs with, and a reviewed change', gap: 'None of the four intervention points is specific to generated code', refs: ['D3', 'K1', 'K3'] },
+  { boundary: 'Output', layer: 'Guardrails', control: 'Output checks on the final content sent to the user', evidence: 'One allowed and one blocked response', gap: 'Agents don\u2019t support the Groundedness control', refs: ['K3', 'K2'] },
+  { boundary: 'Network egress', layer: 'Network', control: 'Hosted agent egress controls', evidence: 'One allowed and one denied outbound call, and the Azure Policy audit result', gap: 'Test Transform rules separately; Azure Policy governance is available only in the listed regions', refs: ['K2', 'C5'] },
+];
+
+// Layers that already have a topic page under /production/security/.
+const subpages = (await getCollection('security')).sort((a, b) => a.data.order - b.data.order);
+const pages = Object.fromEntries((await getCollection('security')).map((e) => [e.data.layer, { id: e.id, title: e.data.title.toLowerCase() }])) as Record<string, { id: string; title: string }>;
+
+const refs = firstUse(
+  flowRefs(securityRequest),
+  ...layers.flatMap((l) => l.claims.map((c) => c.refs)),
+  ...risks.flatMap((r) => layers.map((l) => r.cells[l.id]?.refs ?? [])),
+  ...boundaries.map((b) => b.refs),
+);
+---
+<Shell referenceIds={refs} title="Security" description="Review a Microsoft Foundry agent layer by layer: identity, network, data, guardrails, tools and actions, monitoring and governance, with a source beside every control." section="production">
+  <PageHead eyebrow="Security" title="Review an agent layer by layer" lede="Six layers, the risks each one addresses, and the evidence a reviewer can ask for. Every claim links to the official Microsoft documentation it comes from." />
+  <div class="wrap section prose">
+    <nav class="subnav no-print" aria-label="Security pages">
+      <a href={url('production/security/')} aria-current="page">Overview</a>
+      {subpages.map((e) => <a href={url(`production/security/${e.id}/`)}>{e.data.title}</a>)}
+    </nav>
+    <nav class="toc no-print" aria-label="On this page">
+      <a href="#request">How a request is checked</a>
+      <a href="#layers">The six layers</a>
+      <a href="#matrix">Risks by layer</a>
+      <a href="#boundaries">Trust boundaries</a>
+      <a href="#references">References</a>
+    </nav>
+
+    <h2 id="request">How a request is checked</h2>
+    <FlowDiagram flow={securityRequest} order={refs} />
+
+    <h2 id="layers">The six layers</h2>
+    <p>This is a suggested review sequence, not a required order. Each layer has one question to answer and the controls that answer it.</p>
+    <ol class="plain layer-list">
+      {layers.map((l, i) => (
+        <li class="card" id={`layer-${l.id}`}>
+          <h3><span class="layer-n">{i + 1}</span> {l.name}</h3>
+          <p class="layer-q">{l.q}</p>
+          {l.claims.map((c) => <p>{c.text} <Cite ids={c.refs} order={refs} /></p>)}
+          {pages[l.name] && <p><a href={url(`production/security/${pages[l.name].id}/`)}>Read the {pages[l.name].title} page</a></p>}
+        </li>
+      ))}
+    </ol>
+
+    <h2 id="matrix">Risks by layer</h2>
+    <p>Rows are risks and columns are layers. A filled cell is a primary control for that risk; an empty cell means another layer carries it, not that the risk doesn't apply.</p>
+    <div class="table-wrap table-cards matrix" role="region" aria-labelledby="matrix" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Risk</th>{layers.map((l) => <th scope="col">{l.name}</th>)}</tr></thead>
+        <tbody>
+          {risks.map((r) => (
+            <tr>
+              <th scope="row">{r.risk}</th>
+              {layers.map((l) => {
+                const c = r.cells[l.id];
+                return c
+                  ? <td data-label={l.name}>{c.text} <Cite ids={c.refs} order={refs} /></td>
+                  : <td class="empty"><span class="visually-hidden">Another layer carries this risk</span></td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="boundaries">Trust boundaries</h2>
+    <p>Production practice 7 asks for a control at each place untrusted content crosses into the agent. For each boundary, record the layer that owns it, the control, the evidence that it works, and the gap that remains.</p>
+    <div class="table-wrap table-cards" role="region" aria-labelledby="boundaries" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Boundary</th><th scope="col">Layer</th><th scope="col">Control</th><th scope="col">Evidence to keep</th><th scope="col">Remaining gap</th><th scope="col">Sources</th></tr></thead>
+        <tbody>{boundaries.map((b) => (
+          <tr>
+            <th scope="row">{b.boundary}</th>
+            <td data-label="Layer">{b.layer}</td>
+            <td data-label="Control">{b.control}</td>
+            <td data-label="Evidence to keep">{b.evidence}</td>
+            <td data-label="Remaining gap">{b.gap}</td>
+            <td data-label="Sources"><Cite ids={b.refs} order={refs} /></td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+    <p>Worked example, tool calls: run one tool call the check allows and one it blocks, keep both trace records from Application Insights, and write down which of the agent's tools are outside the supported list, because the check doesn't cover them. <Cite ids={['K3', 'J1']} order={refs} /></p>
+    <p><a href={url('production/practices/#practice-7')}>Read practice 7 in Production</a></p>
+
+    <References ids={refs} />
+  </div>
+</Shell>
+<style>
+  .subnav { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-block-end: var(--s5); }
+  .subnav a[aria-current='page'] { font-weight: 700; text-decoration: none; }
+  .layer-list { display: grid; gap: var(--s4); }
+  .layer-list h3 { display: flex; align-items: baseline; gap: var(--s2); margin: 0; }
+  .layer-n { font-variant-numeric: tabular-nums; color: var(--accent); }
+  .layer-q { font-weight: 600; margin-block: var(--s2); }
+  .layer-list p { overflow-wrap: anywhere; }
+  .matrix { position: relative; }
+  @media (min-width: 40.01em) { .matrix td, .matrix th { min-width: 9rem; vertical-align: top; } }
+</style>

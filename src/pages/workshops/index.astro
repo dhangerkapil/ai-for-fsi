@@ -1,24 +1,37 @@
 ---
 import { getCollection } from 'astro:content';
+import Cite from '../../components/Cite.astro';
+import References from '../../components/References.astro';
 import PageHead from '../../components/PageHead.astro';
 import Shell from '../../layouts/Shell.astro';
+import { claudeCostRefs } from '../../data/workshop-refs';
 import { url } from '../../lib/routes';
 const workshops = (await getCollection('workshops')).sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || a.data.title.localeCompare(b.data.title));
+const refs = ['A1', 'S2', 'N5', ...claudeCostRefs];
+const outcomes: Record<string, string> = {
+  'agentic-ai-immersion': 'Choose this for a cross-role path from a first agent through retrieval, evaluation and operating controls. Leave with a readiness report and a use-case plan.',
+  'foundry-claude-workshop': 'Choose this for Claude application development with keyless identity and a regulated-workflow capstone. Leave with an examiner evidence pack.',
+  'foundry-compute-finetuning': 'Choose this when a repeatable task has a measured quality or cost gap. Leave with a base-versus-tuned comparison and a documented deployment decision.',
+};
 ---
-<Shell title="Workshops" section="workshops" description="Hands-on Microsoft Foundry workshops for financial services teams, with prerequisites, modules and what you build.">
+<Shell referenceIds={refs} title="Workshops" section="workshops" description="Hands-on Microsoft Foundry workshops for financial services teams, with prerequisites, modules and what you build.">
   <PageHead eyebrow="Workshops" title="Hands-on workshops" lede="Build, evaluate and secure agents on Microsoft Foundry with fictional financial services data. Running them creates billable Azure resources in your subscription." />
   <div class="wrap section">
-    <p>Not sure which one fits? Answer three questions in the <a href={url('start/#chooser')}>workshop chooser</a>.</p>
+    <p>Not sure which one fits? Answer three questions in the <a href={url('start/#chooser')}>workshop chooser</a>. Each workshop builds on Microsoft Foundry, which groups agents, models and tools with tracing and evaluation.{' '}<Cite ids={['A1']} order={refs} /> Estimate the cost of each Azure service before you deploy.{' '}<Cite ids={['S2']} order={refs} /></p>
     <div class="grid cols-2">
       {workshops.map((w) => (
         <article class="card" id={w.id}>
           {w.data.featured && <p class="eyebrow">Featured</p>}
-          <h2 style="font-size:var(--step-2)"><a class="stretched" href={url(`workshops/${w.id}/`)}>{w.data.title}</a></h2>
-          <p>{w.data.tagline}</p>
+          <h2 style="font-size:var(--step-2)"><a href={url(`workshops/${w.id}/`)}>{w.data.title}</a></h2>
+          <p>{outcomes[w.id]}</p>
+          <p><strong>Prepare for the lab.</strong> {w.data.prerequisites.subscription}{w.id === 'foundry-claude-workshop' && <> <Cite ids={['N5']} order={refs} /></>}</p>
+          <p><strong>Cost.</strong> {w.data.prerequisites.cost}{w.id === 'foundry-claude-workshop' && <> <Cite ids={claudeCostRefs} order={refs} /></>}</p>
+          <p><a href={url(`workshops/${w.id}/#prereq`)}>Check roles, models, tools and billable resources</a></p>
           <p class="meta"><span>{w.data.duration}</span><span>{w.data.moduleCount} modules</span><span>{w.data.level === 'Mixed' ? 'Mixed levels' : `Level ${w.data.level}`}</span></p>
           <ul class="chips">{w.data.capabilities.slice(0, 5).map((c) => <li class="chip">{c}</li>)}</ul>
         </article>
       ))}
     </div>
+    <References ids={refs} />
   </div>
 </Shell>

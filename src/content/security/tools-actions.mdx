@@ -1,0 +1,64 @@
+---
+title: Tools and actions
+summary: An agent that can act needs three controls the model can't override. A person approves the exact arguments, your code re-checks policy before execution, and the tool runs with the narrowest rights. Then write your own record of who approved what.
+order: 5
+eyebrow: Security · Tools and actions
+layer: Tools and actions
+roles: [Developer, Security, Risk and compliance]
+refs: [W72, K3, P1, T9, T1, Y18, Z2, J2]
+guides: [security-and-architecture-review]
+patterns: [agent-that-moves-money, exact-permissions-per-tool, no-local-copies]
+repos: []
+lessons:
+  - text: "Teams building agents that initiate payments or change customer records found that a system prompt is not a boundary. What passed review was a person approving the exact arguments, code that re-checked limits before execution, and a ledger linking the approval to what ran."
+    evidence: { basis: customers, count: 3 }
+  - text: "Security reviewers asked for the exact permissions behind every tool, not the agent's permissions in general. A table with one row per tool, naming the identity, the scope and whether it acts as the user, answered the question once."
+    evidence: { basis: qualitative }
+  - text: "To give an agent access quickly, developers copied documents to local folders or new storage, creating unmanaged copies outside the original permissions. Connecting the agent to the source system with the user's own access avoided the copies."
+    evidence: { basis: customers-at-least, count: 3 }
+reviewed: "2026-12-20"
+---
+
+## What FSI teams run into
+
+- **Approving a summary.** The approver saw "pay the invoice", not the payee, amount and account that would run. The approval request carries the function name and its exact arguments. <Cite ids={['W72']} />
+- **Counting the guardrail as the approval.** The tool call check screens content for supported tools. It doesn't record a person's decision. <Cite ids={['K3']} />
+- **One identity for every tool.** Access is reviewed at each Agent Service boundary, not once for the agent. <Cite ids={['T1']} />
+
+## Step 1: Classify every tool by what it can change
+
+| Tool type | Example | Controls |
+|---|---|---|
+| Read only | Look up a balance, search policies | Least-privilege identity, user delegation where the source enforces permissions <Cite ids={['T9']} /> |
+| Reversible write | Draft a letter, open a case | Least privilege, audit record |
+| Consequential action | Move money, change a customer record, close an account | Human approval of exact arguments <Cite ids={['W72']} />, coded gate, audit record |
+
+## Step 2: Require approval of the exact arguments
+
+1. Mark consequential tools as requiring approval. Instead of running the tool, the run returns an approval request with the function name and arguments. <Cite ids={['W72']} />
+2. Show the approver those exact arguments, not a paraphrase written by the model.
+3. Send the approval or denial back in the same session. It authorizes only a call that matches a pending request. <Cite ids={['W72']} />
+4. Don't let an earlier approval carry over to a new call.
+
+## Step 3: Put a coded gate in front of execution
+
+The model proposes; your code decides. Before execution, re-check limits and policy and compare the parameters about to run with the approved ones. Use a deterministic step in the orchestration for this, not another prompt. <Cite ids={['P1']} />
+
+## Step 4: Scope each tool's identity
+
+1. Give each tool the narrowest role on the system it calls, and review it at each boundary. <Cite ids={['T1']} />
+2. Where the downstream service should enforce the signed-in user's permissions, use user delegation. <Cite ids={['T9']} />
+3. Connect to source systems instead of copying data into new stores for the agent.
+4. Apply the same classification to the tools your developers' coding agents use. The Foundry MCP Server has write tools: a new deployment starts billing at once, deleting a deployment breaks every app that uses its endpoint, and a large evaluation consumes quota. Point it at a development project first, check resource IDs, deployment names and dataset paths before each write, export the deployment and dataset configuration before you change it, and confirm the change with a read-only tool. <Cite ids={['Y18']} />
+
+## Step 5: Keep your own approval record
+
+Tracing gives you ordered spans across the run. <Cite ids={['Z2']} /> It isn't an approval ledger. Write a durable record that links the request, the approver, the approved arguments, the executed parameters and the trace ID. Restrict who can read prompt and response content in traces. <Cite ids={['J2']} />
+
+## Prove it
+
+- A test where the model proposes a different amount from the approved one is stopped by the coded gate.
+- A denied request leaves no change in the system of record.
+- An approval reused for a second call is refused.
+- For each tool, the permissions table matches the role assignments in the subscription.
+- Every executed action can be traced from the ledger record to the trace and back.

@@ -9,7 +9,7 @@ watchFor:
   - "Duplicated or lost tool messages after a session resumes."
   - "Treating stopping a session, deleting a mapping and erasing a record as the same operation."
 check: "For every store in use, documented ownership and lifecycle, plus tests for reopen, restart, version compatibility, deletion and denied access."
-learn: []
+learn: [X13, W89, X10]
 post: multi-agent-production-part-1
-preview: ["State store"]
+features: ["State store"]
 ---

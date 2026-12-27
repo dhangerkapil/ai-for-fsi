@@ -1,0 +1,17 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Cite from './Cite.astro';
+import { seenLabel } from '../lib/content';
+// order is the page's References order; the page must include the card's sources in it; Cite throws when one is missing.
+const { pattern: f, order } = Astro.props as { pattern: CollectionEntry<'patterns'>; order: string[] };
+---
+<article class="callout seen" id={f.id}>
+  <p class="eyebrow"><span class="chip seen">{seenLabel(f.data.evidence)}</span> {f.data.stage}</p>
+  <h3>{f.data.title}</h3>
+  <blockquote><p>{f.data.quote}</p></blockquote>
+  <p><strong>Why:</strong> {f.data.why}</p>
+  <p data-cited><strong>What worked:</strong> {f.data.worked}{' '}<Cite ids={f.data.learn} order={order} /></p>
+</article>
+<style>
+  blockquote { margin: var(--s3) 0; font-style: italic; }
+</style>

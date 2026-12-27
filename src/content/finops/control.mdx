@@ -1,0 +1,159 @@
+---
+title: Control spend and token use
+summary: "Cap tokens per team at the AI gateway, add Foundry cost controls behind it, keep budgets for alerts, and test each layer on its own so you know which one stops a request."
+order: 4
+lifecycle: Control
+eyebrow: FinOps · Control
+roles: [Platform admin, FinOps and finance, Developer]
+refs: [E1, U1, S22, E2, S10, S8, S13, H2, H4, H3, S25, G1, S9, Y2, Y17, Y16, F1, G4, W72, S27, Z16, S34, N6, N7, Y21]
+guides: []
+patterns: []
+repos: []
+lessons:
+  - text: "A budget alert did not stop the spend. Teams that overran combined three controls: deployment quota sized to the use case, a token limit per client at the gateway, and budget alerts that page a named owner."
+    evidence: { basis: customers, count: 3 }
+  - text: "Finance asked for chargeback by line of business, and the bill stopped at the deployment. Capturing caller, application and token counts per request at the gateway, then reconciling to Cost Management, gave each team its own line."
+    evidence: { basis: customers, count: 5 }
+reviewed: "2026-12-20"
+---
+
+## What FSI teams run into
+
+- **A budget that only alerts.** Cost Management budgets send notifications; resources keep running and consumption continues. <Cite ids={['H4']} />
+- **Quota mistaken for a spending limit.** Deployment quota caps throughput per deployment, not cost. For standard deployments, check tokens per minute (TPM) by subscription, region, model and deployment type. <Cite ids={['G1', 'S9']} />
+- **One key, two counters.** On one API Management gateway, the same counter key shares a token counter across policy scopes. Each regional or workspace gateway counts separately, even in one instance. For example, with a daily quota of 100,000 tokens on each of two gateways, a team using 60,000 through each has used 120,000 without reaching either quota. <Cite ids={['E2', 'S10']} />
+
+## The four layers
+
+| Layer | What it limits | What happens at the limit |
+|---|---|---|
+| Deployment quota | Throughput of each model deployment | Requests are throttled |
+| Gateway token limit | Tokens per counter key on each gateway, per minute or per period | HTTP 429 for the rate, HTTP 403 for the quota |
+| Foundry cost control | Model tokens or spend that Foundry can attribute to the selected deployments, agents or sessions. Project controls count chat completions sent to the project without blocking them. Use a resource control to block those calls. | With **Block usage**, HTTP 429 with the header `x-ms-budget-cause: budget_exceeded`. A streamed agent response returns HTTP 200 and carries the block as an error event in the stream. |
+| Cost Management budget | Nothing; it notifies | An alert to the owner |
+
+Sources for the table: <Cite ids={['G1', 'E2', 'S8', 'S13', 'H4']} />
+
+These layers act on requests to deployments that already exist. Azure Policy acts earlier: it decides which models and deployment types can be deployed at all, and it blocks deployments, not requests. <Cite ids={['S8']} />
+
+## Step 0: Decide what may be deployed
+
+Have the platform admin record the approved models, deployment types and regions for each subscription. Assign the deployment policies with Owner or Resource Policy Contributor permissions. Check routing separately on every Foundry resource. <Cite ids={['Y2', 'Y21']} />
+
+| Decision | Control | Effect |
+|---|---|---|
+| Approved models | Built-in *Foundry model deployments should only use approved models*, with the allowed publishers or asset IDs. Asset IDs match by prefix, so end an ID with a slash to pin one model | Audit first, then Deny |
+| Model eligibility | Built-in *Foundry model deployments should meet eligibility requirements*, to allow only models that meet the eligibility rules you set, such as models sold directly by Azure | Audit first, then Deny |
+| Approved regions | Built-in *Allowed locations* on the subscription or resource group | Deny |
+| Approved deployment types (SKUs), such as Global Standard or Data Zone Provisioned | Write a custom policy for the deployment SKU. In Microsoft's example, replace `GlobalStandard` with the SKU you want to restrict. Test both a restricted SKU and an approved one. <Cite ids={['F1', 'Y16']} /> | Audit first, then Deny |
+| Auto (model router without a deployment) | Restrict Auto on each resource or turn it off. Deployment policies do not check requests to `auto`. <Cite ids={['Y21']} /> | Verify a request after the resource settings take effect |
+
+The model policies are evaluated at deployment time, and a model router deployment is checked when it is created or updated. Sources: <Cite ids={['Y2', 'Y17', 'Y16', 'S8']} />
+
+To verify, try to deploy an unapproved model in a test subscription: the portal disables Deploy with a message saying why, and a request blocked by a policy fails with `RequestDisallowedByPolicy`. Evaluation of a new assignment can take up to 30 minutes; `az policy state trigger-scan` forces it. Then open Compliance in Azure Policy and review every noncompliant deployment that already existed; compliance results can take up to 24 hours to appear. <Cite ids={['Y2', 'Y16']} />
+
+Keep the evidence to what the test shows. Record the policy assignment, its scope, its effect, the time of the attempt and the denied operation with its `RequestDisallowedByPolicy` error. A denial proves that one attempt was refused, and Audit only records noncompliance, so a deployment made during the Audit phase and later deleted leaves no trace in today's compliance view. <Cite ids={['Y2']} />
+
+**Test the router deployment.** Allowing only the OpenAI publisher leaves `model-router` blocked even if every selected model is from OpenAI. The approved-models policy must allow the router itself and every model in its routing subset. Use the router’s catalog asset ID for narrow approval. Allow its publisher, `Microsoft`, only if you intend to approve the whole publisher. Check each selected model against the allowed asset IDs or publishers. <Cite ids={['Y2', 'Y21']} />
+
+In the test scope, allow up to 15 minutes for the policy assignment to propagate. Under Deny, deploy `model-router` with an explicit approved subset and save the successful deployment and subset. Then use the Azure CLI to try adding one disallowed model. Confirm the policy rejects the entire update and keep the error. Azure Policy checks creation and updates. It does not filter individual requests. Review existing deployments for drift. <Cite ids={['Y21']} />
+
+**Check Auto separately.** Auto has no deployment. By default it can route across the available regional pool and it always processes data as Global Standard. <Cite ids={['Y21', 'N6']} />
+
+1. **Decide per resource.** If global processing is outside the approved boundary, disable Auto. Set `properties.instant.modelAllowList` to `[]` to disable all instant access. In West US 3, to keep other instant-access models, list those models without `model-router`. A new list replaces the previous one. <Cite ids={['Y21']} />
+2. **If Auto is approved**, set `properties.instant.routing.models` to an approved subset available in the region. Include each model’s format, name and version. Set `properties.instant.raiPolicyName` to the approved instant-access content filter. Read the current settings first and send `routing` and `raiPolicyName` together when updating `instant`. Omitted settings reset. <Cite ids={['Y21', 'N6']} />
+3. **Verify the result.** Allow up to 15 minutes for changes to propagate. Read back the resource settings and send synthetic requests with `model` set to `auto`. If disabled, confirm refusal for that reason. An unavailable subset can also cause HTTP 400. If enabled, compare the response’s `model` with the approved list for each test. Keep the configuration and results together. One successful request shows only which model answered that request. <Cite ids={['Y21', 'N7']} />
+
+**Preserve the review history.** Azure deletes Activity Log events after 90 days. If you need the events longer, configure export on the subscription before the review period starts. In Azure Monitor, open **Activity log** > **Export Activity Logs**, create a diagnostic setting to send events to a Log Analytics workspace and retain the `AzureActivity` table through the review. Export cannot recover deleted events. <Cite ids={['Z16']} />
+
+Start with the deployments and policy assignments in effect on the first day. Match deployment changes and deletions to the policies in force at the time, including inherited assignments. Verify that both histories cover the entire review period. If either has a gap, report it and leave the result inconclusive.
+
+## Step 1: Route every call through the gateway
+
+Give each team its own key or identity claim at the gateway and block direct calls to the model endpoint. <Cite ids={['E1', 'U1']} />
+
+Existing token-limit settings for an API Management gateway show in Foundry as read-only: set and change the limits by editing the API Management policy, in the Azure portal or through your policy deployment process. <Cite ids={['S10']} />
+
+**Decide how to share the allowance.** Have the platform admin list every gateway the team can reach, including failover routes. For a target of 100,000 tokens a day across two gateways, set `token-quota` to `50000` on each with `token-quota-period` set to `Daily`. Unused quota in one region cannot help the other. Requests in flight can exceed a limit. If the team needs one strict pool, build a shared check before routing that reserves the maximum tokens for each request atomically and refuses the call if it cannot secure that reservation. Reconcile each reservation with actual usage before releasing unused tokens. <Cite ids={['E2', 'S10']} />
+
+**Test both regions.** In a sandbox, use the same fresh team counter key and a small daily quota on both gateways. Turn off retries, bound the output and set a request cap and deadline. Send small nonstreaming calls one at a time through region A until the token policy returns HTTP 403. Within the same UTC day, try one call through region B with that key. With independent quotas and room in B, expect success. For a separate test of a shared pool, give both gateways ample local quota. Within the same test limits, exhaust the small shared allowance through A and verify that the shared check refuses a request for B before forwarding. <Cite ids={['E2', 'S10']} />
+
+Match request IDs to the handling gateway, policy decision and backend usage. Add the tokens across gateways and record any overrun. Stop at the cap or deadline, on a reset or on an unexpected response. If routing or the cause of a refusal is unclear, mark the result inconclusive. A local rejection in A alone tells you nothing about B.
+
+## Step 2: Set limits and controls, then test each one
+
+Set a token limit per team, add Foundry cost controls where they apply, and keep a budget for everything they don't count. Foundry cost controls exclude provisioned throughput (PTU), Claude models, tool charges and hosted-agent compute. Set Cost Management budget alerts for the Azure charges, including Azure-billed tools. For reserved provisioned throughput, track the reservation cost separately from hourly charges for uncovered units. Track tool fees billed directly by a provider against a separate budget using its invoices. <Cite ids={['S8', 'S13', 'H4', 'S34', 'H3']} />
+
+Apply gateway token limits to supported PTU and Claude calls that pass through the gateway. A token limit cannot stop hourly PTU billing or cap tool and compute charges. Have the application owner limit tool calls and session time, then verify that the next call is refused and idle sessions stop. Test each layer separately. <Cite ids={['E2', 'S8', 'S13', 'S34']} />
+
+Use a test Foundry resource with a project and a supported standard GPT deployment. The platform admin sets up the control in the Foundry portal. The FinOps budget owner receives the alerts. Before sending requests, check the [cost control prerequisites](https://learn.microsoft.com/en-us/azure/foundry/how-to/create-cost-controls#prerequisites) at each scope. <Cite ids={['S13']} />
+
+For tests 5 through 7, keep direct access blocked. Use a test key with enough gateway rate and quota for the whole test. Disable automatic retries on the client and gateway. Match each request ID to a gateway record showing forwarding to the deployment selected in step 2 and the backend response. Check that the control counts the first successful request before continuing. Allow about 15 minutes for usage to appear. If you cannot confirm forwarding, counted usage or the source of a block within the test limits, stop and mark the result inconclusive. <Cite ids={['S8', 'S13']} />
+
+- **Create the control.** On the Foundry resource, Foundry Account Owner or Foundry Owner works. An existing Azure Owner or Contributor role at that scope also works.
+- **Connect the alert destination.** The admin needs read access to the Event Grid topic to select it, for example Reader on the topic. Choosing or changing the topic and authentication also requires permission to change the Foundry resource and its connections.
+- **Send alerts with Microsoft Entra ID.** If you can assign roles on the topic, grant **EventGrid Data Sender** there to each managed identity of the Foundry resource. Otherwise, arrange the grants with an authorized topic administrator. The portal can assign the role to the system-assigned identity when you have that permission. Check user-assigned identities separately.
+- **Read usage.** Everyone checking the budget in steps 4 through 7 needs read access to the connected Application Insights data, for example through Monitoring Reader or Log Analytics Reader. Alerts and blocks still work without usage reporting. <Cite ids={['S8', 'S13']} />
+
+**Test agent attribution separately.** The table below tests a deployment. Foundry can see that deployment even when only the gateway knows the caller. For a separate resource-level token control, select one **Project**, then filter to one **Agent**. Choose **One budget for everything**. Set up its own alert and **Block usage** as in steps 1, 3 and 4. Project controls count chat completions sent to the project without blocking them. Use a resource control to block those calls. <Cite ids={['S8', 'S13']} />
+
+Have the platform admin set a request cap and a deadline, then isolate the test traffic. Allow up to 15 minutes for the control to take effect. Before the first call, record its ID and current usage. With retries off, send one supported request from that agent through the intended gateway. Check forwarding and success, then open that control by name. Allow about 15 minutes for reporting and verify that its token count rose in the same period. If you cannot confirm the increase by the test deadline, treat attribution as inconclusive. To prove blocking, test the agent control separately within the limits in steps 5 and 6 and match the block to its ID. A deployment block alone leaves the agent limit unverified. <Cite ids={['S8', 'S13']} />
+
+**If attribution is missing**, use the **Deployment** filter on the Foundry resource hosting the deployment and verify the shared limit with **One budget for everything** below. For caller limits, give each authenticated caller a distinct gateway counter key. Agents using that identity share the allowance on each gateway separately. <Cite ids={['E2', 'S8']} />
+
+**Before tests 8 and 9**, have the platform admin log the request ID, gateway policy decision and any backend status. These tests use responses and logs. The `costControl.alert` event in step 5 reports a budget threshold. A gateway rejection never reaches Foundry. To test notifications as well, set up separate monitoring rules for gateway and deployment rate limits, name a recipient and have them verify which rule fired for each test. <Cite ids={['S8', 'S13', 'E2', 'G1']} />
+
+| Step | Who | What to do |
+|---|---|---|
+| 1. Alert destination | Platform admin with the topic administrator | Dedicate one Event Grid topic to each cost control. Use the Foundry resource's subscription and the CloudEvents v1.0 input schema. Filter the topic's event subscription to `costControl.alert`. Give it a dedicated notification path, for example a Logic Apps workflow that names the control in the email subject. Record which control uses each topic and workflow. Verify the sender grants above. When you select the topic under **Send alert**, choose **Microsoft Entra ID (recommended)** authentication. <Cite ids={['S13']} /> |
+| 2. Scope and sharing | Platform admin, with the budget owner | Open **Manage** > **Cost** > **Cost Control** > **Create**. The **Cost control name** can't be changed later. Under **What does it apply to?**, add a **Deployment** filter for the test deployment. Under **How should the budget be shared?**, choose **One budget for everything** for one shared total, or **Budget per** **Project** so each project gets the full amount. |
+| 3. Budget, reset and dates | Platform admin | Under **Set the budget**, choose **Tokens** and a small **Token limit**. Choose **Daily** under **Resets** and record the next reset in UTC. Set **Start date** to today. Choose an **End date** after the first reset and the entire verification window. Counting stops at the start of that day. Enter local dates and check the UTC times shown under them. <Cite ids={['S13', 'S8']} /> |
+| 4. Thresholds | Platform admin | Under **Threshold actions**, add **Send alert** at 80% to the topic and **Block usage** at 100%. An alert must be at or below the block. Select the Application Insights resource under **Usage data** to see usage against the budget; alerts and blocks work without it. Then select **Create**: nothing applies until the control is created. |
+| 5. Observe the alert | Budget owner | Allow up to 15 minutes after **Create** for the control to take effect, then send small, nonstreaming requests one at a time until usage reaches at least 80%. For steps 5 through 7, turn off automatic retries and set a request cap and a deadline in advance. Reserve one request for step 7 and time to check its usage before expiry. Stop the first round on a block. Never exceed the cap or deadline. The event omits the control name. Its `source` identifies the Foundry resource, so two controls on that resource can look alike. Before checking or removing duplicates, use the recorded topic and workflow to identify the control. Keep a separate set of duplicate keys for each control. On the test control's path, confirm the owner receives a `costControl.alert` for the expected resource, token limit and deployment with `data.threshold` of `80.0%` and a `data.windowEnd` that matches the next reset. Event Grid can deliver an event more than once. With **One budget for everything**, the key is `source`, `data.limit`, `data.threshold` and `data.windowEnd`. With **Budget per** **Project** or per agent, each project or agent gets its own event, so add `data.projectName` or `data.agentName` to the key. Check that the alert is for the expected project or agent. With a budget per session, each session gets its own alert event, but the event carries no session field and those fields can match different sessions' alerts, so a key built on them drops every session's alert after the first. All sessions of one control share its topic. For a budget per session, de-duplicate on the CloudEvents `source` and `id` instead, but only after your test shows that a redelivered event keeps its `id` and that two sessions' alerts carry different ones. For a per-project budget, push two test projects past 80% and confirm two alerts arrive, one per project. For a budget per session, push two test sessions past 80%, replay one of the delivered events to your handler, and confirm exactly two notifications are sent. Proceed to the block test only after verifying the expected control's alert. If evidence is missing or attribution is ambiguous, stop and mark the test inconclusive. <Cite ids={['S13']} /> |
+| 6. Observe the block | Platform admin | Continue on the same deployment and budget only while usage is below 100%. Stop at or above 100% or on the first block. Usage estimates can lag. If a block already occurred, check that response. Otherwise, within the test limits, send one more covered nonstreaming request with retries off. Confirm HTTP 429 with `x-ms-budget-cause: budget_exceeded` and read `x-ms-budget-window-reset`. This header gives the earlier of reset and expiry. Compare all three times in UTC. Proceed only if the header matches the scheduled reset and the control will remain in effect through verification. Otherwise stop and mark the test inconclusive. Match `x-ms-applicable-policy-id` or `x-ms-applied-cost-control-id` to the test control. A 429 alone cannot identify the cause. For streaming agents, look for an error event starting with "Budget exceeded for cost control" in the HTTP 200 stream. <Cite ids={['S8', 'S13']} /> |
+| 7. Observe the reset | Platform admin | Keep other traffic off the test budget across the reset. After the verified reset and before expiry, check that the same control is still in effect with unchanged settings. Within the cap and deadline, repeat the same covered nonstreaming request once with retries off. Require success, `x-ms-budget-state` and the same control ID as in step 6. Open that control's details and confirm the new period counts the request's tokens. Reporting can take about 15 minutes. Wait without sending more requests. If the control expires, times disagree or coverage or usage remains unconfirmed by the deadline, mark the result inconclusive. <Cite ids={['S13', 'S8']} /> |
+| 8. Test the gateway rate limit | Platform admin | Keep usage below the budget alert threshold for both tests. Turn off retries and set a request cap and deadline for each test. Set a low gateway token rate for one test key and stay below the deployment limits. Send requests to exceed the gateway rate. Stop at the first 429, cap or deadline. Match the rejected request ID to your gateway log and verify that the token policy rejected it before forwarding. <Cite ids={['E2']} /> |
+| 9. Test the deployment rate limit | Platform admin | Give the gateway enough headroom and use a test deployment with a low tokens-per-minute limit. Send requests to exceed that limit. Stop at the first 429, cap or deadline. Match the request ID to the gateway log and verify that the backend returned 429. Check the backend error message and rate-limit headers before attributing it to deployment quota. A temporary capacity error needs a separate diagnosis. <Cite ids={['G1']} /> |
+
+For tests 8 and 9, expect HTTP 429 without `x-ms-budget-cause`. If no rejection occurs within the test limits or the records cannot establish the cause, mark the test inconclusive and investigate before changing a limit. <Cite ids={['S13', 'E2', 'G1']} />
+
+Every cost control has an end date; once it passes, the control shows **Expired** and no longer counts usage, alerts or blocks. The platform admin owns renewal: put the end date in the team's change calendar and edit the **End date** before it passes. Changing the reset period or how the budget is shared starts the usage count again from zero, so make those changes at the start of a period. <Cite ids={['S8', 'S13']} />
+
+For the budget layer, set alerts at two levels: one per service and one for the whole workload. When an alert fires, compare the spike with the regular trend before you change a limit. <Cite ids={['S27']} />
+
+## Step 3: Admit large batch jobs and agent runs before they start
+
+Request controls can reject new requests while a batch job already in progress keeps incurring charges. <Cite ids={['S8', 'G4']} /> For a large batch job or a long agent run, decide before it starts. A worked example, with fictional numbers and fictional rates that are not real prices:
+
+| Step | Who | What happens |
+|---|---|---|
+| Estimate | The developer who owns the job | Maps one document to one batch request. Measures tokens on a 200-document sample, then scales up: 400,000 requests × 3,000 input tokens = 1,200 million input tokens, and × 500 output tokens = 200 million output tokens. At a fictional 0.50 USD per million input and 2.00 USD per million output, that is 600 + 400 = 1,000 USD. |
+| Split | The developer who owns the job | An input file holds at most 100,000 requests, and a larger one is rejected with `too_many_tasks` whatever your token quota, so 400,000 requests need at least four files. Split further until each file is under 200 MB, or 1 GB with Batch on your own Azure Blob Storage; long documents can pass the size limit well before 100,000 requests. Split again if one file's input tokens (300 million at 100,000 requests here) exceed the enqueued-token quota the deployment has free. List every file with its request count and token estimate. |
+| Decide | The budget owner in FinOps | The team's rule sends any run estimated above 250 USD to the budget owner. They approve 1,000 USD in total against the team's budget and record one approval ID with the estimate and the list of input files. |
+| Submit | A release pipeline, not a person | Only the pipeline's identity can submit batch jobs to that resource. It refuses any file that is not on an approval's list, submits one job per file, and records each job ID against the approval ID. |
+| Contain | The platform admin | The batch deployment's enqueued-token quota caps how many input tokens can be queued at once, so the pipeline submits the next file only when quota is free; in regions with the fail-fast behavior, a new job larger than the available quota fails at once. A running job can be cancelled, and you pay only for the work already completed. |
+| Prove | FinOps, weekly | List every batch job on the resource and match each one to an approval ID. Job records are kept for up to 365 days after the job ends. Check that each approved file appears exactly once. Reconcile completed work, token usage and charges across all jobs against the approval. Treat missing approvals and extra jobs as incidents. Check the pipeline log for submissions it refused before they reached the service. |
+
+The approval threshold, the pipeline gate and the job-to-approval match are a design you build, not a Foundry setting; the batch facts come from the batch documentation. <Cite ids={['G4']} /> For an agent run, apply the same estimate and approval before you start it, and require approval before a costly tool call runs, for example with tool approval in Microsoft Agent Framework. <Cite ids={['W72']} />
+
+| Control | When it acts | What it proves |
+|---|---|---|
+| Azure Policy (Step 0) | Before a deployment exists, once Deny is in effect | The deployment attempt you tested was refused under that assignment, scope and effect; it says nothing about deployments made earlier, for example during the Audit phase |
+| Pre-run approval and pipeline gate (Step 3) | Before a job or run starts | An unapproved run never started |
+| Quota, gateway limit and Foundry cost control (Steps 1 and 2) | On each new request | The response and matching gateway record show which layer rejected each test request |
+| Cost Management budget | After cost is recorded | Someone was told |
+
+A rejected request shows what happened to that request, not that the workload stopped. When you test a request control, record the last accepted request and any overrun, including zero. For example, with 850 tokens counted against a 1,000-token limit, a request using 150 more reaches the limit exactly. A request using 160 instead can finish 10 tokens over. In either case, check the next covered request for a block. Allow up to 15 minutes for changes to take effect. If Foundry can't check a request against its cost controls in time, the request runs. <Cite ids={['S8']} />
+
+Track each active job or run until it ends and record its actual final status. For example, changing an input blob in your own storage after submission can leave a batch job `failed` with `input_modified`. If you cancel a job, you still pay for completed work. <Cite ids={['G4']} /> Investigate failures and other unexpected outcomes. A failed job ends the wait but does not prove the control worked.
+
+## Prove it
+
+- A test deployment of an unapproved model, region or deployment type is refused, and Compliance shows no noncompliant deployments left unexplained.
+- Every batch job on the resource matches an approval ID, and the pipeline log shows refused submissions.
+- Each team has its own counter key, and no team's traffic reaches the model directly.
+- On each gateway, Team A is blocked at its limit while Team B still succeeds. The same-key test across regions confirms where the allowance is enforced.
+- The owner verified the 80% alert through the test control's dedicated topic and notification path. The same resource-level control then blocked a request with HTTP 429 and `x-ms-budget-cause: budget_exceeded`. Record the topic, control ID, last accepted request and any overrun, including zero.
+- Every cost control has a named owner for renewal and an end date in the change calendar.
+- For each batch job or agent run active when the limit was hit, record its actual final status and reconcile completed work and charges against the approval. Investigate failed or unexpected outcomes before passing the test.
+- Every charge no control counts has a budget and a named showback line.

@@ -4,47 +4,60 @@ import { ArrowRight, Building2, CreditCard, LineChart, Shield, Wallet } from 'lu
 import HeroStack from '../components/HeroStack.astro';
 import RepoFigure from '../components/RepoFigure.astro';
 import Shell from '../layouts/Shell.astro';
-import LearnList from '../components/LearnList.astro';
+import Cite from '../components/Cite.astro';
+import References from '../components/References.astro';
 import Radar from '../components/Radar.astro';
-import { homeSourceGroups, siteStats } from '../lib/content';
-import { disclaimer } from '../lib/routes';
+import { firstUse, homeSourceGroups } from '../lib/content';
+import { disclaimer, pillarUrl } from '../lib/routes';
 import { pillarFamilies } from '../data/taxonomy';
 import { url } from '../lib/routes';
 
-const stats = await siteStats();
 const paths = await getCollection('paths');
 const pathFor = (stage: string) => paths.find((p) => p.data.stage === stage);
 const usecases = await getCollection('usecases');
 
 const stages = [
   { stage: '1', title: 'Serve models well', start: 'Start here if teams call models directly or you cannot attribute cost per app.', points: ['Gateway front door', 'Private endpoints and managed identity', 'Mixed deployment types and regions', 'Usage attribution and chargeback'] },
-  { stage: '2', title: 'Ground in your knowledge', start: 'Start here if serving is governed and answers must cite your own documents.', points: ['Foundry IQ knowledge bases', 'Document processing at volume', 'Per-user access at query time'] },
-  { stage: '3', title: 'Build agents', start: 'Start here if grounding works and the agent must act, not just answer.', points: ['Tools, MCP and the harness', 'Hosted agents', 'Evaluations before every release'] },
+  { stage: '2', title: 'Ground in your knowledge', start: 'Start here if serving is governed and answers must cite your own documents.', points: ['Foundry IQ knowledge bases', 'Document processing at volume', 'Per-user access at query time'], cites: { 'Foundry IQ knowledge bases': ['M1'], 'Document processing at volume': ['M6'], 'Per-user access at query time': ['M3'] } as Record<string, string[]> },
+  { stage: '3', title: 'Build agents', start: 'Start here if grounding works and the agent must act, not just answer.', points: ['Tools, MCP and the Microsoft Copilot harness', 'Hosted agents', 'Evaluations before every release'], cites: { 'Tools, MCP and the Microsoft Copilot harness': ['B4', 'B1', 'F5'], 'Hosted agents': ['B1', 'J3'], 'Evaluations before every release': ['I1'] } as Record<string, string[]> },
   { stage: 'scale', title: 'Operate at scale', start: 'Start here if more than one agent is live and releases need discipline.', points: ['Release discipline', 'Cost per outcome', 'Exercised recovery'] },
 ];
+const stageCites = stages.flatMap((s) => s.points.flatMap((p) => s.cites?.[p] ?? []));
+const blockerCites: Record<string, string[]> = {
+  'Foundation first': ['E1', 'D2', 'U3', 'G3', 'S24'],
+  'Approvals and environment access': ['D2'],
+  'Cost you can attribute and cap': ['S10', 'S5', 'S48'],
+  'Capacity and regions': ['S18', 'S19', 'F2'],
+  'Trusted evaluation': ['I1', 'I3'],
+  'Layered controls': ['K2', 'E2', 'C4'],
+};
+const news = (await getCollection('changelog')).sort((a, b) => b.data.date.localeCompare(a.data.date)).slice(0, 3);
+const pricingCite = ['H1'];
+// Each goal names the first decision or pitfall FSI teams meet, then links to the page that walks through it.
+const goals = [
+  { goal: 'Get a first agent approved by risk and compliance', first: 'FSI teams found that waiting for reviews delayed pilots. At kickoff, name the security, architecture and model-risk reviewers and ask what evidence each needs. Use the AI workload assessment to check the design.', href: 'start/#step-1', label: 'Start: Step 1, kick off', cites: ['P5'] },
+  { goal: 'Ground an agent on internal documents safely', first: 'Enforce each user\u2019s document permissions at query time. An index every caller can search will return documents that user cannot open.', href: 'production/knowledge-retrieval/', label: 'Knowledge and retrieval', cites: ['M3'] },
+  { goal: 'Lock down network and identity', first: 'Choose the agent networking mode before you create the Foundry account; changing it later means a new account. A managed network does not expose outbound traffic logs.', href: 'production/security/networking/', label: 'Security: networking', cites: ['C1', 'U2'] },
+  { goal: 'Control and forecast cost', first: 'A budget alert does not stop spend. Cap throughput with the deployment\'s quota and volume per caller with gateway token limits. Recording caller and cost center on each request is your own metering practice, not a built-in field.', href: 'finops/', label: 'FinOps', cites: ['H3', 'G1', 'E2'] },
+  { goal: 'Plan capacity across regions', first: 'A reservation is a billing discount, not capacity. Native spillover only moves provisioned overflow to a standard deployment in the same resource; failover between regions is a gateway job you must build and test.', href: 'production/architecture/#central-serving', label: 'Reference architecture: shared model serving', cites: ['S18', 'G3', 'E3'] },
+  { goal: 'Move a pilot to production', first: 'Promote the tested source commit and locked dependencies, not a test-project version number. Record the production version IDs and verify the serving pin.', href: 'production/architecture/#ci-cd', label: 'Reference architecture: delivery lane', cites: ['Z4'] },
+];
+const goalCites = goals.flatMap((g) => g.cites);
+// References follow first use on the page: the goal cards, the stage cards, the stack sources, the workshop cost note, the blockers, then the news items.
+const refs = firstUse(goalCites, stageCites, ...homeSourceGroups.map((g) => g.ids), pricingCite, Object.values(blockerCites).flat(), ...news.map((n) => n.data.sources));
 
 const lines = [
-  { segment: 'Banking', icon: Building2, text: 'Contract review, reporting, colleague assistants and controls evidence.' },
+  { segment: 'Banking', icon: Building2, text: 'Contract review, regulatory reporting and permission-aware colleague assistants.' },
   { segment: 'Payments', icon: CreditCard, text: 'Agent-assisted commerce, merchant enrichment and safe money movement.' },
-  { segment: 'Capital Markets', icon: LineChart, text: 'Market and company briefs, research assistants and document pipelines.' },
+  { segment: 'Capital Markets', icon: LineChart, text: 'Market briefs, regulatory reporting and document translation.' },
   { segment: 'Insurance', icon: Shield, text: 'Claims intake, underwriting submissions and benefits benchmarking.' },
-  { segment: 'Wealth & Asset Management', icon: Wallet, text: 'Advisor assistants, plan analysis and client reporting.' },
-];
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-const statTiles = [
-  [stats.practices, stats.practices === 1 ? 'field practice' : 'field practices'],
-  [stats.usecases, stats.usecases === 1 ? 'use case' : 'use cases'],
-  [stats.pillars, stats.pillars === 1 ? 'production pillar' : 'production pillars'],
-  [stats.guides, stats.guides === 1 ? 'field guide' : 'field guides'],
-  [stats.workshops, stats.workshops === 1 ? 'workshop' : 'workshops'],
-  [stats.modules, 'workshop modules'],
-  [stats.samples, stats.samples === 1 ? 'working sample' : 'working samples'],
-  [stats.learn, 'Microsoft sources cited'],
+  { segment: 'Wealth & Asset Management', icon: Wallet, text: 'Advisor meeting preparation, plan analysis and market briefs.' },
 ];
 const featured = (await getCollection('workshops')).filter((w) => w.data.featured).slice(0, 4);
 const pillarList = await getCollection('pillars');
+const movedTitles: Record<string, string> = { 'security-networking': 'Security: networking', 'identity-access': 'Security: identity', 'data-residency': 'Security: data protection', 'governance-risk': 'Governance, risk and compliance' };
 const guideList = await getCollection('guides');
-// The six top-ranked themes in brief/challenges.md ("Top themes, ranked by how often they block production"), each mapped to a pillar listed in its row and one field guide that responds to it.
+// The six top-ranked themes, ranked by how often they block production, each mapped to a pillar listed in its row and one implementation guide that responds to it.
 const blockers = [
   { rank: 1, theme: 'Foundation first', text: 'Serve models well before agents: a gateway, identity, private networking, spillover and chargeback.', pillar: 'poc-to-production', guide: 'genai-gateway' },
   { rank: 2, theme: 'Approvals and environment access', text: 'Approvals and environment access, not the model, set the pace from PoC to production.', pillar: 'governance-risk', guide: 'poc-to-production-handover' },
@@ -56,47 +69,68 @@ const blockers = [
   const p = pillarList.find((x) => x.id === b.pillar);
   const g = guideList.find((x) => x.id === b.guide);
   if (!p || !g) throw new Error(`Home blockers: missing pillar ${b.pillar} or guide ${b.guide}`);
-  return { ...b, pillarTitle: p.data.title, guideTitle: g.data.title };
+  return { ...b, pillarTitle: movedTitles[b.pillar] ?? p.data.title, guideTitle: g.data.title };
 });
 const posts = (await getCollection('writing')).sort((a, b) => a.data.date.localeCompare(b.data.date)).slice(0, 2);
 const samples = (await getCollection('samples')).sort((a, b) => a.data.title.localeCompare(b.data.title));
-const news = (await getCollection('changelog')).sort((a, b) => b.data.date.localeCompare(a.data.date)).slice(0, 3);
 const teaser = pillarFamilies.map((f, i) => ({ label: f.label, value: [0.8, 0.55, 0.45, 0.65, 0.5, 0.7, 0.4][i] }));
-const forSegment = (segment: string) => usecases.filter((u) => u.data.segments.includes(segment as never));
+const segmentExamples: Record<string, string[]> = {
+  Banking: ['contract-review', 'regulatory-reporting', 'employee-assistant'],
+  Payments: ['agent-assisted-payments', 'merchant-data-enrichment', 'contract-review'],
+  'Capital Markets': ['market-intelligence-briefs', 'regulatory-reporting', 'document-translation'],
+  Insurance: ['claims-intake', 'underwriting-intake', 'benefits-benchmarking'],
+  'Wealth & Asset Management': ['advisor-assistant', 'benefits-benchmarking', 'market-intelligence-briefs'],
+};
+const forSegment = (segment: string) => segmentExamples[segment].map((id) => usecases.find((u) => u.id === id)!);
 ---
-<Shell title="AI for FSI" section="home" description="Hands-on workshops, working samples and field-tested guidance for banks, payments, capital markets and insurers building AI agents on Microsoft Foundry.">
+<Shell referenceIds={refs} title="AI for FSI" section="home" description="Hands-on workshops, working samples and guidance proven with FSI teams for banks, payments, capital markets and insurers building AI agents on Microsoft Foundry.">
   <section class="hero on-ink" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div>
         <p class="eyebrow rise">Microsoft Foundry for financial services</p>
         <h1 id="hero-title" class="rise d1">Build AI agents your <span class="gradient">risk team can approve.</span></h1>
-        <p class="lede rise d2">Hands-on workshops, working samples and field-tested guidance for banks, payments, capital markets and insurers building on Microsoft Foundry.</p>
+        <p class="lede rise d2">Hands-on workshops, working samples and guidance proven with FSI teams for banks, payments, capital markets and insurers building on Microsoft Foundry.</p>
         <div class="actions rise d3">
           <a class="button primary" href={url('start/')}>Start here <ArrowRight size={18} aria-hidden="true" /></a>
           <a class="button secondary" href={url('workshops/')}>Browse workshops</a>
           <a class="button secondary" href={url('production/#self-check')}>Check production readiness</a>
         </div>
-        <p class="hero-note">Written from FSI field work on Microsoft Foundry. Capabilities link to their Microsoft Learn pages, labelled Preview or GA where Learn says so. <a href="#stack-sources">Check the sources for this stack</a>. Independent community resource.</p>
+        <p class="hero-note">Written from work with FSI teams on Microsoft Foundry. Capabilities link to their Microsoft Learn pages. <a href="#stack-sources">Check the sources for this stack</a>. Independent community resource.</p>
       </div>
       <HeroStack />
     </div>
   </section>
 
-  <div class="wrap">
-    <dl class="stats" aria-label="What's on this site">
-      {statTiles.map(([value, label]) => <div data-stat={label}><dt class="visually-hidden">{label}</dt><dd style="margin:0"><strong>{value}</strong><span aria-hidden="true">{label}</span></dd></div>)}
-    </dl>
-    <p class="stats-note">Samples and workshops use fictional customer, account and transaction data. Some samples also use public reference facts (the batch Web IQ sample) or measure usage in your own tenant (the usage metering sample).</p>
-  </div>
+  <section class="section defer-render goals-band" aria-labelledby="goals-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Where to begin</p>
+          <h2 id="goals-title">Start with your goal</h2>
+          <p>Each goal names the first decision or pitfall teams run into, and opens the page that walks through it.</p>
+        </div>
+      </div>
+      <ul class="grid cols-3 plain goals" data-goals>
+        {goals.map((g) => (
+          <li class="card goal">
+            <h3><a class="stretched" href={url(g.href)}>{g.goal}</a></h3>
+            <p>{g.first} <Cite ids={g.cites} order={refs} /></p>
+            <p class="go">{g.label} <ArrowRight size={16} aria-hidden="true" /></p>
+          </li>
+        ))}
+      </ul>
+      <p class="goals-note">Samples and workshops use fictional customer, account and transaction data. Some samples also use public reference facts (the batch Web IQ sample) or measure usage in your own tenant (the usage metering sample).</p>
+    </div>
+  </section>
 
-  <section class="section" aria-labelledby="where-title">
+  <section class="section defer-render" aria-labelledby="where-title">
     <div class="wrap">
       <div class="section-head">
         <div>
           <p class="eyebrow">The path FSI teams actually follow</p>
           <h2 id="where-title">Where are you today?</h2>
           <p>In the FSI teams we work with, most production AI is still model consumption. Teams that skip the serving foundation come back to fix it before they can scale.</p>
-          <p><span class="chip seen">Seen in the field</span></p>
+          <p><span class="chip seen">Lessons from FSI teams</span></p>
         </div>
       </div>
       <ol class="stepper">
@@ -107,11 +141,10 @@ const forSegment = (segment: string) => usecases.filter((u) => u.data.segments.i
             <li class:list={[{ gated: s.stage === '3', 'gated-after': stages[i + 1]?.stage === '3' }]}>
               <div class="card">
                 <span class="step-badge" aria-hidden="true">{s.stage === 'scale' ? '∞' : s.stage}</span>
-                {s.stage === '3' && <p class="gate">Gate: start only when stage 1 holds</p>}
+                {s.stage === '3' && <p class="gate">Gate: verify model access and grounding first</p>}
                 <h3>{path ? <a class="stretched" href={url(`production/#${path.id}`)}>{name}</a> : name}</h3>
                 <p class="start-if">{s.start}</p>
-                <ul>{s.points.map((p) => <li>{p}</li>)}</ul>
-                {path && <ul class="chips" aria-label={`${path.data.steps.length} steps on this path`}><li class="chip accent">{path.data.steps.length} steps</li></ul>}
+                <ul>{s.points.map((p) => <li>{p}{s.cites?.[p] && <> <Cite ids={s.cites[p]} order={refs} /></>}</li>)}</ul>
               </div>
             </li>
           );
@@ -120,19 +153,19 @@ const forSegment = (segment: string) => usecases.filter((u) => u.data.segments.i
     </div>
   </section>
 
-  <section class="section compact" aria-labelledby="stack-sources">
+  <section class="section defer-render compact" aria-labelledby="stack-sources">
     <div class="wrap">
       <h2 id="stack-sources" class="sources-title">Every layer of the stack links to Microsoft Learn</h2>
       <ul class="chips layer-row">{homeSourceGroups.map((g) => <li class="chip">{g.layer}</li>)}</ul>
       <details class="sources-detail">
-        <summary>Show the sources for each layer, with the Preview or GA label where Learn gives one</summary>
-        <p>Agent Framework workflows are covered only by the Foundry workflow page, which records that the visual designer was retired and points to Agent Framework. For a worked example with a source on every step, see <a href={url('use-cases/contract-review/')}>contract review with evidence</a>.</p>
+        <summary>Show the sources for each layer</summary>
+        <p>Before adding a layer, record which failure it addresses and how you will test it. For a worked example with a source on every step, see <a href={url('use-cases/contract-review/')}>contract review with evidence</a>.</p>
         <div class="source-groups">
           {homeSourceGroups.map((g) => (
             <div class="source-group">
               <h3>{g.layer}</h3>
               <p>{g.covers}</p>
-              <LearnList ids={g.ids} label={`${g.layer}: Microsoft Learn sources`} />
+              <Cite ids={g.ids} order={refs} />
             </div>
           ))}
         </div>
@@ -142,7 +175,7 @@ const forSegment = (segment: string) => usecases.filter((u) => u.data.segments.i
 
   <hr class="divider" />
 
-  <section class="section tint" aria-labelledby="lob-title">
+  <section class="section defer-render tint" aria-labelledby="lob-title">
     <div class="wrap">
       <div class="section-head">
         <div>
@@ -158,18 +191,18 @@ const forSegment = (segment: string) => usecases.filter((u) => u.data.segments.i
             <strong>{segment}</strong>
             <span>{text}</span>
             {forSegment(segment).length > 0
-              ? <ul class="chips" aria-label={plural(forSegment(segment).length, 'use case', 'use cases')}>{forSegment(segment).slice(0, 3).map((u) => <li class="chip">{u.data.title.split(' with ')[0]}</li>)}</ul>
+              ? <ul class="chips" aria-label={`Example ${segment} use cases`}>{forSegment(segment).slice(0, 3).map((u) => <li class="chip">{u.data.title.split(' with ')[0]}</li>)}</ul>
               : <span class="chip">Use cases in progress</span>}
-            <span class="go">{forSegment(segment).length ? `Explore ${plural(forSegment(segment).length, 'use case', 'use cases')}` : 'Open the explorer'} <ArrowRight size={16} aria-hidden="true" /></span>
+            <span class="go">{forSegment(segment).length ? `Explore ${segment} use cases` : 'Open the explorer'} <ArrowRight size={16} aria-hidden="true" /></span>
           </a>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="featured-title">
+  <section class="section defer-render" aria-labelledby="featured-title">
     <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">Hands-on</p><h2 id="featured-title">Featured workshops</h2><p>Run them with your engineers on fictional data. Running them creates billable Azure resources.</p></div><a href={url('workshops/')}>All workshops</a></div>
+      <div class="section-head"><div><p class="eyebrow">Hands-on</p><h2 id="featured-title">Featured workshops</h2><p>Run them with your engineers on fictional data. Running them creates billable Azure resources. <Cite ids={pricingCite} order={refs} /></p></div><a href={url('workshops/')}>All workshops</a></div>
       <div class="grid cols-2">
         {featured.map((w) => (
           <article class="card feature">
@@ -177,29 +210,29 @@ const forSegment = (segment: string) => usecases.filter((u) => u.data.segments.i
             <p class="eyebrow">{w.data.format.join(' · ')}</p>
             <h3><a class="stretched" href={url(`workshops/${w.id}/`)}>{w.data.title}</a></h3>
             <p>{w.data.tagline}</p>
-            <p class="meta"><span>{w.data.duration}</span><span>{w.data.moduleCount} modules</span><span>{w.data.level === 'Mixed' ? 'Mixed levels' : `Level ${w.data.level}`}</span></p>
+            <p class="meta"><span>{w.data.duration}</span><span>{w.data.level === 'Mixed' ? 'Mixed levels' : `Level ${w.data.level}`}</span></p>
             <p><strong>You build:</strong> {w.data.outcomes[0]}</p>
           </article>
         ))}
-        <article class="card">
+        <article class="card chooser-card">
           <p class="eyebrow">Not sure which fits?</p>
-          <h3><a class="stretched" href={url('start/#chooser')}>Answer three questions</a></h3>
+          <h3><a class="stretched" href={url('start/#chooser')}>Answer three questions <span aria-hidden="true">→</span></a></h3>
           <p>Role, goal and the time you have. The chooser recommends a starting track or sample, then what to do next in the time you have.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="section tint" aria-labelledby="blockers-title">
+  <section class="section defer-render tint" aria-labelledby="blockers-title">
     <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">From the field</p><h2 id="blockers-title">What stops FSI pilots reaching production</h2><p>The six themes that most often block production in our anonymized field notes, in rank order, with the pillar and the field guide that respond.</p></div><a href={url('production/')}>All {stats.pillars} pillars</a></div>
+      <div class="section-head"><div><p class="eyebrow">Lessons from FSI teams</p><h2 id="blockers-title">What stops FSI pilots reaching production</h2><p>The six themes that most often block production in our anonymized notes from FSI teams, in rank order, with the production area and the implementation guide that respond.</p></div><a href={url('production/')}>All production areas</a></div>
       <ol class="grid cols-3 plain blockers" data-blockers>
         {blockers.map((b) => (
           <li class="card" data-blocker={b.pillar}>
             <p class="eyebrow">Blocker {b.rank}</p>
             <h3>{b.theme}</h3>
-            <p>{b.text}</p>
-            <p class="meta"><strong>Pillar:</strong> <a href={url(`production/${b.pillar}/`)}>{b.pillarTitle}</a></p>
+            <p>{b.text}{blockerCites[b.theme] && <> <Cite ids={blockerCites[b.theme]} order={refs} /></>}</p>
+            <p class="meta"><strong>Area:</strong> <a href={pillarUrl(b.pillar)}>{b.pillarTitle}</a></p>
             <p class="meta"><strong>What works:</strong> <a href={url(`guides/${b.guide}/`)}>{b.guideTitle}</a></p>
           </li>
         ))}
@@ -207,19 +240,19 @@ const forSegment = (segment: string) => usecases.filter((u) => u.data.segments.i
     </div>
   </section>
 
-  <section class="section" aria-labelledby="check-title">
+  <section class="section defer-render" aria-labelledby="check-title">
     <div class="wrap teaser">
       <div>
         <p class="eyebrow">Readiness self-check</p>
         <h2 id="check-title">How ready is your platform?</h2>
-        <p>Answer yes, partly or no across {stats.pillars} pillars. You get a radar, your confirmed gaps ranked weakest first and the guides that close them, as a page you can print or a Markdown file. Nothing leaves your browser.</p>
+        <p>Answer yes, partly or no across every production pillar plus the Security and Governance areas. You get a radar, your confirmed gaps ranked weakest first and the guides that close them, as a page you can print or a Markdown file. Nothing leaves your browser.</p>
         <p><a class="button primary" href={url('production/#self-check')}>Take the self-check</a></p>
       </div>
       <Radar axes={teaser} title="Example readiness profile across seven pillar families"><figcaption>Example profile. Your answers draw your own.</figcaption></Radar>
     </div>
   </section>
 
-  <section class="section tint playbook-band" aria-labelledby="playbook-title">
+  <section class="section defer-render tint playbook-band" aria-labelledby="playbook-title">
     <div class="wrap">
       <p class="eyebrow">From Kapil's posts on the Microsoft Foundry blog</p>
       <h2 id="playbook-title">The production playbook</h2>
@@ -233,19 +266,19 @@ const forSegment = (segment: string) => usecases.filter((u) => u.data.segments.i
           </article>
         ))}
       </div>
-      <p style="margin-top:var(--s5)"><a class="button primary" href={url('production/practices/')}>Read the 14 practices and five release checks</a></p>
+      <p style="margin-top:var(--s5)"><a class="button primary" href={url('production/practices/')}>Read the practices and release checks</a></p>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="samples-title">
+  <section class="section defer-render" aria-labelledby="samples-title">
     <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">Working code</p><h2 id="samples-title">Samples and demos</h2></div><a href={url('samples/')}>All samples</a></div>
+      <div class="section-head"><div><p class="eyebrow">Working code</p><h2 id="samples-title">Samples and demos</h2></div><a href={url('use-cases/#samples')}>All samples</a></div>
       <div class="grid cols-3">
         {samples.map((s) => (
           <article class="card">
             <RepoFigure repo={s.data.repo} />
             <p class="eyebrow">{s.data.type}</p>
-            <h3><a class="stretched" href={url(`samples/#${s.id}`)}>{s.data.title}</a></h3>
+            <h3><a class="stretched" href={url(`use-cases/#sample-${s.id}`)}>{s.data.title}</a></h3>
             <p>{s.data.summary}</p>
           </article>
         ))}
@@ -253,12 +286,12 @@ const forSegment = (segment: string) => usecases.filter((u) => u.data.segments.i
     </div>
   </section>
 
-  <section class="section tint" aria-labelledby="news-title">
+  <section class="section defer-render tint" aria-labelledby="news-title">
     <div class="wrap two-col">
       <div>
         <p class="eyebrow">What's new</p>
         <h2 id="news-title">Latest changes</h2>
-        <ul class="news">{news.map((n) => <li><time datetime={n.data.date}>{n.data.date}</time> <strong>{n.data.title}.</strong> {n.data.detail}</li>)}</ul>
+        <ul class="news">{news.map((n) => <li><time datetime={n.data.date}>{n.data.date}</time> <strong>{n.data.title}.</strong> {n.data.detail} <Cite ids={n.data.sources} order={refs} /></li>)}</ul>
         <p><a href={url('about/#changelog')}>Full changelog</a></p>
       </div>
       <div>
@@ -270,6 +303,7 @@ const forSegment = (segment: string) => usecases.filter((u) => u.data.segments.i
       </div>
     </div>
   </section>
+  <div class="wrap section"><References ids={refs} count={false} /></div>
 </Shell>
 
 <style>
@@ -277,6 +311,7 @@ const forSegment = (segment: string) => usecases.filter((u) => u.data.segments.i
   @media (min-width: 900px) { .teaser, .two-col { grid-template-columns: 1fr 1fr; display: grid; gap: var(--s7); } }
   .playbook-band .quote { font-size: var(--step-2); max-width: 40ch; margin-block: var(--s3) var(--s5); }
   .news { display: grid; gap: var(--s3); padding-inline-start: var(--s4); }
+  .chooser-card { align-self: center; background: var(--surface); border-inline-start: 4px solid var(--accent); }
   .feature h3 { font-size: var(--step-2); }
   .compact { padding-block: var(--s6); }
   .sources-title { font-size: var(--step-1); }

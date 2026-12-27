@@ -7,15 +7,16 @@ whenYouNeedIt: You plan any agent, toolbox or hosted agent in a private-network 
 checks:
   - Every network path is tested from the agent runtime, in every region you deploy to.
   - DNS resolves every private endpoint to its private address from the agent's network.
-  - A denied egress attempt is blocked and logged.
+  - An approved request succeeds and an unapproved request fails. Save both results with the managed rules or your own firewall logs.
   - Web grounding is either approved as internet egress or switched off.
 traps:
   - Assuming a private endpoint for model calls also covers agents.
   - Creating the Foundry account first and deciding on network injection later.
   - Forgetting that a search private endpoint covers inbound traffic only; outbound access to data sources needs shared private links.
   - Treating web grounding as an internal tool when it sends queries outside the network.
-learn: [C1, C2, C3, C4, C5, B5]
-reviewed: "2026-12-19"
+learn: [C1, U2, U3, C2, C3, C4, P3, C5, B5]
+stepRefs: [[C1], [C1, U2, U3], [C2], [C3], [C4], [C1, U2, U3, P3], [C5], [B5]]
+reviewed: "2026-12-20"
 ---
 ## Steps
 
@@ -24,12 +25,12 @@ reviewed: "2026-12-19"
 
    | Mode | Choose it when |
    | --- | --- |
-   | Microsoft-managed virtual network | You want a simpler design to approve and don't need your own routing. |
-   | Bring your own network | You need to control routing, inspection and peering in your own virtual network. |
+   | Microsoft-managed virtual network | Security accepts isolation settings, outbound rules and test results as evidence. Microsoft manages the subnet and doesn't expose outbound traffic logs. |
+   | Bring your own network | The firm requires its own traffic logs, inspection or routing. Plan the delegated subnet, routes and firewall in each region. |
 
-3. With standard agent setup, provide your own Storage, Azure Cosmos DB for NoSQL and Foundry IQ (Azure AI Search). Give each its own private endpoint and DNS zone, get each approved, and check the setup identity's permissions on each resource.
+3. For standard agent setup, get approval for Storage, Azure Cosmos DB for NoSQL, Foundry IQ (Azure AI Search) and Azure Key Vault for secrets. For a private design, check endpoint and DNS requirements for each dependency, including the vault. Give the identity that deploys the capability settings Storage Blob Data Contributor on the storage account and Cosmos DB Operator on the Cosmos DB account (Foundry IQ needs no caller role for that step).
 4. For Foundry IQ, set up supported shared private links for private outbound access to data sources. The search private endpoint covers inbound client connections only.
 5. Consider a network security perimeter for PaaS boundaries. Start in Transition mode to review logs, then move to Enforced mode, which blocks traffic outside the allowed rules.
-6. List every path and test it per region: image pull, ingress, egress, models, tools, retrieval, identity endpoints and telemetry.
-7. For hosted agents, audit egress settings with Azure Policy (preview) before you deny noncompliant changes. Check the listed regions for this preview.
-8. Treat web grounding as internet egress that needs an explicit decision. Web Search for prompt agents is GA; review the terms for data that may leave the Azure compliance boundary.
+6. Test each applicable path per region: image pull, ingress, egress, models, tools, retrieval, identity endpoints and telemetry. For ordinary egress, try one approved and one unapproved destination from the agent. With managed networking, export the isolation mode (Allow only approved outbound) and rules alongside both results. With your own network, match both results to the route and your firewall logs.
+7. For hosted agents, audit egress settings with Azure Policy before you deny noncompliant changes. Check the listed regions for this policy support.
+8. Treat web grounding as internet egress that needs an explicit decision. Web Search for prompt agents uses Web IQ for general search; review the terms for data that may leave the Azure compliance boundary.

@@ -6,7 +6,24 @@ import { chromium } from 'playwright-core';
 import * as chromeLauncher from 'chrome-launcher';
 import lighthouse from 'lighthouse';
 
-const pages = ['', 'start/', 'workshops/', 'workshops/agentic-ai-immersion/', 'production/', 'production/governance-risk/', 'use-cases/', 'samples/'];
+// Real pages only: redirect stubs (for example /samples/ and the old pillar routes) are covered by the Playwright tests.
+const allPages = [
+  '',
+  'start/',
+  'workshops/',
+  'workshops/agentic-ai-immersion/',
+  'use-cases/',
+  'production/',
+  'production/security/',
+  'production/security/networking/',
+  'production/governance/',
+  'production/evaluation-quality/',
+  'finops/',
+  'finops/billing/',
+  'resources/',
+];
+// LIGHTHOUSE_PAGES=use-cases/,finops/ reruns a subset; '' (home) is written as /.
+const pages = process.env.LIGHTHOUSE_PAGES ? process.env.LIGHTHOUSE_PAGES.split(',').map((p) => p.trim().replace(/^\//, '')) : allPages;
 const targets = { performance: 95, accessibility: 100, 'best-practices': 95, seo: 95 };
 const maxLcpMs = 2000;
 const maxCls = 0.05;
@@ -18,22 +35,41 @@ const base = `http://127.0.0.1:${server.port}/ai-for-fsi/`;
 console.log(`Auditing ${base}`);
 const results = [];
 let chrome;
+const launch = () => chromeLauncher.launch({
+  chromePath: process.env.CHROME_PATH || chromium.executablePath(),
+  chromeFlags: ['--headless=new', '--no-first-run'],
+});
+// One audit in a fresh Chrome. A renderer crash (TARGET_CRASHED) on a shared machine is retried once in a new browser,
+// so one crash does not end the pass; a second crash on the same audit still fails the run.
+const audit = async (target) => {
+  for (let attempt = 0; ; attempt++) {
+    chrome = await launch();
+    try {
+      const { lhr } = await lighthouse(target, { port: chrome.port, output: 'json', logLevel: 'error', formFactor: 'mobile', onlyCategories: Object.keys(targets) });
+      if (lhr.runtimeError) throw Object.assign(new Error(lhr.runtimeError.message), { code: lhr.runtimeError.code });
+      return lhr;
+    } catch (err) {
+      if (attempt >= 1 || !/TARGET_CRASHED|PROTOCOL_TIMEOUT|NO_FCP/.test(String(err?.code ?? err?.message ?? err))) throw err;
+      console.log(`retry ${target} after ${err?.code ?? err?.message}`);
+    } finally {
+      await chrome.kill();
+      chrome = undefined;
+    }
+  }
+};
 try {
   if (!(await fetch(base)).ok) throw new Error(`preview server is not serving ${base}`);
-  chrome = await chromeLauncher.launch({
-    chromePath: process.env.CHROME_PATH || chromium.executablePath(),
-    chromeFlags: ['--headless=new', '--no-first-run'],
-  });
   for (const path of pages) {
     // Run each page three times and keep the best performance run, so one cold start does not decide the score.
     let best;
     for (let run = 0; run < 3; run++) {
-      const { lhr } = await lighthouse(base + path, { port: chrome.port, output: 'json', logLevel: 'error', formFactor: 'mobile', onlyCategories: Object.keys(targets) });
+      const lhr = await audit(base + path);
       if (!best || lhr.categories.performance.score > best.categories.performance.score) best = lhr;
     }
     const scores = Object.fromEntries(Object.keys(targets).map((k) => [k, Math.round(best.categories[k].score * 100)]));
     const lcp = best.audits['largest-contentful-paint'].numericValue;
     const cls = best.audits['cumulative-layout-shift'].numericValue;
+    const tbt = best.audits['total-blocking-time'].numericValue;
     const fails = [
       ...Object.entries(targets).filter(([k, min]) => scores[k] < min).map(([k, min]) => {
         const failing = best.categories[k].auditRefs.filter((a) => a.weight > 0 && best.audits[a.id].score !== null && best.audits[a.id].score < 1).map((a) => a.id);
@@ -42,8 +78,8 @@ try {
       ...(lcp >= maxLcpMs ? [`LCP ${Math.round(lcp)} ms`] : []),
       ...(cls >= maxCls ? [`CLS ${cls.toFixed(3)}`] : []),
     ];
-    results.push({ page: `/${path}`, ...scores, lcpMs: Math.round(lcp), cls: Number(cls.toFixed(3)), pass: fails.length === 0, fails });
-    console.log(`${fails.length ? 'FAIL' : 'ok  '} /${path} perf ${scores.performance} a11y ${scores.accessibility} bp ${scores['best-practices']} seo ${scores.seo} LCP ${Math.round(lcp)} ms CLS ${cls.toFixed(3)}${fails.length ? ` (${fails.join('; ')})` : ''}`);
+    results.push({ page: `/${path}`, ...scores, lcpMs: Math.round(lcp), cls: Number(cls.toFixed(3)), tbtMs: Math.round(tbt), pass: fails.length === 0, fails });
+    console.log(`${fails.length ? 'FAIL' : 'ok  '} /${path} perf ${scores.performance} a11y ${scores.accessibility} bp ${scores['best-practices']} seo ${scores.seo} LCP ${Math.round(lcp)} ms CLS ${cls.toFixed(3)} TBT ${Math.round(tbt)} ms${fails.length ? ` (${fails.join('; ')})` : ''}`);
   }
 } finally {
   await chrome?.kill();

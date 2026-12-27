@@ -1,0 +1,80 @@
+---
+title: Understand how AI charges accrue
+summary: "Read the bill by billing model and by who sells the model, know which deployments charge while idle, and find each charge on the right meter before finance asks."
+order: 1
+lifecycle: Plan
+eyebrow: FinOps · Billing
+roles: [FinOps and finance, Platform admin, Developer]
+refs: [S3, G2, S18, H5, S48, S15, H3, N6, S8, G6, S40, S33, S39, S37, S5, C2, S41, S21, S46, N7]
+guides: []
+patterns: []
+repos: []
+reviewed: "2026-12-20"
+---
+
+## What FSI teams run into
+
+- **A test deployment left running.** Some deployments charge for as long as they exist, even with no traffic: provisioned throughput deployments, and fine-tuned models on deployment types with an hourly hosting fee. <Cite ids={['S3']} />
+- **A provisioned deployment someone tried to pause.** Provisioned deployments can't be paused; billing stops only when you delete the deployment. <Cite ids={['S3', 'G2']} />
+- **A model charge in an unexpected place.** Partner and community models bill through Azure Marketplace, and their meters appear under the resource group rather than the Foundry resource. <Cite ids={['S3']} />
+
+## Decide the billing model per workload
+
+| Billing model | Choose it when | How it bills |
+|---|---|---|
+| Pay-as-you-go | Usage is unknown or uneven | By usage of each service; for models, typically per token |
+| Commitment tiers | You can commit to a usage level | A fixed fee for the committed amount, with overage above it |
+| Provisioned throughput | Production traffic needs dedicated capacity and predictable latency | Hourly per deployed PTU, whether or not it handles requests |
+| Batch | Large jobs that don't need an immediate answer | Below the Global Standard rate, with a 24-hour target turnaround |
+| Flex processing | Lower-priority work that tolerates slower responses, such as evaluations | Discounted token rates, chosen per request |
+| Priority processing | Time-sensitive traffic that needs consistent low latency | Pay-as-you-go at priority rates, per deployment or per request |
+
+Sources for the table: <Cite ids={['S3']} />
+
+For provisioned throughput, the hourly charge is the number of deployed PTUs times the hourly rate, and a reservation can lower that rate for sustained use. <Cite ids={['S18', 'S3']} /> Check current token and PTU rates on the pricing page rather than copying them into a business case. <Cite ids={['S15']} />
+
+## Know who sells the model
+
+| Model offer | Billed through | Where it appears in Cost Management | Azure Prepayment applies |
+|---|---|---|---|
+| Sold by Azure, including Azure OpenAI | Microsoft | Model meters on your deployed resources | Yes |
+| Partner and community models | Azure Marketplace | Under the resource group, some under Global resources | No |
+| Claude models | Azure Marketplace, in Claude Consumption Units on the current plan (check the plan; existing per-model plans bill differently), with cache reads and writes at their own rates | Under the Foundry resource | No |
+
+Sources for the table: <Cite ids={['S3', 'H5']} />
+
+Marketplace charges can appear on the monthly invoice with Azure charges, but some third-party products generate a separate invoice within 24 hours of purchase. Tell accounts payable which partner-model purchases to expect outside the Azure invoice. <Cite ids={['S21']} />
+
+## Map each charge to its meter and its owner
+
+Foundry costs are only part of the solution cost, and only model usage carries Foundry's attribution tags. Cost Management attributes model cost with three tags: `project` (applied automatically to models sold by Azure only, not Marketplace models or Claude), `deployment`, and `agent.name` (added when an agent calls a model). Model meters are named model-name-GUID, one per model per Foundry resource. <Cite ids={['H3']} />
+
+<details class="meter-map">
+<summary>Charge checklist: meters, attribution tags and costs you must allocate separately</summary>
+
+| Charge | Meter it bills on | Attributed by the `project`, `deployment` and `agent.name` tags? |
+|---|---|---|
+| Model calls from an app or agent | The deployment's token meters on the Foundry resource; an agent's model calls bill on the same meters <Cite ids={['S3', 'H3']} /> | Yes: `deployment` always, `project` for models sold by Azure, `agent.name` only when an agent made the call <Cite ids={['H3']} /> |
+| Model calls through model router | Auto and direct model router deployments charge a routing fee per million input tokens on all routed requests. Add the selected model's usage for both your pay-as-you-go deployment and router-managed capacity. Only requests served by your own PTU deployment of an OpenAI model add just the routing fee because you already pay for the PTUs. AI Gateway automatic model selection currently has separate gateway charges and no model router routing fee. Check current terms. <Cite ids={['S3', 'N6', 'N7']} /> | Foundry cost controls can undercount model router usage. Reconcile the applicable routing fees, model usage and provisioned capacity in Cost Management. <Cite ids={['S8', 'S3']} /> |
+| Evaluations | Generating responses and model-graded scoring are model calls on the deployment you use; run them on Flex processing to get dedicated Flex meters at a discount to Standard <Cite ids={['S3', 'G6']} /> | Yes, as model calls: filter by Meter and the `deployment` tag to separate evaluation spend <Cite ids={['G6']} /> |
+| Content extraction (Content Understanding) | Per 1,000 pages on minimal, basic or standard meters, chosen by the work done on each page, plus contextualization tokens; generative and embedding tokens bill on the Foundry model deployment you provide <Cite ids={['S40']} /> | Only the model tokens. Page and contextualization meters sit on the resource; each API response's `usage` object reports what the call used, so log it per request <Cite ids={['S40']} /> |
+| Fine-tuning: supervised and preference training | Training tokens × epochs × training rate. Time in the queue, failed jobs, jobs cancelled before training begins and data safety checks aren't charged <Cite ids={['S33']} /> | No: attribute by the resource and your own tags |
+| Fine-tuning: managed reinforcement training | Training hours × hourly rate, plus model-grader tokens billed separately. Work lost to a service error isn't billed, but work saved in a checkpoint is: a run that writes a checkpoint after 2 hours and fails an hour later bills 2 hours. Cancelling a run bills the work completed up to that point. So a failed run can still carry a charge; check it before you dispute it <Cite ids={['S33']} /> | No: attribute by the resource and your own tags |
+| Fine-tuning: hosting and inference | Hourly hosting on Standard and Global Standard (none on Developer), plus token meters for inference <Cite ids={['S3']} /> | Inference as model calls; check the hosting line by resource and meter |
+| Log ingestion and retention | Azure Monitor Logs, billed per GB ingested and for retention on each Log Analytics workspace, at subscription level; it doesn't appear when cost analysis is scoped to the Foundry resource <Cite ids={['S3', 'S39']} /> | No: tag the workspace, or split a shared workspace with an allocation rule |
+| Agent runtime | Depends on how the agent runs. A prompt agent on the Responses API adds no runtime charge beyond its model calls and tools. A prompt agent on the Microsoft Copilot harness bills the compute and memory it consumes. A hosted agent bills its container compute per hour, including idle time until the session is suspended; on your own AKS cluster, the AKS infrastructure bills separately at AKS rates <Cite ids={['S37', 'S3']} /> | No: an agent's cost in the Foundry portal covers model calls only <Cite ids={['S5']} /> |
+| Tools such as Code Interpreter, file search and Web Search | Their own charges, separate from model tokens: Code Interpreter per session, file search per GB of vector storage per day, Web Search per 1,000 transactions; toolboxes, MCP servers and connectors bill through their own resources <Cite ids={['S37', 'S3']} /> | No, for the same reason <Cite ids={['S5']} /> |
+| Dependent resources: Foundry IQ (Azure AI Search), storage, Application Insights, and Azure Cosmos DB when agents use standard setup | Each resource's own meters <Cite ids={['S3', 'C2']} />; Cosmos DB bills provisioned throughput (RU/s) or, on serverless, the request units consumed, plus storage <Cite ids={['S41']} /> | No: tag each resource |
+
+</details>
+
+Every "No" row in the checklist needs a resource tag or an allocation rule before the first close, or it lands on an unallocated line. The [Track page](../track/) shows the tags, allocation and reconciliation.
+
+## Procedure: name every charge before the pilot starts
+
+1. For each service the solution calls, find its row in the table above and record the meter, the scope it bills at and how it will be attributed. <Cite ids={['S3']} />
+2. For each model, record the billing model and seller from the first two tables. For model router, include the applicable routing fee on every request. Check which capacity actually served it. If your eligible deployments are absent or return retryable errors, router-managed capacity can serve the request. Count selected-model usage there and on your pay-as-you-go deployment. Count PTU use only on requests your own PTU deployment served. Account for its hourly cost separately. <Cite ids={['S3', 'N6', 'N7']} />
+3. For each agent, record which runtime it uses (a prompt agent on the Responses API, a prompt agent on the Copilot harness, or a hosted agent), whether it calls separately billed tools such as Web Search, and whether its standard setup puts a Cosmos DB account on your bill; give each of those its own line and owner. <Cite ids={['S37', 'C2', 'S41']} /> Web IQ prices each API per 1,000 calls, and Web Search, Auto and Auto Advanced are separate price entries, so estimate calls per agent run for each API the agent uses. <Cite ids={['S46']} />
+4. Mark every deployment that charges while idle, and give it an owner and a delete date. <Cite ids={['S3']} />
+5. After the first day of traffic, open cost analysis and group by resource and then by meter, then filter by the `deployment` and `agent.name` tags; any meter that no tag explains should be on your "No" rows. <Cite ids={['H3']} />
+6. Remember that cost and usage records arrive with a delay, so compare trends over a full day or more, not by the minute. <Cite ids={['S48']} />

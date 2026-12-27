@@ -5,7 +5,8 @@
     "summary": "Microsoft Foundry groups agents, models and tools with tracing and evaluation. Start with a declarative prompt agent or deploy a hosted agent to run custom code.",
     "status": "unknown",
     "date": "2026-09-24",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "A2": {
     "title": "Quickstart: Set up Microsoft Foundry resources",
@@ -13,15 +14,17 @@
     "summary": "Create a resource and project, deploy a model and connect Application Insights for agent traces. Check permissions to create resources, assign roles and read traces separately.",
     "status": "unknown",
     "date": "2026-12-08",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "A3": {
     "title": "Quickstart: Get started with Microsoft Foundry SDK",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/quickstarts/get-started-code",
-    "summary": "Use the project endpoint and DefaultAzureCredential in the Python sample to call a deployed model, create a prompt agent and ask a follow-up question in the same conversation.",
+    "summary": "Use a project endpoint to try a model and hold a multi-turn conversation with an agent.",
     "status": "unknown",
     "date": "2026-12-02",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "A4": {
     "title": "Microsoft Foundry SDKs and endpoints",
@@ -29,7 +32,8 @@
     "summary": "Use the Foundry SDK for project APIs and Agent Framework for hosted or multi-agent code that uses the Responses API. Use /openai/v1 for the OpenAI SDK and the model-specific endpoint for Claude.",
     "status": "unknown",
     "date": "2026-10-19",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "A5": {
     "title": "Microsoft Certified: Azure AI Apps and Agents Developer Associate",
@@ -37,15 +41,17 @@
     "summary": "The AI-103 credential covers developing agents and generative AI solutions with Python and Microsoft Foundry, plus vision, text analysis and information extraction. Use the linked study guide to check exam coverage.",
     "status": "unknown",
     "date": null,
-    "kind": "training"
+    "kind": "training",
+    "publisher": "Microsoft Learn"
   },
   "A6": {
     "title": "Develop AI agents on Azure",
     "url": "https://learn.microsoft.com/en-us/training/paths/develop-ai-agents-azure/",
-    "summary": "This ten-module developer path starts with Foundry Agent Service in the portal and Visual Studio Code. It covers custom tools, MCP and retrieval with Foundry IQ.",
+    "summary": "Learn when to use an AI agent and how to build one on Azure.",
     "status": "unknown",
     "date": "2026-02-18",
-    "kind": "training"
+    "kind": "training",
+    "publisher": "Microsoft Learn"
   },
   "B1": {
     "title": "Agents in Microsoft Foundry",
@@ -53,16 +59,18 @@
     "summary": "Choose a prompt agent for instructions that Foundry runs, a hosted agent for your own code or the Responses API for an existing application. Agents can use built-in tools and remote MCP servers.",
     "status": "unknown",
     "date": "2026-12-11",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "B2": {
-    "title": "Build a workflow in Microsoft Foundry (Preview)",
+    "title": "Build a workflow in Microsoft Foundry",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow",
-    "summary": "Microsoft Foundry retired the visual workflow designer and in-portal execution on 1 December 2026 (HTTP 410 Gone, workflow_retired). Use Microsoft Agent Framework to build workflows in code or adapt exported YAML, then deploy the workflow as a hosted agent.",
-    "status": "unknown",
+    "summary": "Foundry retired workflow authoring and in-portal execution on December 1, 2026. The migration guide points to Microsoft Agent Framework and reuse of exported YAML.",
+    "status": "retired",
     "date": "2026-12-17",
     "kind": "product",
-    "retirement": "Microsoft Foundry retired the visual workflow designer and in-portal execution on 1 December 2026. Use Microsoft Agent Framework to build workflows in code or adapt exported YAML, then deploy the workflow as a hosted agent."
+    "publisher": "Microsoft Learn",
+    "retirement": "Foundry retired workflow authoring and in-portal execution on December 1, 2026. The migration guide points to Microsoft Agent Framework and reuse of exported YAML."
   },
   "B3": {
     "title": "Quickstart: Build agents using the Responses API",
@@ -70,23 +78,26 @@
     "summary": "Call the Responses API at the project endpoint to build an ephemeral agent. Keep its model, instructions and tool definitions in application code.",
     "status": "unknown",
     "date": "2026-12-05",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "B4": {
     "title": "What is Toolbox in Foundry?",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview",
-    "summary": "Define shared tools once and expose them through a managed MCP-compatible endpoint. The catalog includes Foundry IQ, code interpreter and file search.",
+    "summary": "Share a curated set of tools across agents through a single managed MCP-compatible endpoint.",
     "status": "unknown",
     "date": "2026-12-12",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "B5": {
     "title": "Web grounding tools overview",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/web-overview",
     "summary": "Web Search for prompt agents is GA and uses Web IQ for general search. Review the terms for data that may leave the Azure compliance boundary.",
-    "status": "GA",
+    "status": "ga",
     "date": "2026-12-17",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "B6": {
     "title": "Migrate to the new agents developer experience",
@@ -94,7 +105,8 @@
     "summary": "Move classic agents to the Responses API and replace threads and runs with conversations and responses. Compare tool support before migration.",
     "status": "unknown",
     "date": "2026-10-06",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "C1": {
     "title": "Networking options for Foundry Agent Service",
@@ -102,23 +114,26 @@
     "summary": "Choose a Microsoft-managed virtual network or bring your own network to control routing. Configure network injection when creating the Foundry account and plan the inbound private endpoint with it.",
     "status": "unknown",
     "date": "2026-12-17",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "C2": {
     "title": "Set up standard agent resources",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/standard-agent-setup",
-    "summary": "For standard agent setup, provide Storage, Azure Cosmos DB for NoSQL and Foundry IQ (Azure AI Search). Check the setup identity’s permissions on each resource.",
+    "summary": "For standard agent setup, provide Storage, Azure Cosmos DB for NoSQL and Foundry IQ (Azure AI Search). The identity that deploys the capability settings needs Storage Blob Data Contributor on the storage account and Cosmos DB Operator on the Cosmos DB account; Foundry IQ needs no caller role for that step.",
     "status": "unknown",
     "date": "2026-07-09",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "C3": {
     "title": "Create a private endpoint for a secure connection to Foundry IQ (Azure AI Search)",
     "url": "https://learn.microsoft.com/en-us/azure/search/service-create-private-endpoint",
-    "summary": "A search private endpoint covers inbound client connections. Set up supported shared private links separately for private outbound access to data sources.",
+    "summary": "Use a private endpoint for inbound access to Foundry IQ. Plan outbound access to private data sources separately.",
     "status": "unknown",
     "date": "2026-11-17",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "C4": {
     "title": "Add Microsoft Foundry to a network security perimeter",
@@ -126,31 +141,35 @@
     "summary": "Associate Foundry with a network security perimeter in Transition mode to review logs. Enforced mode blocks traffic outside the allowed rules.",
     "status": "unknown",
     "date": "2026-08-21",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "C5": {
-    "title": "Govern Microsoft Foundry hosted agent egress with Azure Policy (preview)",
+    "title": "Govern Microsoft Foundry hosted agent egress with Azure Policy",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/govern-hosted-agent-egress-azure-policy",
     "summary": "Use Azure Policy to audit hosted agent egress settings before denying noncompliant changes. Check the listed regions for this preview.",
     "status": "preview",
     "date": "2026-12-17",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "C6": {
     "title": "Customer-managed key encryption in Microsoft Foundry",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/customer-managed-keys",
-    "summary": "Foundry IQ (Azure AI Search) capacity limits customer-managed key (CMK) encryption to select regions, and some features require your own storage. CMK can protect project assets, uploaded files, conversation history, system prompts, fine-tuned models and their indexed representations at rest, but fully managed hosted agents store session $HOME and memory snapshots (preview) without CMK.",
+    "summary": "Check CMK support by feature and storage configuration. Foundry IQ capacity limits availability to selected regions.",
     "status": "unknown",
     "date": "2026-12-08",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "D1": {
     "title": "Authentication and authorization in Microsoft Foundry",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/authentication-authorization-foundry",
-    "summary": "Use Microsoft Entra ID for conditional access, managed identities and granular RBAC. API keys lack per-user traceability and the Agent Service entry requires Entra ID.",
+    "summary": "Use Microsoft Entra ID for production access and assign least-privilege roles.",
     "status": "unknown",
     "date": "2026-08-05",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "D2": {
     "title": "Role-based access control for Microsoft Foundry",
@@ -158,15 +177,17 @@
     "summary": "Match project and resource responsibilities to Foundry User, Foundry Project Manager, Foundry Owner or Foundry Account Owner. Scope the assignment to the resource or project that needs access.",
     "status": "unknown",
     "date": "2026-12-06",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "D3": {
     "title": "Hosted agent permissions reference",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agent-permissions",
-    "summary": "Check permissions for deployment, image pull and model access separately. The reference lists AcrPull for registry access and recommends Foundry User for the project managed identity to access models.",
+    "summary": "Review permissions separately for infrastructure, registry access and hosted agent operations.",
     "status": "unknown",
     "date": "2026-12-16",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "D4": {
     "title": "Agent identity concepts in Microsoft Foundry",
@@ -174,7 +195,8 @@
     "summary": "The agent’s own Entra identity is distinct from the caller. The preview for acting on behalf of a user requires agent blueprint endpoint access.",
     "status": "preview",
     "date": "2026-12-09",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "D5": {
     "title": "Isolate hosted agent sessions per user",
@@ -182,15 +204,26 @@
     "summary": "Sessions and conversations are isolated by the caller’s Entra identity by default. Project roles with the Microsoft.CognitiveServices/* data action can list and manage all sessions on the agent.",
     "status": "unknown",
     "date": "2026-10-29",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "D6": {
     "title": "Forward application-acquired user tokens to hosted-agent code",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-on-behalf-of-flow",
-    "summary": "Prefer managed user delegation through a toolbox. When a backend must use the on-behalf-of flow, validate the incoming token for that API and exchange it for a delegated token scoped to the downstream service.",
+    "summary": "Prefer Foundry-managed delegation through a toolbox. The article covers an application-managed on-behalf-of flow for hosted code that must call a downstream API directly.",
     "status": "unknown",
     "date": "2026-10-23",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "D7": {
+    "title": "Workload identity federation",
+    "url": "https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation",
+    "summary": "Configure a user-assigned managed identity or app registration in Microsoft Entra ID to trust tokens from an external identity provider, so workloads on other clouds, Kubernetes or CI systems get access tokens without stored secrets.",
+    "status": "unknown",
+    "date": "2026-12-07",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "E1": {
     "title": "AI gateway in Azure API Management",
@@ -198,7 +231,8 @@
     "summary": "Use Azure API Management to distribute traffic across AI endpoints and manage token consumption across applications. Choose controls for each model, agent or tool backend.",
     "status": "unknown",
     "date": "2026-05-29",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "E2": {
     "title": "Limit large language model API token usage",
@@ -206,7 +240,8 @@
     "summary": "Set a token rate per minute, a quota over a period or both. The policy returns HTTP 429 for the rate limit and HTTP 403 for the quota.",
     "status": "unknown",
     "date": "2026-05-06",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "E3": {
     "title": "Use a gateway in front of multiple model deployments or instances",
@@ -214,7 +249,8 @@
     "summary": "Compare gateway routing patterns for multiple deployments, including provisioned capacity with standard capacity for bursts. Priority processing can reduce latency without increasing quota.",
     "status": "unknown",
     "date": "2026-12-01",
-    "kind": "guidance"
+    "kind": "guidance",
+    "publisher": "Azure Architecture Center"
   },
   "E4": {
     "title": "Configure Azure AI Gateway in your Foundry resources",
@@ -222,39 +258,44 @@
     "summary": "Azure AI Gateway and Azure API Management have separate resource types and management experiences. Use the matching hub-and-spoke configuration to expose models to Foundry projects.",
     "status": "unknown",
     "date": "2026-12-07",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "E5": {
     "title": "Use API Management with Foundry IQ (Azure AI Search) model calls",
     "url": "https://learn.microsoft.com/en-us/azure/search/search-how-to-configure-azure-openai-api-management",
-    "summary": "Foundry IQ knowledge-source ingestion and knowledge base retrieval through API Management require Premium v2 and the 2026-11-01-preview API. Use REST or an SDK and check exclusions for AI gateway features, Content Understanding, sensitivity labels and ACL ingestion.",
+    "summary": "Check workload and API-version support before routing Foundry IQ model calls through API Management.",
     "status": "preview",
     "date": "2026-12-11",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "F1": {
     "title": "Deployment types for Microsoft Foundry Models",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types",
-    "summary": "Separate data at rest in the selected Azure geography from inference processing. Global allows processing across supported regions, Data Zone limits it to the specified zone, and geography-based options keep it within the selected geography.",
+    "summary": "Separate at-rest geography from inference location. Global, Data Zone and geography-based deployments have different processing boundaries.",
     "status": "unknown",
     "date": "2026-08-12",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "F2": {
     "title": "Region availability for Foundry Models sold by Azure",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability",
-    "summary": "Check the regional availability tables for each model version and deployment type. The tables place Standard/Regional inference in the deployment region, while the privacy guidance for models sold by Azure (F3) allows processing across regions within the selected geography for operational reasons.",
+    "summary": "Check each model version against the regional availability table for the intended deployment type. Consult the applicable privacy terms separately.",
     "status": "unknown",
     "date": "2026-10-19",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "F3": {
     "title": "Data, privacy, and security for Models sold by Azure in Microsoft Foundry",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/data-privacy",
-    "summary": "The privacy guidance for models sold by Azure permits processing across regions in the selected geography, with different scopes for Global and DataZone. It describes when abuse monitoring can lead to human review of flagged data.",
+    "summary": "Review the privacy terms for models sold by Azure separately from Marketplace models. Processing location and stored state depend on the deployment and feature.",
     "status": "unknown",
     "date": "2026-12-15",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "F4": {
     "title": "Microsoft Foundry feature availability across cloud regions",
@@ -262,31 +303,35 @@
     "summary": "Check the feature-specific availability links before choosing a Foundry region. A region supporting Foundry can still lack a required feature.",
     "status": "unknown",
     "date": "2026-08-21",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "F5": {
     "title": "Foundry Agent Service limits, quotas, and regional support",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/limits-quotas-regions",
-    "summary": "Check Agent Service region support and limits on files, messages, tools and agent artifacts. Concurrent hosted session quotas span all projects and accounts in a subscription and region.",
-    "status": "unknown",
+    "summary": "Foundry Agent Service is generally available. Verify sub-feature status, supported regions and quota before sizing an application.",
+    "status": "ga",
     "date": "2026-12-11",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "F6": {
     "title": "Data, privacy, and security for Claude models in Microsoft Foundry",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/claude-models/data-privacy",
-    "summary": "Claude data handling depends on the hosting option. The Azure-hosted option keeps prompts and outputs on Azure, while provider-hosted processing can occur outside Azure and the selected geography.",
+    "summary": "For both hosting options, the Claude provider is the seller, operator and independent data processor under its own terms. The hosting choice determines where prompts and outputs are processed.",
     "status": "unknown",
     "date": "2026-06-29",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "G1": {
     "title": "Manage Azure OpenAI in Microsoft Foundry Models quota",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/quota",
-    "summary": "For a 429, honor retry-after-ms when present, otherwise use exponential backoff with jitter. Check model and region allocations before requesting an increase through the Foundry portal (public preview) or the documented fallback form.",
+    "summary": "Allocate Azure OpenAI quota across deployments and inspect throttling responses before requesting more capacity.",
     "status": "unknown",
     "date": "2026-08-13",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "G2": {
     "title": "What is provisioned throughput for Foundry Models?",
@@ -294,7 +339,8 @@
     "summary": "Provisioned throughput units (PTUs) represent allocated model processing capacity. Compare hourly PTU costs and reservations against the workload’s traffic and latency needs.",
     "status": "unknown",
     "date": "2026-07-15",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "G3": {
     "title": "Manage traffic with spillover for provisioned deployments",
@@ -302,15 +348,17 @@
     "summary": "Configure a standard deployment in the same resource to absorb eligible requests when the provisioned deployment returns errors such as 429. Check the response headers to see what triggered spillover.",
     "status": "unknown",
     "date": "2026-06-18",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "G4": {
     "title": "Getting started with Azure OpenAI batch deployments",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/batch",
-    "summary": "Submit asynchronous work with a 24h completion window. The service targets 24 hours and continues processing longer jobs unless canceled.",
+    "summary": "Use the Batch API for asynchronous processing with a 24-hour target turnaround.",
     "status": "unknown",
     "date": "2026-06-05",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "G5": {
     "title": "Enable priority processing for Microsoft Foundry models",
@@ -318,23 +366,26 @@
     "summary": "Enable priority processing for a supported Global Standard or Data Zone Standard model deployment. Monitor the service tier that actually processed requests to track latency and cost.",
     "status": "unknown",
     "date": "2026-09-22",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "G6": {
-    "title": "Use Flex processing with Azure OpenAI in Microsoft Foundry Models (preview)",
+    "title": "Use Flex processing with Azure OpenAI in Microsoft Foundry Models",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/flex-processing",
     "summary": "Set service_tier to flex on individual Responses or Chat Completions requests for work that tolerates variable latency, such as offline evaluation.",
     "status": "preview",
     "date": "2026-12-03",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "H1": {
     "title": "Microsoft Foundry pricing",
     "url": "https://azure.microsoft.com/en-us/pricing/details/microsoft-foundry/",
-    "summary": "Choose region and pricing options to estimate costs. Check the signed-in pricing calculator for agreement-specific rates before budgeting.",
+    "summary": "Use the pricing page to identify the services that apply before estimating a workload.",
     "status": "unknown",
     "date": null,
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Azure pricing"
   },
   "H2": {
     "title": "Cost and FinOps in Microsoft Foundry",
@@ -342,15 +393,17 @@
     "summary": "Organize cost work around planning, tracking, controlling and optimizing spend. Start with the pricing calculator, then check billing models and meters.",
     "status": "unknown",
     "date": "2026-11-17",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "H3": {
     "title": "Analyze Microsoft Foundry costs in Azure Cost Management",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/analyze-costs-cost-management",
-    "summary": "In Azure Cost Management, choose a subscription, resource group or resource scope. Group and filter costs by meter, resource and tag to allocate spending and reconcile invoices.",
+    "summary": "Use Azure Cost Management to analyze costs by meter and export data for reconciliation. Project allocation uses the preview project tag.",
     "status": "unknown",
     "date": "2026-11-17",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "H4": {
     "title": "Tutorial: Create and manage budgets",
@@ -358,23 +411,35 @@
     "summary": "Set budget thresholds and notifications for the selected scope. Alerts alone leave resources running and consumption continues.",
     "status": "unknown",
     "date": "2025-06-26",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "H5": {
     "title": "Claude Consumption Units (CCU) billing in Microsoft Foundry",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models-billing",
-    "summary": "Reconcile Claude token usage with billed Claude Consumption Units (CCUs) using the applicable model rates. Microsoft identifies the CCU meter as MACC-eligible and still uses tokens and requests per minute for capacity planning.",
-    "status": "unknown",
+    "summary": "New Claude deployments use Claude Consumption Units (CCU) for billing. Check the plan of each existing deployment before reconciling usage.",
+    "status": "ga",
     "date": "2026-12-14",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "H6": {
     "title": "Azure Consumption Commitment Benefit",
     "url": "https://learn.microsoft.com/en-us/marketplace/azure-consumption-commitment-benefit",
-    "summary": "For Microsoft Marketplace offers, check for the \"Azure benefit eligible\" badge and buy through the Azure portal with a subscription tied to your Microsoft Azure Consumption Commitment (MACC) agreement. Direct Marketplace credit card purchases do not count toward MACC (see H5 for Claude billing).",
+    "summary": "Check the Azure benefit eligible badge and purchase through the Azure portal with a subscription linked to the applicable commitment.",
     "status": "unknown",
     "date": "2025-09-25",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "H7": {
+    "title": "Group and filter options in Cost Analysis and Budgets",
+    "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/group-filter",
+    "summary": "Use the Resource filter to isolate a resource within the budget scope. Check which filters your offer supports.",
+    "status": "unknown",
+    "date": "2025-06-26",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "I1": {
     "title": "Evaluation in Microsoft Foundry",
@@ -382,7 +447,8 @@
     "summary": "Choose an individual turn or a whole conversation. Evaluate saved outputs, generated responses, simulated conversations or production traces according to the test objective.",
     "status": "unknown",
     "date": "2026-10-17",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "I2": {
     "title": "Agent evaluators",
@@ -390,55 +456,62 @@
     "summary": "Measure workflow steps separately from the final outcome. Task Completion is marked preview and checks whether the result meets the user’s requirements.",
     "status": "preview",
     "date": "2026-09-30",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "I3": {
     "title": "Set up continuous and scheduled evaluation",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/continuous-scheduled-evaluation",
     "summary": "Rubric evaluators are generally available for evaluation rules. Continuous rules score completed agent responses, while scheduled rules can replay fixed queries or score recent traces.",
-    "status": "GA",
+    "status": "ga",
     "date": "2026-11-17",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "I4": {
     "title": "Microsoft Foundry portal general availability overview",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/general-availability",
-    "summary": "The portal lists Evaluations, Insights and Red teaming as GA, with individual evaluators subject to separate labels. Agent optimizer has limited preview status in this table.",
-    "status": "GA",
+    "summary": "Check feature-level release labels independently of the Foundry portal’s general availability.",
+    "status": "ga",
     "date": "2026-11-30",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "I5": {
     "title": "Find recurring issues with insights",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/agent-insights",
-    "summary": "Inspect recurring failures, hallucinations and token spikes using representative traces and the affected agent versions. The action to send an insight to Agent Optimizer for a candidate fix is in preview.",
+    "summary": "The preview label applies to sending an insight to Agent Optimizer for a candidate fix. Review affected versions and representative traces first.",
     "status": "preview",
     "date": "2026-11-17",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "I6": {
     "title": "What is the agent optimizer?",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-optimizer-overview",
-    "summary": "Compare proposed prompt-agent versions or hosted configurations against a baseline. Use read-only tools or isolated test resources for optimization runs.",
+    "summary": "Compare proposed configurations with the baseline on a dataset. Keep the feature-level label for skill optimization separate.",
     "status": "unknown",
     "date": "2026-12-11",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "J1": {
     "title": "Export hosted agent telemetry by using OpenTelemetry",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/configure-hosted-agent-telemetry",
-    "summary": "Hosted agents send traces, logs and metrics to the project’s linked Application Insights resource by default. Use OpenTelemetry to export to an additional endpoint or collector.",
+    "summary": "With project monitoring enabled on Foundry-managed hosting, the linked Application Insights resource is the default destination for traces, logs and metrics. Verify a span from the agent code for the test invocation.",
     "status": "unknown",
     "date": "2026-12-18",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "J2": {
-    "title": "Restrict access to sensitive content in Microsoft Foundry traces (preview)",
+    "title": "Restrict access to sensitive content in Microsoft Foundry traces",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/traces-sensitive-content",
     "summary": "Register protectGenAISensitiveData and protect AppGenAIContent with explicit read access. Until dedicated routing takes effect, sensitive fields can also land in the existing telemetry tables.",
     "status": "preview",
     "date": "2026-12-17",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "J3": {
     "title": "Manage hosted agents",
@@ -446,7 +519,8 @@
     "summary": "Choose which agent version the endpoint serves and check the deployment settings before updating a pinned version. The endpoint routes all traffic to one version.",
     "status": "unknown",
     "date": "2026-12-06",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "J4": {
     "title": "Debug a hosted agent",
@@ -454,7 +528,8 @@
     "summary": "Use deployment and runtime logs to separate authentication, deployment and startup problems. Measure individual initialization steps when diagnosing slow readiness.",
     "status": "unknown",
     "date": "2026-12-11",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "J5": {
     "title": "Deploy a Microsoft Foundry hosted agent with Terraform",
@@ -462,7 +537,8 @@
     "summary": "Use Terraform with the AzAPI provider to deploy a container-backed hosted agent. Keep the logical agent configuration in source control alongside the infrastructure.",
     "status": "unknown",
     "date": "2026-12-05",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "J6": {
     "title": "Foundry Agent Service disaster recovery",
@@ -470,7 +546,17 @@
     "summary": "Plan recovery of each dependency for standard Agent Service deployments. The service provides no built-in state replication, backups or point-in-time restore.",
     "status": "unknown",
     "date": "2026-07-11",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "J7": {
+    "title": "Set daily cap on Log Analytics workspace",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/daily-cap",
+    "summary": "A workspace daily cap stops billable ingestion into Analytics and Basic tables until the daily reset. Use it only as a safeguard against unexpected spikes, filter data with ingestion-time transformations, and alert when the cap is reached.",
+    "status": "unknown",
+    "date": "2026-01-09",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "K1": {
     "title": "Transparency Note for Foundry Agent Service",
@@ -478,31 +564,35 @@
     "summary": "Review Agent Service capabilities and limitations against intended use. Design appropriate human oversight for actions that could have unintended consequences.",
     "status": "unknown",
     "date": "2026-06-05",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "K2": {
     "title": "Guardrails and controls overview in Microsoft Foundry",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview",
-    "summary": "Agent content safety guardrails, PII and Task Adherence carry preview labels, and agents do not yet support the groundedness control. Hosted network egress controls are generally available except for preview Transform rules.",
+    "summary": "Agent content safety guardrails are in preview. Hosted-agent network egress controls are GA except for preview Transform rules.",
     "status": "preview",
     "date": "2026-12-11",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "K3": {
     "title": "Intervention points",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/guardrails/intervention-points",
-    "summary": "Map checks to user input, model output, tool calls and tool responses. The two tool intervention points are in preview and require support from the tool.",
+    "summary": "Map checks to user input, output, tool calls and tool responses. The two tool intervention points are in preview.",
     "status": "preview",
     "date": "2026-03-02",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "K4": {
     "title": "Content provenance for Foundry models",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/content-safety/provenance-disclosure",
-    "summary": "Check model and media coverage for signed C2PA Content Credentials and invisible watermarks. Editing or resaving content can remove provenance information.",
+    "summary": "Review the available provenance information for the selected model and media type.",
     "status": "unknown",
     "date": "2026-12-08",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "K5": {
     "title": "How to use content provenance detection",
@@ -510,7 +600,8 @@
     "summary": "Inspect supported C2PA manifests and watermark signals. A missing signal leaves the content’s origin unresolved.",
     "status": "unknown",
     "date": "2026-12-06",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "K6": {
     "title": "Foundry governance",
@@ -518,7 +609,8 @@
     "summary": "Review configured Microsoft Purview data governance and Microsoft Defender threat protection coverage separately. Each integration has its own prerequisites and scope.",
     "status": "unknown",
     "date": "2026-11-17",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "L1": {
     "title": "Microsoft Foundry Models lifecycle and support policy",
@@ -526,7 +618,8 @@
     "summary": "Distinguish preview and GA model lifecycles. Review notification and overlap policies before scheduling replacement work.",
     "status": "unknown",
     "date": "2026-12-16",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "L2": {
     "title": "Model retirement schedule",
@@ -534,15 +627,17 @@
     "summary": "Look up the model version, lifecycle stage, retirement date and suggested replacement. Check whether automatic migration to the listed replacement is supported.",
     "status": "unknown",
     "date": "2026-12-16",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "L3": {
     "title": "Model migration process",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/model-migration",
-    "summary": "Establish a baseline by running the current model and its replacement on the same frozen dataset with identical evaluators. Promote the validated configuration in stages.",
+    "summary": "Use the six-phase migration process to evaluate changes before a staged release.",
     "status": "unknown",
     "date": "2026-08-19",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "L4": {
     "title": "Model versions in Microsoft Foundry Models",
@@ -550,23 +645,26 @@
     "summary": "Check whether the deployment follows a new default, updates on expiry or requires a manual upgrade. A manually managed deployment stops working if its model retires first.",
     "status": "unknown",
     "date": "2026-07-24",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "L5": {
     "title": "Azure OpenAI in Microsoft Foundry Models v1 API",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle",
     "summary": "The Azure OpenAI v1 GA API removes the requirement for a dated api-version parameter. Check support for each operation before changing clients.",
-    "status": "GA",
+    "status": "ga",
     "date": "2026-05-13",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "L6": {
-    "title": "Getting started with Azure OpenAI Assistants (Preview) (classic)",
+    "title": "Getting started with Azure OpenAI Assistants (classic)",
     "url": "https://learn.microsoft.com/en-us/previous-versions/azure/foundry-classic/openai/how-to/assistant",
     "summary": "The classic Assistants API is retired. The archived notice directs users to generally available Microsoft Foundry Agents and links the migration guide.",
-    "status": "unknown",
+    "status": "retired",
     "date": "2026-02-17",
-    "kind": "archived"
+    "kind": "archived",
+    "publisher": "Microsoft Learn"
   },
   "M1": {
     "title": "What is Foundry IQ (Azure AI Search)?",
@@ -574,7 +672,8 @@
     "summary": "A Foundry IQ knowledge base orchestrates subqueries and semantic reranking across knowledge sources. For direct index queries, hybrid search combines vector and full-text retrieval.",
     "status": "unknown",
     "date": "2026-11-17",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "M2": {
     "title": "What is a knowledge source?",
@@ -582,39 +681,44 @@
     "summary": "Blob, OneLake and indexed SharePoint use ingestion pipelines. Compare them with web retrieval and remote SharePoint (preview) when deciding whether to copy content into an index.",
     "status": "unknown",
     "date": "2026-11-23",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "M3": {
     "title": "Query-time ACL and RBAC enforcement in Foundry IQ (Azure AI Search)",
     "url": "https://learn.microsoft.com/en-us/azure/search/search-query-access-control-rbac-enforcement",
     "summary": "REST API 2026-10-01 supports GA permission filtering for ADLS Gen2 ACLs and RBAC and Blob container RBAC. Pass the delegated user identity at query time and distinguish preview Purview label enforcement.",
-    "status": "GA",
+    "status": "ga",
     "date": "2026-11-23",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "M4": {
     "title": "Use a SharePoint indexer to ingest permission metadata and filter search results based on user access rights",
     "url": "https://learn.microsoft.com/en-us/azure/search/search-indexer-sharepoint-access-control-lists",
-    "summary": "Indexed SharePoint permissions and permissions resync are GA with REST API 2026-10-01. Allow for propagation and indexing delays, and test inherited access after changes.",
-    "status": "GA",
+    "summary": "Use the 2026-10-01 REST API for generally available SharePoint permission configuration and resync.",
+    "status": "ga",
     "date": "2026-11-24",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "M5": {
     "title": "Change and delete detection using indexers for Azure Storage in Foundry IQ (Azure AI Search)",
     "url": "https://learn.microsoft.com/en-us/azure/search/search-how-to-index-azure-blob-changed-deleted",
     "summary": "Configure deletion detection before the first indexer run. The custom metadata soft-delete method is generally available and helps prevent orphaned search documents.",
-    "status": "GA",
+    "status": "ga",
     "date": "2026-11-17",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "M6": {
     "title": "What is Azure Content Understanding in Foundry?",
     "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview",
     "summary": "Use the 2025-11-01 Content Understanding API for production schema-based field extraction. Evaluate the 2026-06-01-preview capabilities separately.",
-    "status": "GA",
+    "status": "ga",
     "date": "2026-10-29",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "N1": {
     "title": "Overview of Microsoft Foundry Models",
@@ -622,7 +726,8 @@
     "summary": "Use the Foundry Models catalog to discover and evaluate models. Distinguish models sold by Azure from partner and community offerings before selecting a deployment.",
     "status": "unknown",
     "date": "2026-07-28",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "N2": {
     "title": "Foundry Models from partners and community",
@@ -630,7 +735,8 @@
     "summary": "Compare available partner and community models by capability, deployment type and region. Review the applicable Marketplace license terms and pricing.",
     "status": "unknown",
     "date": "2026-12-16",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "N3": {
     "title": "Managed compute in Microsoft Foundry",
@@ -638,55 +744,62 @@
     "summary": "Managed compute hosts open-source models on dedicated GPU capacity. Foundry manages the serving infrastructure, including the underlying virtual machines and cluster.",
     "status": "unknown",
     "date": "2026-11-10",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "N4": {
     "title": "Claude models in Microsoft Foundry",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models",
-    "summary": "The Claude catalog marks Version 2 models hosted on Azure as generally available. Check deployment type and region support for the exact model before allocating capacity.",
-    "status": "GA",
+    "summary": "The Claude catalog uses Version 2 for hosting on Azure. Check deployment type and region support for the exact model before allocating capacity.",
+    "status": "ga",
     "date": "2026-09-22",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "N5": {
     "title": "Deploy and use Claude models in Microsoft Foundry",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-claude",
-    "summary": "Check subscription eligibility, region and permission to subscribe to Marketplace offers. Review the offer terms and follow the authentication instructions for the deployed model.",
+    "summary": "Verify Azure subscription, region and Marketplace permissions before deploying Claude in Foundry.",
     "status": "unknown",
     "date": "2026-09-21",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "N6": {
     "title": "What is model router?",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-router",
     "summary": "Model router selects a model for each request based on complexity. Version 2025-11-18 is GA, while access through the Messages API is marked preview.",
-    "status": "GA",
+    "status": "ga",
     "date": "2026-11-20",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "O1": {
     "title": "Training in Microsoft Foundry",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview",
-    "summary": "Consider fine-tuning when task examples exceed a practical prompt or repeated examples drive up cost. Distillation can use teacher-generated supervised training examples to specialize a smaller model.",
+    "summary": "Assess whether task-specific training data can improve performance beyond examples in the prompt.",
     "status": "unknown",
     "date": "2026-11-17",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "O2": {
     "title": "Fine-tune a model with supervised fine-tuning in Microsoft Foundry",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/fine-tuning",
-    "summary": "Select a model and region that support supervised fine-tuning. Supply training and validation datasets and resolve validation errors before starting the job.",
+    "summary": "Prepare supervised fine-tuning with a model and region that support the training method.",
     "status": "unknown",
     "date": "2026-10-08",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "O3": {
-    "title": "Generate synthetic data for fine-tuning in Microsoft Foundry (preview)",
+    "title": "Generate synthetic data for fine-tuning in Microsoft Foundry",
     "url": "https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/data-generation",
     "summary": "Generate synthetic training data from a reference file for the selected task. Review and validate the generated results before use.",
     "status": "preview",
     "date": "2026-10-08",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "O4": {
     "title": "Deploy fine-tuned models in Microsoft Foundry",
@@ -694,23 +807,26 @@
     "summary": "Compare serverless deployment with the managed compute adapter preview. A LoRA adapter must match the base model and version and needs a compatible deployment template.",
     "status": "preview",
     "date": "2026-11-17",
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "P1": {
     "title": "AI agent orchestration patterns",
     "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns",
-    "summary": "Start with the simplest architecture that meets the requirement. Compare sequential execution, concurrent analysis and handoffs when multiple agents are justified.",
+    "summary": "Consider whether the task needs multiple agents before choosing an orchestration pattern.",
     "status": "unknown",
     "date": "2026-02-12",
-    "kind": "guidance"
+    "kind": "guidance",
+    "publisher": "Azure Architecture Center"
   },
   "P2": {
     "title": "Baseline Microsoft Foundry chat reference architecture",
     "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat",
-    "summary": "Use the reference chat application to trace calls from the web tier to a persisted prompt agent and its model. Check the specific model and tool combination in Agent Service.",
+    "summary": "Trace the network path from the chat application to Agent Service and the knowledge store in this baseline architecture.",
     "status": "unknown",
     "date": "2026-06-17",
-    "kind": "guidance"
+    "kind": "guidance",
+    "publisher": "Azure Architecture Center"
   },
   "P3": {
     "title": "Baseline Microsoft Foundry chat reference architecture in an Azure landing zone",
@@ -718,7 +834,8 @@
     "summary": "Adapt the baseline to a workload landing zone. Agree which shared networking, identity, policy and monitoring resources the platform team operates.",
     "status": "unknown",
     "date": "2026-06-17",
-    "kind": "guidance"
+    "kind": "guidance",
+    "publisher": "Azure Architecture Center"
   },
   "P4": {
     "title": "Test and evaluate AI workloads on Azure",
@@ -726,15 +843,17 @@
     "summary": "Separate model evaluation from end-to-end system testing. Use distinct datasets for these two decisions.",
     "status": "unknown",
     "date": "2025-09-05",
-    "kind": "guidance"
+    "kind": "guidance",
+    "publisher": "Microsoft Learn"
   },
   "P5": {
     "title": "Well-Architected Framework AI workload assessment",
     "url": "https://learn.microsoft.com/en-us/azure/well-architected/ai/assessment",
-    "summary": "Have people familiar with the workload architecture use the Well-Architected AI assessment to review production readiness.",
+    "summary": "Use the Well-Architected AI workload assessment to review production readiness and identify technical improvements.",
     "status": "unknown",
     "date": "2026-04-01",
-    "kind": "guidance"
+    "kind": "guidance",
+    "publisher": "Microsoft Learn"
   },
   "P6": {
     "title": "AI adoption",
@@ -742,15 +861,17 @@
     "summary": "Start the Cloud Adoption Framework AI strategy with a use case and expected business value. Map the workload to the platform and application landing zones with shared identity, security and governance.",
     "status": "unknown",
     "date": "2026-10-15",
-    "kind": "guidance"
+    "kind": "guidance",
+    "publisher": "Microsoft Learn"
   },
   "Q1": {
     "title": "Microsoft for Financial Services",
     "url": "https://www.microsoft.com/en-us/ai/financial-services",
-    "summary": "Explore banking, capital markets and insurance scenarios for AI-assisted work, risk management and financial crime prevention. The customer stories collection includes financial services examples using Microsoft Foundry and Azure OpenAI.",
+    "summary": "Use the industry overview to compare financial services scenarios with public compliance resources.",
     "status": "unknown",
     "date": null,
-    "kind": "product"
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   },
   "Q2": {
     "title": "What is Microsoft for Financial Services?",
@@ -758,15 +879,17 @@
     "summary": "Use the financial services overview to organize scenarios around customer experience, employee productivity, risk and compliance, and core system modernization.",
     "status": "unknown",
     "date": "2026-01-23",
-    "kind": "guidance"
+    "kind": "guidance",
+    "publisher": "Microsoft Learn"
   },
   "Q3": {
     "title": "Get started with Microsoft Service Trust Portal",
     "url": "https://learn.microsoft.com/en-us/compliance/assurance/stp-get-started",
-    "summary": "Use the Service Trust Portal to find audit reports and compliance documentation. Some materials require an organizational account and acceptance of a nondisclosure agreement.",
+    "summary": "Use Microsoft Service Trust Portal to locate independent audit reports and supporting documentation.",
     "status": "unknown",
     "date": "2026-04-06",
-    "kind": "guidance"
+    "kind": "guidance",
+    "publisher": "Microsoft Learn"
   },
   "Q4": {
     "title": "Federal Financial Institutions Examination Council (FFIEC)",
@@ -774,15 +897,17 @@
     "summary": "For US financial institution oversight, review how SOC 1 Type 2, SOC 2 Type 2 and SOC 3 reports can inform a third-party assessment. The institution retains responsibility for its own obligations.",
     "status": "unknown",
     "date": "2026-06-02",
-    "kind": "guidance"
+    "kind": "guidance",
+    "publisher": "Microsoft Learn"
   },
   "Q5": {
-    "title": "Securities and Exchange Commission (SEC) Rule 17a-4, SEC Rule 18a-6",
+    "title": "Securities and Exchange Commission (SEC) Rule 17a-4, SEC Rule 18a-6, FINRA 4511, & CFTC 1.31 United States",
     "url": "https://learn.microsoft.com/en-us/compliance/regulatory/offering-SEC-docs",
     "summary": "Review the electronic recordkeeping options under the cited US securities rules. The guidance distinguishes a complete time-stamped audit trail from non-rewriteable, non-erasable storage.",
     "status": "unknown",
     "date": "2026-06-02",
-    "kind": "guidance"
+    "kind": "guidance",
+    "publisher": "Microsoft Learn"
   },
   "Q6": {
     "title": "Gramm-Leach-Bliley Act (GLBA)",
@@ -790,54 +915,2293 @@
     "summary": "Review the US financial privacy rule, its scope and the linked Azure compliance offering when identifying obligations for consumer financial information.",
     "status": "unknown",
     "date": "2026-04-08",
-    "kind": "guidance"
+    "kind": "guidance",
+    "publisher": "Microsoft Learn"
   },
   "R1": {
     "title": "Architect production-grade multi-agent AI solutions in Azure",
     "url": "https://learn.microsoft.com/en-us/training/paths/aaai-1-architect-production-grade-multi-agent-ai-solutions/",
-    "summary": "Architects learn how to persist session state, preserve context when agents hand off tasks and recover from partial failures in parallel workflows. This advanced four-module path assumes experience with Python, Microsoft Foundry Agent Service and Microsoft Agent Framework.",
+    "summary": "Use this learning path to study production multi-agent architecture and communication.",
     "status": "unknown",
     "date": "2026-06-16",
-    "kind": "training"
+    "kind": "training",
+    "publisher": "Microsoft Learn"
   },
   "R2": {
     "title": "Operationalize generative AI applications (GenAIOps)",
     "url": "https://learn.microsoft.com/en-us/training/paths/operationalize-gen-ai-apps/",
-    "summary": "Developers can practice versioning agent prompts, running structured evaluation experiments and fine-tuning models with Foundry.",
+    "summary": "Study the generative AI operations lifecycle from planning through evaluation and monitoring.",
     "status": "unknown",
     "date": "2026-11-04",
-    "kind": "training"
+    "kind": "training",
+    "publisher": "Microsoft Learn"
   },
   "R3": {
     "title": "Operationalize machine learning models (MLOps)",
     "url": "https://learn.microsoft.com/en-us/training/paths/build-first-machine-operations-workflow/",
-    "summary": "Data scientists can track training runs with MLflow, tune hyperparameters and turn multistep training into repeatable Azure Machine Learning pipelines.",
+    "summary": "Follow an MLOps workflow from training design through deployment and monitoring.",
     "status": "unknown",
     "date": "2026-08-27",
-    "kind": "training"
+    "kind": "training",
+    "publisher": "Microsoft Learn"
   },
   "R4": {
     "title": "Transform your business with AI",
     "url": "https://learn.microsoft.com/en-us/training/paths/transform-your-business-with-microsoft-ai/",
-    "summary": "Leaders can use this path to plan and scale AI projects. Risk and compliance teams can start with its Embrace responsible AI principles and practices module on governance and safeguards.",
+    "summary": "Use this path to plan responsible organizational adoption of AI.",
     "status": "unknown",
     "date": "2026-07-10",
-    "kind": "training"
+    "kind": "training",
+    "publisher": "Microsoft Learn"
   },
   "R5": {
     "title": "Maximize the Cost Efficiency of AI Agents on Azure",
     "url": "https://learn.microsoft.com/en-us/training/paths/maximize-cost-efficiency-ai-agents/",
-    "summary": "FinOps teams can identify the cost drivers of an AI agent, forecast returns and plan ongoing optimization.",
+    "summary": "Use this learning path to connect AI agent architecture and cost drivers to expected business returns.",
     "status": "unknown",
     "date": "2026-09-01",
-    "kind": "training"
+    "kind": "training",
+    "publisher": "Microsoft Learn"
   },
   "R6": {
     "title": "Exam and assessment lab retirement",
     "url": "https://learn.microsoft.com/en-us/credentials/support/retired-certification-exams",
     "summary": "The retirement register lists 30 June 2026 for AI-102, Azure AI Engineer Associate. Check current credentials before recommending an exam.",
+    "status": "retired",
+    "date": "2026-11-04",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "S1": {
+    "title": "Supplemental Terms of Use for Microsoft Azure Previews",
+    "url": "https://azure.microsoft.com/en-us/support/legal/preview-supplemental-terms/",
+    "summary": "Read the general preview terms and check for service-specific conditions before evaluating an Azure preview.",
+    "status": "unknown",
+    "date": null,
+    "kind": "product",
+    "publisher": "Azure pricing"
+  },
+  "S2": {
+    "title": "Estimate costs for Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/estimate-costs",
+    "summary": "Estimate each Azure service separately, then validate the estimate with a small workload before rollout.",
+    "status": "unknown",
+    "date": "2026-11-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S3": {
+    "title": "Billing concepts for Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/billing-concepts",
+    "summary": "Add the model, tools, hosted runtime and dependent resources to estimate an agent’s full cost. The preview agent cost view covers only part of this total.",
+    "status": "unknown",
+    "date": "2026-11-17",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S4": {
+    "title": "View subscription costs in the Foundry portal",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/view-subscription-costs",
+    "summary": "Use Manage > Cost > Overview for a subscription forecast and breakdowns. Compare complete days to account for the reporting delay.",
+    "status": "preview",
+    "date": "2026-11-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S5": {
+    "title": "View project, agent, and model costs",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/view-project-costs",
+    "summary": "Open Monitor > Cost for a project, then inspect the Project budget card and the Cost Control tab before scaling.",
+    "status": "preview",
+    "date": "2026-12-03",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S6": {
+    "title": "Monitor your agent fleet in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/control-plane/monitor-fleet",
+    "summary": "Start at Manage > Fleet to review activity, health and cost across the selected subscription scope and date range.",
+    "status": "preview",
+    "date": "2026-11-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S7": {
+    "title": "Monitor agent and model operations in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/control-plane/monitor-operations",
+    "summary": "Use Manage > Operations to investigate activity changes before comparing them with subscription costs.",
+    "status": "preview",
+    "date": "2026-11-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S8": {
+    "title": "Cost controls overview",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/cost-controls",
+    "summary": "Set a spending or token budget for a resource or project with a daily, weekly or monthly reset. A per-project, per-agent or per-session budget gives each entity the full amount.",
+    "status": "preview",
+    "date": "2026-12-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S9": {
+    "title": "Manage and increase quotas for resources with Microsoft Foundry (Foundry projects)",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/quota",
+    "summary": "Review allocations under Manage > Quota and request dedicated quota for production endpoints.",
+    "status": "unknown",
+    "date": "2026-07-28",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S10": {
+    "title": "Enforce token limits for models",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/control-plane/how-to-enforce-limits-models",
+    "summary": "Review existing token limits in Foundry and change the llm-token-limit inbound policy in Azure API Management. Choose the counter-key to define whose usage is counted.",
+    "status": "unknown",
+    "date": "2026-11-17",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S11": {
+    "title": "Cost optimization overview for Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/optimize-costs",
+    "summary": "Choose a cost lever that fits the workload’s latency needs and compare quality after the change.",
+    "status": "unknown",
+    "date": "2026-12-03",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S12": {
+    "title": "Permissions for cost data and cost controls in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/cost-management-permissions",
+    "summary": "Assign cost-data access separately from Foundry usage and cost-control permissions. Choose the scope based on the cards the reader needs.",
+    "status": "unknown",
+    "date": "2026-12-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S13": {
+    "title": "Create and manage cost controls",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/create-cost-controls",
+    "summary": "Set up a budget and threshold actions, with Application Insights for usage reporting. Alerts and blocks work even without that reporting connection.",
+    "status": "preview",
+    "date": "2026-12-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S14": {
+    "title": "Introduction to cost management for AI workloads",
+    "url": "https://learn.microsoft.com/en-us/training/modules/understand-cost-management-ai/",
+    "summary": "Use Microsoft’s introductory AI cost module to connect FinOps principles to an architecture and its invoice.",
+    "status": "unknown",
+    "date": "2025-08-20",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "S15": {
+    "title": "Azure OpenAI pricing",
+    "url": "https://azure.microsoft.com/en-us/pricing/details/azure-openai/",
+    "summary": "Check model-specific Azure OpenAI rates for the deployment and processing tier before estimating a workload.",
+    "status": "unknown",
+    "date": null,
+    "kind": "product",
+    "publisher": "Azure pricing"
+  },
+  "S16": {
+    "title": "Operate provisioned deployments in production",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/provisioned-get-started",
+    "summary": "Size and deploy provisioned throughput before benchmarking the workload and assessing reservations.",
+    "status": "unknown",
+    "date": "2026-09-11",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S17": {
+    "title": "Determine PTU sizing for a workload",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/provisioned-throughput-sizing",
+    "summary": "Estimate provisioned throughput from peak request volume and token counts, then use the Foundry capacity calculator for the deployment type.",
+    "status": "unknown",
+    "date": "2026-09-24",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S18": {
+    "title": "Provisioned throughput billing and cost management",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/provisioned-throughput-billing",
+    "summary": "Compare hourly PTU billing with reservations for sustained workloads. Include idle periods when estimating costs.",
+    "status": "unknown",
+    "date": "2026-05-26",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S19": {
+    "title": "Save costs with Microsoft Foundry Provisioned Throughput Reservations",
+    "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/microsoft-foundry",
+    "summary": "Match reservation attributes to deployed provisioned throughput before buying a discount.",
+    "status": "unknown",
+    "date": "2026-12-07",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S20": {
+    "title": "Prompt caching",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/prompt-caching",
+    "summary": "Group stable content at the start of long prompts and check cache usage on supported model versions.",
+    "status": "unknown",
+    "date": "2026-11-06",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S21": {
+    "title": "Overview of billing and invoicing for Microsoft Marketplace customers",
+    "url": "https://learn.microsoft.com/en-us/marketplace/billing-invoicing",
+    "summary": "Check the Marketplace offer, billing account and invoice schedule together when reconciling charges.",
+    "status": "unknown",
+    "date": "2026-09-02",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S22": {
+    "title": "Emit metrics for consumption of large language model tokens",
+    "url": "https://learn.microsoft.com/en-us/azure/api-management/llm-emit-token-metric-policy",
+    "summary": "Use the llm-emit-token-metric policy to send model token metrics to Application Insights. Select dimensions with Azure Monitor limits in mind.",
+    "status": "unknown",
+    "date": "2026-09-15",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S23": {
+    "title": "Group and allocate costs using tag inheritance",
+    "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/enable-tag-inheritance",
+    "summary": "Use Cost Management tag inheritance to apply shared allocation metadata to child usage records.",
+    "status": "unknown",
+    "date": "2025-06-27",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S24": {
+    "title": "Create and manage Azure cost allocation rules",
+    "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/allocate-costs",
+    "summary": "Use allocation rules to distribute shared costs for internal chargeback.",
+    "status": "unknown",
+    "date": "2025-06-27",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S25": {
+    "title": "Tutorial: Create and manage Cost Management exports",
+    "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-improved-exports",
+    "summary": "Set up recurring Cost Management exports to Azure Storage and review export history.",
+    "status": "unknown",
+    "date": "2025-06-26",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S26": {
+    "title": "Design principles for AI workloads on Azure",
+    "url": "https://learn.microsoft.com/en-us/azure/well-architected/ai/design-principles",
+    "summary": "Use the Cost Optimization section of the Well-Architected AI design principles to build a workload cost model.",
+    "status": "unknown",
+    "date": "2025-01-09",
+    "kind": "guidance",
+    "publisher": "Microsoft Learn"
+  },
+  "S27": {
+    "title": "Establishing cost management practices for AI",
+    "url": "https://learn.microsoft.com/en-us/training/modules/establish-ai-cost-management-practices/",
+    "summary": "Manage AI cost throughout the application lifecycle, from concept to decommissioning.",
+    "status": "unknown",
+    "date": "2025-10-03",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "S28": {
+    "title": "Guidance to set up your organization's AI management process",
+    "url": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/manage",
+    "summary": "Use the Cloud Adoption Framework’s AI management guidance to assign cost oversight and monitor resource use.",
+    "status": "unknown",
+    "date": "2026-04-10",
+    "kind": "guidance",
+    "publisher": "Microsoft Learn"
+  },
+  "S29": {
+    "title": "FinOps toolkit overview",
+    "url": "https://learn.microsoft.com/en-us/cloud-computing/finops/toolkit/finops-toolkit-overview",
+    "summary": "Choose Microsoft FinOps toolkit components to automate cost management and reporting.",
+    "status": "unknown",
+    "date": "2026-02-11",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S30": {
+    "title": "FinOps hubs",
+    "url": "https://learn.microsoft.com/en-us/cloud-computing/finops/toolkit/hubs/finops-hubs-overview",
+    "summary": "Use FinOps hubs to extend Cost Management for reporting across organizational boundaries.",
+    "status": "unknown",
+    "date": "2026-04-01",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S31": {
+    "title": "FinOps documentation",
+    "url": "https://learn.microsoft.com/en-us/cloud-computing/finops/",
+    "summary": "Use Microsoft’s FinOps documentation to relate financial management to engineering and operations.",
+    "status": "unknown",
+    "date": "2025-05-07",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S32": {
+    "title": "Framework Overview",
+    "url": "https://www.finops.org/framework/",
+    "summary": "Use the FinOps Framework to identify roles, activities and measures of success for technology spending.",
+    "status": "unknown",
+    "date": null,
+    "kind": "framework",
+    "publisher": "FinOps Foundation"
+  },
+  "S33": {
+    "title": "Manage fine-tuning costs in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/cost-management",
+    "summary": "Estimate training, hosting and inference separately for fine-tuned models.",
+    "status": "unknown",
+    "date": "2026-11-17",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S34": {
+    "title": "Manage costs for hosted agents",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/manage-hosted-agent-costs",
+    "summary": "Estimate hosted compute per session, then add model, tool and dependency costs.",
+    "status": "unknown",
+    "date": "2026-12-06",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S35": {
+    "title": "Agent optimizer cost and token usage overview",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-optimizer-costs",
+    "summary": "Use the optimizer estimate for planning and measured usage to review a finished run.",
+    "status": "unknown",
+    "date": "2026-08-19",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S36": {
+    "title": "Track your Microsoft Azure Consumption Commitment (MACC)",
+    "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/benefits/macc/track-consumption-commitment",
+    "summary": "Track the MACC balance at the appropriate billing scope for a supported direct agreement.",
+    "status": "unknown",
+    "date": "2026-03-20",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S37": {
+    "title": "Foundry Agent Service pricing",
+    "url": "https://azure.microsoft.com/en-us/pricing/details/foundry-agent-service/",
+    "summary": "Price the agent runtime, model consumption and tool connections separately.",
+    "status": "unknown",
+    "date": null,
+    "kind": "product",
+    "publisher": "Azure pricing"
+  },
+  "S38": {
+    "title": "Plan and manage costs of a Foundry IQ (Azure AI Search) service",
+    "url": "https://learn.microsoft.com/en-us/azure/search/search-sku-manage-costs",
+    "summary": "Choose a Foundry IQ pricing model based on utilization and indexed storage.",
+    "status": "unknown",
+    "date": "2026-12-15",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S39": {
+    "title": "Azure Monitor Logs cost calculations and options",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/cost-logs",
+    "summary": "Budget for log ingestion and retention alongside the cost of the monitored application.",
+    "status": "unknown",
+    "date": "2026-09-02",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S40": {
+    "title": "Pricing for Azure Content Understanding in Foundry Tools",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/pricing-explainer",
+    "summary": "Estimate extraction and generative features separately for Azure Content Understanding.",
+    "status": "unknown",
+    "date": "2026-10-07",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S41": {
+    "title": "Plan and manage costs for Azure Cosmos DB",
+    "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/plan-manage-costs",
+    "summary": "Estimate Azure Cosmos DB throughput and storage using the workload’s expected activity.",
+    "status": "unknown",
+    "date": "2026-07-16",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S42": {
+    "title": "Allocation",
+    "url": "https://learn.microsoft.com/en-us/cloud-computing/finops/framework/understand/allocation",
+    "summary": "Use the FinOps allocation guidance to define who owns shared cost and how it is distributed.",
+    "status": "unknown",
+    "date": "2025-04-02",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S43": {
+    "title": "Monitor model router in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/monitor-model-router",
+    "summary": "Use the model router Monitor tab to compare routed model cost, caching and latency.",
+    "status": "unknown",
+    "date": "2026-11-17",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S44": {
+    "title": "Estimate the cost of using Azure Blob Storage",
+    "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/blob-storage-estimate-costs",
+    "summary": "Estimate the capacity component of Blob Storage costs using data size and access tier.",
+    "status": "unknown",
+    "date": "2026-09-11",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S45": {
+    "title": "Application design for AI workloads on Azure",
+    "url": "https://learn.microsoft.com/en-us/azure/well-architected/ai/application-design",
+    "summary": "Evaluate caching, request quotas and routing together when designing an AI workload for cost efficiency.",
+    "status": "unknown",
+    "date": "2025-10-08",
+    "kind": "guidance",
+    "publisher": "Microsoft Learn"
+  },
+  "S46": {
+    "title": "Microsoft Web IQ pricing",
+    "url": "https://learn.microsoft.com/en-us/web-iq/resources/pricing",
+    "summary": "Check the Microsoft Web IQ Web Search API pricing table for the direct API billing unit.",
+    "status": "ga",
+    "date": "2026-12-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S47": {
+    "title": "Azure OpenAI monitoring data reference",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/monitor-openai-reference",
+    "summary": "Use the Azure OpenAI monitoring data reference to align token, request and latency measurements.",
+    "status": "unknown",
+    "date": "2026-05-19",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S48": {
+    "title": "Understand Cost Management data",
+    "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/understand-cost-mgt-data",
+    "summary": "Account for agreement type and billing period closure when reconciling cost records.",
+    "status": "unknown",
+    "date": "2025-06-27",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S49": {
+    "title": "View amortized benefit costs",
+    "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/view-amortized-costs",
+    "summary": "Compare a reservation purchase on the invoice with the cost assigned to resources over its term.",
+    "status": "unknown",
+    "date": "2026-12-07",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S50": {
+    "title": "Charge back Azure Reservation costs",
+    "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/charge-back-usage",
+    "summary": "Use amortized usage and the unused reservation record to reconcile a shared reservation.",
+    "status": "unknown",
+    "date": "2026-12-07",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S51": {
+    "title": "Configure a table plan in a Log Analytics workspace",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/logs-table-plans",
+    "summary": "Check supported table plans, alert dependencies, query costs and data access before changing a log table plan.",
+    "status": "unknown",
+    "date": "2026-09-21",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S52": {
+    "title": "Azure Monitor Logs",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-platform-logs#table-feature-comparison",
+    "summary": "Compare alerts, summary rules, restore, export and replication support across log table plans.",
+    "status": "unknown",
+    "date": "2026-09-02",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "S53": {
+    "title": "Responses connector parameters for tool calls and context overflow",
+    "url": "https://learn.microsoft.com/en-us/connectors/azureagentservice/",
+    "summary": "Check the limit on built-in tool calls per response and which inputs automatic truncation can drop.",
+    "status": "unknown",
+    "date": "2024-03-01",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "T1": {
+    "title": "Identity and access overview for Foundry Agent Service",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/identity-access-overview",
+    "summary": "Review access independently at each Agent Service boundary.",
+    "status": "unknown",
+    "date": "2026-10-23",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "T2": {
+    "title": "How toolbox authentication works in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/tool-authentication",
+    "summary": "Choose authentication for each connection and keep the agent’s toolbox access distinct from each user’s data access.",
+    "status": "unknown",
+    "date": "2026-12-06",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "T3": {
+    "title": "Add a new connection to your project",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/connections-add",
+    "summary": "Review project connection limits and how credentials are stored before attaching a vault.",
+    "status": "unknown",
+    "date": "2026-11-28",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "T4": {
+    "title": "Set up an Azure Key Vault connection in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/set-up-key-vault-connection",
+    "summary": "Plan the Azure Key Vault connection before creating dependent connections and assigning permissions.",
+    "status": "unknown",
+    "date": "2026-08-14",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "T5": {
+    "title": "What is managed identities for Azure resources?",
+    "url": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview",
+    "summary": "Choose a managed identity based on the required lifecycle and whether resources need to share it.",
+    "status": "unknown",
+    "date": "2025-08-19",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "T6": {
+    "title": "Disable local authentication in Foundry Tools",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth",
+    "summary": "Use Microsoft Entra authentication for Foundry Tools and disable local authentication at the required scope.",
+    "status": "unknown",
+    "date": "2026-06-02",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "T7": {
+    "title": "Conditional Access for agents",
+    "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/agent-id",
+    "summary": "Target Conditional Access policies according to the identity an agent uses to reach a protected resource.",
+    "status": "unknown",
+    "date": "2026-12-15",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "T8": {
+    "title": "What is Conditional Access?",
+    "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview",
+    "summary": "Microsoft Entra Conditional Access evaluates signals and applies access requirements.",
+    "status": "unknown",
+    "date": "2026-04-27",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "T9": {
+    "title": "User delegation for tools in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/user-delegation",
+    "summary": "Use delegated access when the downstream service needs to enforce the signed-in user’s permissions.",
+    "status": "unknown",
+    "date": "2026-12-15",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "T10": {
+    "title": "Configure agent endpoint authorization in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/configure-agent-endpoint-authorization",
+    "summary": "Compare the preview AgentBlueprint authorization scheme with AzureRbac when configuring direct agent clients.",
+    "status": "preview",
+    "date": "2026-12-01",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "T11": {
+    "title": "Agent endpoint authorization in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-endpoint-authorization",
+    "summary": "Decide who may call an agent at runtime independently of who manages it.",
+    "status": "unknown",
+    "date": "2026-12-07",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "T12": {
+    "title": "Configure user delegation for tools in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/configure-user-delegation",
+    "summary": "For the preview AgentOnBehalfOfUser option, verify both the endpoint scheme and downstream tool support.",
+    "status": "preview",
+    "date": "2026-12-06",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "U1": {
+    "title": "How to configure network isolation for Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/configure-private-link",
+    "summary": "Plan a Foundry account private endpoint alongside the service’s outbound network paths.",
+    "status": "unknown",
+    "date": "2026-12-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "U2": {
+    "title": "Configure managed virtual network for Microsoft Foundry projects",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/managed-virtual-network",
+    "summary": "Select a managed network isolation mode for agent outbound traffic.",
+    "status": "unknown",
+    "date": "2026-11-24",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "U3": {
+    "title": "Set up private networking for Foundry Agent Service",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/virtual-networks",
+    "summary": "Set up private networking with a delegated subnet and an inbound private endpoint.",
+    "status": "unknown",
+    "date": "2026-11-24",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "U4": {
+    "title": "Deep dive into Foundry Agent Service networking",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agents-networking-deep-dive",
+    "summary": "Size the delegated subnet for platform components that consume addresses inside the customer network.",
+    "status": "unknown",
+    "date": "2026-11-25",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "U5": {
+    "title": "Azure Private Endpoint private DNS zone values",
+    "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns",
+    "summary": "Match each service endpoint suffix to its Azure Private DNS zone.",
+    "status": "unknown",
+    "date": "2026-08-11",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "U6": {
+    "title": "Connect privately to API Management by using an inbound private endpoint",
+    "url": "https://learn.microsoft.com/en-us/azure/api-management/private-endpoint",
+    "summary": "Use Azure Private Link for inbound connections to API Management and map the hostname to its private address.",
+    "status": "unknown",
+    "date": "2026-06-09",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "U7": {
+    "title": "Network isolation for a toolbox in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox-network-isolation",
+    "summary": "Map each toolbox connection to its actual network path before assuming private connectivity.",
+    "status": "unknown",
+    "date": "2026-10-26",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "U8": {
+    "title": "Grounding agents with Bing Search tools",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/bing-tools",
+    "summary": "For prompt agents, check the project connection, regional support and data terms for the chosen Bing grounding tool.",
+    "status": "unknown",
+    "date": "2026-12-11",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "U9": {
+    "title": "Terms of Use for Grounding with Bing Search and Grounding with Bing Custom Search (available through Microsoft Enterprise Product Integrations)",
+    "url": "https://www.microsoft.com/en-us/bing/apis/grounding-legal-enterprise",
+    "summary": "Review the enterprise integration terms and appended Use and Display Requirements for Bing grounding.",
+    "status": "unknown",
+    "date": "2025-11",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "U10": {
+    "title": "Architecture and governance for AI",
+    "url": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/ready",
+    "summary": "Extend the existing Azure landing zone for AI use cases and update its governance baseline.",
+    "status": "unknown",
+    "date": "2026-10-15",
+    "kind": "guidance",
+    "publisher": "Microsoft Learn"
+  },
+  "U11": {
+    "title": "TERMS OF USE FOR MICROSOFT WEB IQ",
+    "url": "https://www.microsoft.com/en-us/webiq/webiq-legal",
+    "summary": "Read the Web IQ terms before routing queries that may contain personal data. Section 4 covers data handling.",
+    "status": "unknown",
+    "date": null,
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "U12": {
+    "title": "Bring your own model to Foundry Agent Service",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/ai-gateway",
+    "summary": "Check connected-model network reachability separately from standard agent subnet integration.",
+    "status": "unknown",
+    "date": "2026-11-17",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "U13": {
+    "title": "Use web search tool in Foundry Agent Service",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/web-search",
+    "summary": "General web search needs no Bing project connection; the administrator control that disables it applies to the whole subscription.",
+    "status": "unknown",
+    "date": "2026-12-17",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "U14": {
+    "title": "Govern tools in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/control-plane/govern-tools",
+    "summary": "Azure Policy blocks saving noncompliant prompt agents and toolboxes; project tool controls block runtime tool use per project. Verify saving and running separately.",
+    "status": "unknown",
+    "date": "2026-12-12",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "V1": {
+    "title": "Harm categories and severity levels in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-severity-levels",
+    "summary": "Use the four harm categories and severity descriptions to interpret classifier annotations. The configured blocking level determines the action.",
+    "status": "unknown",
+    "date": "2026-09-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "V2": {
+    "title": "Prompt Shields in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-prompt-shields",
+    "summary": "Prompt Shields assesses user prompts and supplied documents. Spotlighting adds an optional preview control for third-party documents.",
+    "status": "unknown",
+    "date": "2026-09-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "V3": {
+    "title": "Personally identifiable information (PII) filter",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-personal-information",
+    "summary": "Review what the personal data filter can flag in generated text.",
+    "status": "unknown",
+    "date": "2026-09-08",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "V4": {
+    "title": "Protected material detection filter",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-protected-material",
+    "summary": "Check generated text and code for matches to known protected material.",
+    "status": "unknown",
+    "date": "2026-09-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "V5": {
+    "title": "Groundedness detection filter",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-groundedness",
+    "summary": "Groundedness detection compares a generated response with provided sources. Plan for the published retirement date.",
+    "status": "unknown",
+    "date": "2026-09-08",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "V6": {
+    "title": "Agentic Workflows: Task Adherence",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/guardrails/task-adherence",
+    "summary": "Use the Task Adherence signal to review whether an agent’s proposed actions remain aligned with the user’s request.",
+    "status": "preview",
+    "date": "2026-04-07",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "V7": {
+    "title": "Custom categories",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/custom-categories",
+    "summary": "Check the retirement schedule for custom categories (rapid) in preview. The standard variant has a separate, earlier retirement date.",
+    "status": "preview",
+    "date": "2026-10-28",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "V8": {
+    "title": "Quickstart: Use a text blocklist",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/quickstart-blocklist",
+    "summary": "Create and test a custom text blocklist with Azure AI Content Safety.",
+    "status": "unknown",
+    "date": "2025-09-16",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "V9": {
+    "title": "How to configure guardrails and controls in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/guardrails/how-to-create-guardrails",
+    "summary": "Create a guardrail, add controls and assign it to selected models or agents in the portal or through REST.",
+    "status": "unknown",
+    "date": "2026-10-15",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "V10": {
+    "title": "Content streaming",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-streaming",
+    "summary": "Choose between buffered filtering and asynchronous delivery for Chat Completions streaming. Account for the delay between output and moderation signals.",
+    "status": "ga",
+    "date": "2026-10-15",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "V11": {
+    "title": "Default Guardrail policies for Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/guardrails/default-safety-policies",
+    "summary": "Review DefaultV2 by input and output before adding controls.",
+    "status": "unknown",
+    "date": "2026-10-09",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "V12": {
+    "title": "AI Red Teaming Agent",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/ai-red-teaming-agent",
+    "summary": "The AI Red Teaming Agent supports safety assessment during application and model development.",
+    "status": "unknown",
+    "date": "2026-08-19",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "V13": {
+    "title": "Risk and safety evaluators",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/risk-safety-evaluators",
+    "summary": "Interpret risk and safety evaluation results using the evaluator’s scale and target type.",
+    "status": "unknown",
+    "date": "2026-09-29",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "V14": {
+    "title": "Harm categories and severity levels",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/harm-categories",
+    "summary": "Distinguish the blocking level from the severity assigned by the classifier.",
+    "status": "unknown",
+    "date": "2026-09-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "V15": {
+    "title": "Quickstart: Protected material detection for code",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/quickstart-protected-material-code",
+    "summary": "Review the coverage limits and returned citation information of the preview protected material code feature.",
+    "status": "preview",
+    "date": "2026-02-14",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "X1": {
+    "title": "Abuse monitoring",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/abuse-monitoring",
+    "summary": "Distinguish automated review from authorized human review when assessing abuse monitoring for models sold by Azure.",
+    "status": "unknown",
+    "date": "2026-12-15",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "X2": {
+    "title": "Data, privacy, and security for Foundry Agent Service",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/agents/data-privacy-security",
+    "summary": "Review the storage and authorization scope of each Agent Service capability, including operations that use the parent resource.",
+    "status": "unknown",
+    "date": "2026-12-07",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "X3": {
+    "title": "Configure customer-managed keys for Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/encryption-keys-portal",
+    "summary": "Use Azure Key Vault or Azure Managed HSM for Foundry customer-managed encryption at rest.",
+    "status": "unknown",
+    "date": "2026-08-25",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "X4": {
+    "title": "Microsoft Products and Services Data Protection Addendum (DPA)",
+    "url": "https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA",
+    "summary": "Consult the Microsoft licensing page for the applicable Data Protection Addendum.",
+    "status": "unknown",
+    "date": null,
+    "kind": "product",
+    "publisher": "Microsoft"
+  },
+  "X5": {
+    "title": "Tracing and data handling",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-data",
+    "summary": "Review telemetry content, reader permissions and retention settings for the connected monitoring resources.",
+    "status": "unknown",
+    "date": "2026-06-26",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "X6": {
+    "title": "Delete a conversation",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/reference/rest/delete-conversation",
+    "summary": "The Conversations API documents deletion of a specified conversation in the current project.",
+    "status": "unknown",
+    "date": null,
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "X7": {
+    "title": "Delete a vector store",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/reference/rest/vector-stores-delete-vector-store",
+    "summary": "Use the vector store deletion reference to check the target object and expected response.",
+    "status": "unknown",
+    "date": null,
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "X8": {
+    "title": "Delete a file",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/reference/rest/files-delete-file",
+    "summary": "The Files API documents how to delete an individual file.",
+    "status": "unknown",
+    "date": null,
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "X9": {
+    "title": "File search tool for agents",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search",
+    "summary": "Review file storage and vector store expiry in the file search guide. Track deletion of each resource separately.",
+    "status": "unknown",
+    "date": "2026-12-05",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "X10": {
+    "title": "Manage hosted agent sessions",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/manage-hosted-sessions",
+    "summary": "Stop a hosted session to release compute while retaining files. Delete it when its state is no longer needed.",
+    "status": "unknown",
+    "date": "2026-12-15",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "X11": {
+    "title": "Introduction",
+    "url": "https://www.microsoft.com/licensing/terms/welcome/welcomepage",
+    "summary": "Use the Product Terms site to find applicable terms for an online service.",
+    "status": "unknown",
+    "date": null,
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "X12": {
+    "title": "For Online Services",
+    "url": "https://www.microsoft.com/licensing/terms/product/ForOnlineServices/EAEAS",
+    "summary": "Review the terms for online services in the context of the applicable licensing agreement.",
+    "status": "unknown",
+    "date": null,
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "X13": {
+    "title": "Durable state store for Microsoft Foundry hosted agents",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-state-store",
+    "summary": "Use the hosted agent state store for JSON checkpoints that must survive process restarts.",
+    "status": "unknown",
+    "date": "2026-12-05",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "X14": {
+    "title": "Vector stores for file search",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/vector-stores",
+    "summary": "Distinguish deletion of a vector store file association from deletion of the underlying file.",
+    "status": "unknown",
+    "date": "2026-08-21",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y1": {
+    "title": "Azure Policy built-in policy definitions for Foundry Tools",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/policy-reference",
+    "summary": "Check the effect and version of each Foundry Tools built-in policy before assignment.",
+    "status": "unknown",
+    "date": "2026-07-13",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y2": {
+    "title": "Built-in policies for model deployment in Microsoft Foundry portal",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/model-deployment-policy",
+    "summary": "Use the two generally available model deployment policies to specify approved models and eligibility criteria.",
+    "status": "ga",
+    "date": "2026-11-17",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y3": {
+    "title": "Govern agent kinds and hosted agent container images",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/agent-deployment-policy",
+    "summary": "Use preview built-ins to govern agent kinds and container images for hosted agents. Validate restrictions before enforcing them.",
+    "status": "preview",
+    "date": "2026-12-01",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y4": {
+    "title": "Monitor AI governance and compliance in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/control-plane/how-to-manage-compliance-security",
+    "summary": "Use Compliance in Foundry to investigate policy violations from the policy or the affected asset.",
+    "status": "unknown",
+    "date": "2026-11-17",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y5": {
+    "title": "AI threat protection in Microsoft Defender for Cloud",
+    "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/ai-threat-protection",
+    "summary": "Review Defender for Cloud AI threat protection for supported models and plan incident handling through Defender XDR.",
+    "status": "ga",
+    "date": "2026-11-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y6": {
+    "title": "Microsoft Purview data security and compliance protections for generative AI apps",
+    "url": "https://learn.microsoft.com/en-us/purview/ai-microsoft-purview",
+    "summary": "Select Microsoft Purview protections according to the AI application and interaction type.",
+    "status": "unknown",
+    "date": "2026-05-27",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y7": {
+    "title": "Learn about Data Security Posture Management for AI - (classic)",
+    "url": "https://learn.microsoft.com/en-us/purview/dspm-for-ai",
+    "summary": "Use this reference only for the classic DSPM for AI experience. Microsoft directs new work to the current Data Security Posture Management experience.",
+    "status": "unknown",
+    "date": "2025-12-15",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y8": {
+    "title": "Learn about data loss prevention",
+    "url": "https://learn.microsoft.com/en-us/purview/dlp-learn-about-dlp",
+    "summary": "Define data loss prevention policies around the sensitive items and business processes that use them.",
+    "status": "unknown",
+    "date": "2026-06-26",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y9": {
+    "title": "Microsoft Foundry risk and safety evaluations Transparency Note",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/safety-evaluations-transparency-note",
+    "summary": "Use the transparency note to set the scope and limits of automated safety evaluations.",
+    "status": "unknown",
+    "date": "2026-07-31",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y10": {
+    "title": "Govern MCP tools by using a gateway",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/governance",
+    "summary": "Configure the MCP route in AI Gateway or API Management and point the Foundry tool to that route.",
+    "status": "unknown",
+    "date": "2026-11-17",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y11": {
+    "title": "Use Microsoft Purview to manage data security & compliance for Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/purview/ai-azure-foundry",
+    "summary": "Check the Foundry-specific Purview prerequisites before claiming DLP coverage. Enforcement depends on the application’s integration and the caller context.",
+    "status": "unknown",
+    "date": "2026-05-01",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y12": {
+    "title": "2025 Top 10 Risk & Mitigations for LLMs and Gen AI Apps",
+    "url": "https://genai.owasp.org/llm-top-10/",
+    "summary": "Use the 2025 OWASP list as a risk taxonomy for LLM and generative AI application reviews.",
+    "status": "unknown",
+    "date": null,
+    "kind": "framework",
+    "publisher": "OWASP GenAI Security Project"
+  },
+  "Y13": {
+    "title": "MITRE ATLAS™",
+    "url": "https://atlas.mitre.org/",
+    "summary": "Use the MITRE ATLAS knowledge base as a shared reference for AI risk and threat reviews.",
+    "status": "unknown",
+    "date": null,
+    "kind": "framework",
+    "publisher": "MITRE"
+  },
+  "Y14": {
+    "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+    "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10",
+    "summary": "Use NIST AI RMF 1.0 as a voluntary reference for managing risks throughout the use and development of AI.",
+    "status": "unknown",
+    "date": "2023-01-26",
+    "kind": "framework",
+    "publisher": "NIST"
+  },
+  "Y15": {
+    "title": "Learn about Data Security Posture Management",
+    "url": "https://learn.microsoft.com/en-us/purview/data-security-posture-management-learn-about",
+    "summary": "Use current Microsoft Purview Data Security Posture Management to follow sensitive data risks across applications and agents.",
+    "status": "unknown",
+    "date": "2026-12-10",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y16": {
+    "title": "Create custom policies for Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/custom-policy-definition",
+    "summary": "Use a custom Foundry policy when the required governance rule needs a separate definition.",
+    "status": "unknown",
+    "date": "2026-12-02",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y17": {
+    "title": "Azure Policy built-in policy definitions",
+    "url": "https://learn.microsoft.com/en-us/azure/governance/policy/samples/built-in-policies",
+    "summary": "Verify the scope of Azure Policy location restrictions before applying a regional deployment rule.",
+    "status": "unknown",
+    "date": "2026-11-23",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y18": {
+    "title": "Foundry MCP Server best practices and security guidance",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/mcp/security-best-practices",
+    "summary": "Apply the preview Foundry MCP Server guidance to review changes made through administrative tools.",
+    "status": "preview",
+    "date": "2026-08-21",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y19": {
+    "title": "Transparency note for Azure OpenAI",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/transparency-note",
+    "summary": "Use the Azure OpenAI transparency note to assess whether a proposed use fits the model and to plan human review. It describes limitations and evaluation practices for specific models and scenarios.",
+    "status": "unknown",
+    "date": "2026-09-21",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Z1": {
+    "title": "Project-level monitoring",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/monitor-project",
+    "summary": "Use project-level Monitor in Build to find activity changes across agents and models before investigating individual traces.",
+    "status": "preview",
+    "date": "2026-11-17",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Z2": {
+    "title": "Agent tracing overview",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept",
+    "summary": "Tracing for prompt, hosted and external agents is generally available. Review ordered spans to understand a run across agent components.",
+    "status": "ga",
+    "date": "2026-08-28",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Z3": {
+    "title": "Monitor agents with the Agent Monitoring Dashboard",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/how-to-monitor-agents-dashboard",
+    "summary": "Use the Agent Monitoring Dashboard to review production telemetry and evaluation results together.",
+    "status": "unknown",
+    "date": "2026-11-17",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Z4": {
+    "title": "Promote hosted agents to production with the Azure Developer CLI",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/deploy-hosted-agent-production",
+    "summary": "Promote a tested source revision through development, test and production with azd. Exercise the candidate while the previous version still serves the endpoint.",
+    "status": "unknown",
+    "date": "2026-12-06",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Z5": {
+    "title": "Set up CI/CD for hosted agents with the Azure Developer CLI",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/set-up-ci-cd-cli",
+    "summary": "Configure a hosted agent delivery pipeline through azd pipeline config.",
+    "status": "unknown",
+    "date": "2026-12-12",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Z6": {
+    "title": "How to run an evaluation in GitHub Action",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/evaluation-github-action",
+    "summary": "Run offline agent evaluation as part of a GitHub Actions workflow before release.",
+    "status": "preview",
+    "date": "2026-11-06",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Z7": {
+    "title": "Deploy a crash-resilient long-running agent",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/deploy-resilient-agent",
+    "summary": "The walkthrough demonstrates checkpoint recovery for long-running hosted agents using the Responses protocol.",
+    "status": "unknown",
+    "date": "2026-10-14",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Z8": {
+    "title": "Azure OpenAI in Microsoft Foundry Models quotas and limits",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/quotas-limits",
+    "summary": "Check model-specific quota scope and the documented Azure OpenAI resource limits before planning deployments.",
+    "status": "unknown",
+    "date": "2026-08-20",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Z9": {
+    "title": "Monitor model deployments in Microsoft Foundry Models",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/monitor-models",
+    "summary": "Use Azure Monitor metrics and logs to review availability, performance and usage for Foundry model deployments.",
+    "status": "unknown",
+    "date": "2026-09-08",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Z10": {
+    "title": "Create or edit a metric alert rule",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-create-metric-alert-rule",
+    "summary": "Define the monitored scope, metric and trigger condition, then choose how Azure Monitor should route the alert.",
+    "status": "unknown",
+    "date": "2026-07-08",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Z11": {
+    "title": "Architecture strategies for safe deployment practices",
+    "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments",
+    "summary": "Apply the Well-Architected safe deployment guidance to the release process and the surrounding application.",
+    "status": "unknown",
+    "date": "2026-06-17",
+    "kind": "guidance",
+    "publisher": "Microsoft Learn"
+  },
+  "Z12": {
+    "title": "Foundry Agent Service platform outage recovery",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/agent-service-platform-disaster-recovery",
+    "summary": "For regional failure, prepare warm standby and failback procedures. The documented approach restores agent functionality with no cross-region transfer of state.",
+    "status": "unknown",
+    "date": "2026-07-11",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Z13": {
+    "title": "Foundry Agent Service resource and data loss recovery",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/agent-service-operator-disaster-recovery",
+    "summary": "Use the Standard deployment recovery table to distinguish recoverable infrastructure from lost state. The times are scenario estimates.",
+    "status": "unknown",
+    "date": "2026-07-11",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Z14": {
+    "title": "List agent versions",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/reference/rest/agents-list-agent-versions",
+    "summary": "Use the agent versions reference to inventory saved releases by creation time.",
+    "status": "unknown",
+    "date": null,
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Z15": {
+    "title": "Set up tracing in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/trace-agent-setup",
+    "summary": "Enable server-side tracing by connecting Application Insights to the Foundry project. The guide marks tracing for prompt, hosted and external agents as GA.",
+    "status": "ga",
+    "date": "2026-12-17",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W1": {
+    "title": "Review and deploy prompt agents from Git",
+    "url": "https://devblogs.microsoft.com/foundry/cicd-for-microsoft-foundry-prompt-agents/",
+    "summary": "Review the definition alongside application code and test a saved version before promotion.",
+    "status": "preview",
+    "date": "2026-12-15",
+    "kind": "blog",
+    "publisher": "Microsoft Foundry Blog"
+  },
+  "W2": {
+    "title": "Five checks for hosted agents in a virtual network",
+    "url": "https://devblogs.microsoft.com/foundry/hosted-agents-private-network-setup/",
+    "summary": "Start diagnosis on the delegated subnet when listing agents times out.",
+    "status": "unknown",
+    "date": "2026-11-21",
+    "kind": "blog",
+    "publisher": "Microsoft Foundry Blog"
+  },
+  "W3": {
+    "title": "From extraction to action: Using grounding and confidence to build reliable document workflows",
+    "url": "https://devblogs.microsoft.com/foundry/content-understanding-confidence-grounding-hitl/",
+    "summary": "Measure extraction errors by document type and field before choosing which items can skip review.",
+    "status": "unknown",
+    "date": "2026-10-14",
+    "kind": "blog",
+    "publisher": "Microsoft Foundry Blog"
+  },
+  "W4": {
+    "title": "Choose Document Intelligence or Content Understanding",
+    "url": "https://devblogs.microsoft.com/foundry/choosing-azure-document-intelligence-and-content-understanding/",
+    "summary": "Start with the variation in the documents and the kind of output a reviewer needs.",
+    "status": "unknown",
+    "date": "2026-10-07",
+    "kind": "blog",
+    "publisher": "Microsoft Foundry Blog"
+  },
+  "W5": {
+    "title": "Verify outbound access for hosted agents",
+    "url": "https://devblogs.microsoft.com/foundry/egress-controls-hosted-agent/",
+    "summary": "List required destinations and test actual connections from the hosted workload.",
+    "status": "ga",
+    "date": "2026-09-24",
+    "kind": "blog",
+    "publisher": "Microsoft Foundry Blog"
+  },
+  "W6": {
+    "title": "Structured responses and search with Claude",
+    "url": "https://devblogs.microsoft.com/foundry/five-new-claude-capabilities-now-available-in-foundry/",
+    "summary": "Use the claims example to decide which response fields need a schema and which need supporting evidence.",
+    "status": "ga",
+    "date": "2026-08-17",
+    "kind": "blog",
+    "publisher": "Microsoft Foundry Blog"
+  },
+  "W7": {
+    "title": "Image and document translation workflows",
+    "url": "https://devblogs.microsoft.com/foundry/document-translation-build-2026/",
+    "summary": "Choose a separate test for a standalone image, a PDF and an image embedded in a document.",
+    "status": "ga",
+    "date": "2026-06-03",
+    "kind": "blog",
+    "publisher": "Microsoft Foundry Blog"
+  },
+  "W8": {
+    "title": "Connect evaluation criteria to agent controls",
+    "url": "https://devblogs.microsoft.com/foundry/build-2026-open-trust-stack-ai-agents/",
+    "summary": "Decide which requirement belongs in a behavior check and which should be enforced during execution.",
+    "status": "preview",
+    "date": "2026-06-02",
+    "kind": "blog",
+    "publisher": "Microsoft Foundry Blog"
+  },
+  "W9": {
+    "title": "Compare knowledge sources in Foundry IQ",
+    "url": "https://devblogs.microsoft.com/foundry/build-smarter-agents-faster-with-foundry-iq/",
+    "summary": "Identify the knowledge source and the permission model before comparing retrieval quality.",
+    "status": "ga",
+    "date": "2026-06-02",
+    "kind": "blog",
+    "publisher": "Microsoft Foundry Blog"
+  },
+  "W10": {
+    "title": "Evaluate the model router with your prompts",
+    "url": "https://devblogs.microsoft.com/foundry/how-to-run-evals-for-model-router/",
+    "summary": "Keep request IDs so the team can inspect individual routing decisions after a benchmark.",
+    "status": "unknown",
+    "date": "2026-05-19",
+    "kind": "blog",
+    "publisher": "Microsoft Foundry Blog"
+  },
+  "W11": {
+    "title": "Choose a grader before fine-tuning",
+    "url": "https://devblogs.microsoft.com/foundry/whats-new-in-foundry-finetune-april-2026/",
+    "summary": "Choose the scoring rule before spending training compute on a task.",
+    "status": "unknown",
+    "date": "2026-04-16",
+    "kind": "blog",
+    "publisher": "Microsoft Foundry Blog"
+  },
+  "W12": {
+    "title": "Turn recurring failures into evaluation cases",
+    "url": "https://azure.microsoft.com/en-us/blog/continuous-improvement-comes-to-microsoft-foundry/",
+    "summary": "Track a repeated issue from the observed behavior through a proposed improvement.",
+    "status": "preview",
+    "date": "2026-11-17",
+    "kind": "blog",
+    "publisher": "Azure Blog"
+  },
+  "W13": {
+    "title": "Choose the right source of context with Microsoft IQ",
+    "url": "https://azure.microsoft.com/en-us/blog/introducing-the-new-microsoft-iq-putting-your-organizations-intelligence-to-work-in-every-agent/",
+    "summary": "Separate work context, business metrics, indexed knowledge and public information before assigning a tool.",
+    "status": "unknown",
+    "date": "2026-11-17",
+    "kind": "blog",
+    "publisher": "Azure Blog"
+  },
+  "W14": {
+    "title": "From cost investigation to a spending limit",
+    "url": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/finops-in-microsoft-foundry-see-your-token-spend-hit-your-quality-bar-for-less-a/4570010",
+    "summary": "Trace a rise in cost to its workload, then check model and request-path coverage in S8 before applying the example.",
+    "status": "preview",
+    "date": "2026-11-18",
+    "kind": "blog",
+    "publisher": "Microsoft Tech Community"
+  },
+  "W15": {
+    "title": "Four ways to reduce the cost of a request",
+    "url": "https://azure.microsoft.com/en-us/blog/the-economics-of-agent-optimization-four-ways-to-lower-the-cost/",
+    "summary": "Compare routing and repeated prompt costs before changing model capacity.",
+    "status": "unknown",
+    "date": "2026-08-26",
+    "kind": "blog",
+    "publisher": "Azure Blog"
+  },
+  "W16": {
+    "title": "Four budget questions from August 2026",
+    "url": "https://azure.microsoft.com/en-us/blog/the-economics-of-agent-optimization-from-pilots-to-measurable-returns/",
+    "summary": "Use the four review questions only. The product forecasts are outdated, including those about attribution and budget enforcement.",
+    "status": "unknown",
+    "date": "2026-08-12",
+    "kind": "blog",
+    "publisher": "Azure Blog"
+  },
+  "W17": {
+    "title": "Budget the context an agent carries",
+    "url": "https://azure.microsoft.com/en-us/blog/the-economics-of-agent-optimization-context-engineering-for-enterprise-ai-agents/",
+    "summary": "Trim unnecessary inputs by measuring retrieved documents, tool descriptions and retained context separately.",
+    "status": "unknown",
+    "date": "2026-09-02",
+    "kind": "blog",
+    "publisher": "Azure Blog"
+  },
+  "W18": {
+    "title": "When one pass isn’t enough: agentic mode in Azure Content Understanding",
+    "url": "https://devblogs.microsoft.com/foundry/when-one-pass-isnt-enough-agentic-mode-in-azure-content-understanding/",
+    "summary": "Use the worked table and chart examples to decide which totals need a second review.",
+    "status": "preview",
+    "date": "2026-11-09",
+    "kind": "blog",
+    "publisher": "Microsoft Foundry Blog"
+  },
+  "W19": {
+    "title": "Trace delegated tool calls through a toolbox",
+    "url": "https://devblogs.microsoft.com/foundry/building-agents-that-act-on-your-behalf-with-toolboxes-in-foundry/",
+    "summary": "Review the authentication choice on the connection before investigating the calling agent.",
+    "status": "unknown",
+    "date": "2026-07-22",
+    "kind": "blog",
+    "publisher": "Microsoft Foundry Blog"
+  },
+  "W20": {
+    "title": "How Azure AI Gateway handles a request",
+    "url": "https://techcommunity.microsoft.com/blog/integrationsonazureblog/azure-ai-gateway-is-now-generally-available-ship-faster-stay-in-control/4572644",
+    "summary": "Trace which calls reach the gateway before assigning responsibility for access and spending limits.",
+    "status": "ga",
+    "date": "2026-11-17",
+    "kind": "blog",
+    "publisher": "Microsoft Tech Community"
+  },
+  "W21": {
+    "title": "Measure quality after compressing search vectors",
+    "url": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/azure-ai-search-cut-vector-costs-up-to-92-5-with-new-compression-techniques/4404866",
+    "summary": "Reproduce the comparison on a representative query set before accepting storage savings.",
+    "status": "unknown",
+    "date": "2025-04-17",
+    "kind": "blog",
+    "publisher": "Microsoft Tech Community"
+  },
+  "W22": {
+    "title": "Turn Purview posture findings into review tasks",
+    "url": "https://techcommunity.microsoft.com/blog/microsoft-security-blog/beyond-visibility-the-new-microsoft-purview-data-security-posture-management-dsp/4470984",
+    "summary": "Use the announcement to assign a follow-up for a posture finding and verify present coverage in the deployment guide.",
+    "status": "unknown",
+    "date": "2025-11-18",
+    "kind": "blog",
+    "publisher": "Microsoft Tech Community"
+  },
+  "W23": {
+    "title": "Build and test an agent in Visual Studio Code",
+    "url": "https://learn.microsoft.com/en-us/training/modules/develop-ai-agents-azure-vs-code/",
+    "summary": "Give a sandbox team one build it can repeat from its editor.",
+    "status": "unknown",
+    "date": "2026-10-16",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W24": {
+    "title": "Connect an agent to a knowledge base",
+    "url": "https://learn.microsoft.com/en-us/training/modules/introduction-foundry-iq/",
+    "summary": "Choose the data source and test retrieval before judging the generated answer.",
+    "status": "unknown",
+    "date": "2026-05-29",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W25": {
+    "title": "Add Web IQ to a Foundry agent",
+    "url": "https://learn.microsoft.com/en-us/training/modules/get-started-web-iq/",
+    "summary": "Check access to the required resources before the team plans a search exercise.",
+    "status": "unknown",
+    "date": "2026-10-30",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W26": {
+    "title": "Design reliable agent handoffs",
+    "url": "https://learn.microsoft.com/en-us/training/modules/aaai-apply-task-decomposition-multi-agent-azure/",
+    "summary": "Choose a task boundary and write the message needed by the next agent.",
+    "status": "unknown",
+    "date": "2026-07-27",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W27": {
+    "title": "Evaluate and optimize AI agents through structured experiments",
+    "url": "https://learn.microsoft.com/en-us/training/modules/evaluate-optimize-agents/",
+    "summary": "Use a common rubric to decide whether a candidate version earns a rollout.",
     "status": "unknown",
     "date": "2026-11-04",
-    "kind": "training"
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W28": {
+    "title": "Fine-tune models for AI agents with managed training in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/training/modules/optimize-finetune-agents/",
+    "summary": "Choose the task, prepare examples and compare the result with a baseline.",
+    "status": "unknown",
+    "date": "2026-11-04",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W29": {
+    "title": "Automate evaluation with GitHub Actions",
+    "url": "https://learn.microsoft.com/en-us/training/modules/automated-evaluation-genaiops/",
+    "summary": "Translate reviewer criteria into a repeatable evaluation run before adding a release check.",
+    "status": "unknown",
+    "date": "2026-11-04",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W30": {
+    "title": "Interpret monitoring results for an AI application",
+    "url": "https://learn.microsoft.com/en-us/training/modules/monitor-generative-ai-app/",
+    "summary": "Assign an operator to explain a change in latency or token use from application telemetry.",
+    "status": "unknown",
+    "date": "2026-11-04",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W31": {
+    "title": "Trace a multi-step generative AI request",
+    "url": "https://learn.microsoft.com/en-us/training/modules/tracing-generative-ai-app/",
+    "summary": "Pick a slow request and identify which step needs investigation.",
+    "status": "unknown",
+    "date": "2025-08-06",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W32": {
+    "title": "Identify and prioritize high-impact AI agent use cases",
+    "url": "https://learn.microsoft.com/en-us/training/modules/identify-ai-agent-use-case/",
+    "summary": "Compare candidate use cases before committing a team to a pilot.",
+    "status": "unknown",
+    "date": "2026-09-01",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W33": {
+    "title": "Estimate the cost of running an agent",
+    "url": "https://learn.microsoft.com/en-us/training/modules/ai-agent-cost-structure/",
+    "summary": "Add data preparation, integration and ongoing staffing to the model estimate.",
+    "status": "unknown",
+    "date": "2026-09-01",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W34": {
+    "title": "Forecast return on an agent investment",
+    "url": "https://learn.microsoft.com/en-us/training/modules/forecast-agent-return-investment/",
+    "summary": "Test which business benefits can support the investment decision.",
+    "status": "unknown",
+    "date": "2026-09-01",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W35": {
+    "title": "Manage usage, budgets and quotas",
+    "url": "https://learn.microsoft.com/en-us/training/modules/manage-optimize-agent-investment-azure/",
+    "summary": "Decide who watches usage and who can change the financial controls.",
+    "status": "unknown",
+    "date": "2026-09-01",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W36": {
+    "title": "Embrace responsible AI principles and practices",
+    "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/",
+    "summary": "Ask a review group to turn one principle into an operating requirement.",
+    "status": "unknown",
+    "date": "2026-07-10",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W37": {
+    "title": "Choose a governance and evidence tool",
+    "url": "https://learn.microsoft.com/en-us/training/modules/describe-features-tools-azure-for-governance-compliance/",
+    "summary": "Match an evidence request to a service before opening an audit ticket.",
+    "status": "unknown",
+    "date": "2026-12-17",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W38": {
+    "title": "Separate sign-in from resource permissions",
+    "url": "https://learn.microsoft.com/en-us/training/modules/describe-azure-identity-access-security/",
+    "summary": "Walk through which identity signs in and which role authorizes the operation.",
+    "status": "unknown",
+    "date": "2026-01-09",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W39": {
+    "title": "Design private access and DNS",
+    "url": "https://learn.microsoft.com/en-us/training/modules/design-implement-private-access-to-azure-services/",
+    "summary": "Choose the endpoint type and check resolution from the calling network.",
+    "status": "unknown",
+    "date": "2026-06-23",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W40": {
+    "title": "Compare cost estimates and purchase options",
+    "url": "https://learn.microsoft.com/en-us/training/modules/describe-cost-management-azure/",
+    "summary": "Separate price estimation, ongoing measurement and choices about commitments.",
+    "status": "unknown",
+    "date": "2026-01-16",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W41": {
+    "title": "Check translation on a short text sample",
+    "url": "https://learn.microsoft.com/en-us/training/modules/translate-text-speech/",
+    "summary": "Establish a text baseline before testing document layout and file handling separately.",
+    "status": "unknown",
+    "date": "2026-03-13",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W42": {
+    "title": "Understand how Azure Policy evaluates resources",
+    "url": "https://learn.microsoft.com/en-us/training/modules/sovereignty-policy-initiatives/",
+    "summary": "Follow one standard from its definition to resource evaluation.",
+    "status": "unknown",
+    "date": "2026-11-02",
+    "kind": "training",
+    "publisher": "Microsoft Learn"
+  },
+  "W43": {
+    "title": "API Management labs for AI routing and limits",
+    "url": "https://github.com/Azure-Samples/AI-Gateway",
+    "summary": "Test one API Management policy at a time and measure routing and consumption separately.",
+    "status": "unknown",
+    "date": null,
+    "kind": "sample",
+    "publisher": "GitHub · Azure-Samples"
+  },
+  "W44": {
+    "title": "Foundry chat baseline in Bicep",
+    "url": "https://github.com/Azure-Samples/microsoft-foundry-baseline",
+    "summary": "Compare the hosted agent network with the path used to build its image before adopting this baseline.",
+    "status": "unknown",
+    "date": null,
+    "kind": "sample",
+    "publisher": "GitHub · Azure-Samples"
+  },
+  "W45": {
+    "title": "Claude on Foundry starter kit",
+    "url": "https://github.com/Azure-Samples/claude",
+    "summary": "Check subscription eligibility, model availability, terms and quota before deploying a workshop model.",
+    "status": "unknown",
+    "date": null,
+    "kind": "sample",
+    "publisher": "GitHub · Azure-Samples"
+  },
+  "W46": {
+    "title": "Python retrieval app with citations",
+    "url": "https://github.com/Azure-Samples/azure-search-openai-demo",
+    "summary": "Trace an answer back to its document and inspect the optional identity configuration before using sensitive data.",
+    "status": "unknown",
+    "date": null,
+    "kind": "sample",
+    "publisher": "GitHub · Azure-Samples"
+  },
+  "W47": {
+    "title": "Content Understanding notebooks",
+    "url": "https://github.com/Azure-Samples/azure-ai-content-understanding-python",
+    "summary": "Select the notebook that tests the weakest step in the document pipeline.",
+    "status": "unknown",
+    "date": null,
+    "kind": "sample",
+    "publisher": "GitHub · Azure-Samples"
+  },
+  "W48": {
+    "title": "Agent Framework workflow examples in Python",
+    "url": "https://github.com/microsoft/agent-framework/tree/main/python/samples/03-workflows",
+    "summary": "Open the human-in-the-loop example to trace an approval request and compare it with a workflow that saves its progress.",
+    "status": "unknown",
+    "date": null,
+    "kind": "sample",
+    "publisher": "GitHub · microsoft"
+  },
+  "W49": {
+    "title": "Microsoft FinOps toolkit",
+    "url": "https://github.com/microsoft/finops-toolkit",
+    "summary": "Use the export module to turn a cost reporting decision into a repeatable configuration.",
+    "status": "unknown",
+    "date": null,
+    "kind": "sample",
+    "publisher": "GitHub · microsoft"
+  },
+  "W50": {
+    "title": "Foundry evaluation action and sample datasets",
+    "url": "https://github.com/microsoft/ai-agent-evals",
+    "summary": "Check data mappings with a tiny dataset before adding the evaluation action to a release workflow.",
+    "status": "unknown",
+    "date": null,
+    "kind": "sample",
+    "publisher": "GitHub · microsoft"
+  },
+  "W51": {
+    "title": "Python document translation samples",
+    "url": "https://github.com/Azure/azure-sdk-for-python/tree/main/sdk/translation/azure-ai-translation-document/samples",
+    "summary": "Follow a glossary through the translation request and verify individual document results.",
+    "status": "unknown",
+    "date": null,
+    "kind": "sample",
+    "publisher": "GitHub · Azure"
+  },
+  "W52": {
+    "title": "Python fine-tuning job samples",
+    "url": "https://github.com/Azure/azure-sdk-for-python/tree/main/sdk/ai/azure-ai-projects/samples/finetuning",
+    "summary": "Match the job script to the training objective before changing a baseline.",
+    "status": "unknown",
+    "date": null,
+    "kind": "sample",
+    "publisher": "GitHub · Azure"
+  },
+  "W53": {
+    "title": "Foundry evaluation samples for Python",
+    "url": "https://github.com/Azure/azure-sdk-for-python/tree/main/sdk/ai/azure-ai-projects/samples/evaluations",
+    "summary": "Start with inline test data and move to a versioned dataset for repeatable comparisons.",
+    "status": "unknown",
+    "date": null,
+    "kind": "sample",
+    "publisher": "GitHub · Azure"
+  },
+  "W54": {
+    "title": "Foundry starter template for the Azure Developer CLI",
+    "url": "https://github.com/Azure-Samples/azd-ai-starter-basic",
+    "summary": "Inventory the resources this template would create before a sandbox build.",
+    "status": "unknown",
+    "date": null,
+    "kind": "sample",
+    "publisher": "GitHub · Azure-Samples"
+  },
+  "W55": {
+    "title": "Azure Policy built-in definitions",
+    "url": "https://github.com/Azure/azure-policy",
+    "summary": "Read the published definition and its parameters before treating a standard as enforced.",
+    "status": "unknown",
+    "date": null,
+    "kind": "sample",
+    "publisher": "GitHub · Azure"
+  },
+  "W56": {
+    "title": "API Management FinOps lab",
+    "url": "https://github.com/Azure-Samples/AI-Gateway/tree/main/labs/finops-framework",
+    "summary": "Compare token policies with the separate automation that acts on a cost alert.",
+    "status": "unknown",
+    "date": null,
+    "kind": "sample",
+    "publisher": "GitHub · Azure-Samples"
+  },
+  "W57": {
+    "title": "Azure AI Search vector samples",
+    "url": "https://github.com/Azure/azure-search-vector-samples",
+    "summary": "Measure the index footprint of alternative vector configurations against one query set.",
+    "status": "unknown",
+    "date": null,
+    "kind": "sample",
+    "publisher": "GitHub · Azure"
+  },
+  "W58": {
+    "title": "Design and evaluate a retrieval pipeline",
+    "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide",
+    "summary": "Trace the source through ingestion and retrieval to isolate where an answer lost its evidence.",
+    "status": "unknown",
+    "date": "2026-06-30",
+    "kind": "guidance",
+    "publisher": "Azure Architecture Center"
+  },
+  "W59": {
+    "title": "Isolation choices for shared Foundry Models",
+    "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/service/foundry-models",
+    "summary": "Compare isolation and operational effort as the number of consumers grows.",
+    "status": "unknown",
+    "date": "2026-10-13",
+    "kind": "guidance",
+    "publisher": "Azure Architecture Center"
+  },
+  "W60": {
+    "title": "Throttling under load",
+    "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling",
+    "summary": "Decide what to measure and how to respond when one caller consumes shared capacity.",
+    "status": "unknown",
+    "date": "2026-05-30",
+    "kind": "guidance",
+    "publisher": "Azure Architecture Center"
+  },
+  "W61": {
+    "title": "Queue-based load leveling",
+    "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling",
+    "summary": "Use the queue design to separate arrival rate from processing capacity.",
+    "status": "unknown",
+    "date": "2026-06-12",
+    "kind": "guidance",
+    "publisher": "Azure Architecture Center"
+  },
+  "W62": {
+    "title": "Circuit breakers for failing dependencies",
+    "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+    "summary": "Decide when calls to an unhealthy dependency should stop and how to resume safely.",
+    "status": "unknown",
+    "date": "2025-03-21",
+    "kind": "guidance",
+    "publisher": "Azure Architecture Center"
+  },
+  "W63": {
+    "title": "Compensating transactions",
+    "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction",
+    "summary": "Identify which actions require a business-specific recovery step after a partial failure.",
+    "status": "unknown",
+    "date": "2026-04-20",
+    "kind": "guidance",
+    "publisher": "Azure Architecture Center"
+  },
+  "W64": {
+    "title": "Hub and spoke networking on Azure",
+    "url": "https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke",
+    "summary": "Place common network services and workload connections on a regional topology.",
+    "status": "unknown",
+    "date": "2026-04-10",
+    "kind": "guidance",
+    "publisher": "Azure Architecture Center"
+  },
+  "W65": {
+    "title": "Allocate costs across shared resources",
+    "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/cost-management-allocation",
+    "summary": "Choose a measurement method separately for dedicated resources and shared components.",
+    "status": "unknown",
+    "date": "2026-08-21",
+    "kind": "guidance",
+    "publisher": "Azure Architecture Center"
+  },
+  "W66": {
+    "title": "Separate an entry point from the trusted service",
+    "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/gatekeeper",
+    "summary": "Check which operations belong at the entry point and which must remain behind it.",
+    "status": "unknown",
+    "date": "2026-06-03",
+    "kind": "guidance",
+    "publisher": "Azure Architecture Center"
+  },
+  "W67": {
+    "title": "Move shared work to a gateway",
+    "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-offloading",
+    "summary": "Decide which shared operations the gateway should own and what remains with each backend.",
+    "status": "unknown",
+    "date": "2026-09-25",
+    "kind": "guidance",
+    "publisher": "Azure Architecture Center"
+  },
+  "W68": {
+    "title": "Health endpoint monitoring",
+    "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring",
+    "summary": "Decide which dependency failure should change what a health check reports.",
+    "status": "unknown",
+    "date": "2026-09-26",
+    "kind": "guidance",
+    "publisher": "Azure Architecture Center"
+  },
+  "W69": {
+    "title": "Governance and compliance for shared services",
+    "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/governance-compliance",
+    "summary": "Check location commitments and inherited permissions before offering shared infrastructure.",
+    "status": "unknown",
+    "date": "2026-08-12",
+    "kind": "guidance",
+    "publisher": "Azure Architecture Center"
+  },
+  "W70": {
+    "title": "What is Azure Translator document translation?",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/translator/document-translation/overview",
+    "summary": "Check file paths and resource requirements before choosing direct or batch translation.",
+    "status": "unknown",
+    "date": "2026-08-07",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W71": {
+    "title": "Use glossaries with Document translation",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/translator/document-translation/how-to-guides/create-use-glossaries",
+    "summary": "Test ambiguous terms and capitalization before sending a translated policy to review.",
+    "status": "unknown",
+    "date": "2026-06-02",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W72": {
+    "title": "Require approval for a function call",
+    "url": "https://learn.microsoft.com/en-us/agent-framework/agents/tools/tool-approval",
+    "summary": "Use the approval loop to review each proposed action before execution.",
+    "status": "unknown",
+    "date": "2026-12-04",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W73": {
+    "title": "Compare audit search and retention options",
+    "url": "https://learn.microsoft.com/en-us/purview/audit-solutions-overview",
+    "summary": "Identify the audit entitlement and retention policy needed for the review window.",
+    "status": "unknown",
+    "date": "2026-05-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W74": {
+    "title": "Check retention coverage for AI conversations",
+    "url": "https://learn.microsoft.com/en-us/purview/retention-policies-copilot",
+    "summary": "Confirm which application and policy location cover the conversation under review.",
+    "status": "unknown",
+    "date": "2025-09-26",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W75": {
+    "title": "Web IQ resources and billing",
+    "url": "https://learn.microsoft.com/en-us/web-iq/overview",
+    "summary": "Identify the billable resource before associating search activity with an application.",
+    "status": "unknown",
+    "date": "2026-11-23",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W76": {
+    "title": "Azure Content Understanding in Foundry Tools document solutions",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/overview",
+    "summary": "Enable confidence and source information where a reviewer must locate the original value.",
+    "status": "unknown",
+    "date": "2026-08-10",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W77": {
+    "title": "Content Understanding classification/segmentation",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/classifier",
+    "summary": "Choose how a packet should split and which analyzer should receive each category.",
+    "status": "unknown",
+    "date": "2026-08-10",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W78": {
+    "title": "Connect a Foundry agent to Work IQ",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/work-iq",
+    "summary": "Check the endpoint and delegated permissions before reusing an existing connection.",
+    "status": "ga",
+    "date": "2026-12-11",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W79": {
+    "title": "Connect Foundry to Fabric IQ",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/fabric-iq",
+    "summary": "Check the selected Fabric item, user access and processing settings before relying on a reported figure.",
+    "status": "preview",
+    "date": "2026-12-11",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W80": {
+    "title": "Search and export evidence in Purview",
+    "url": "https://learn.microsoft.com/en-us/purview/edisc",
+    "summary": "Confirm the search scope and the available eDiscovery features before promising an export.",
+    "status": "unknown",
+    "date": "2026-06-29",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W81": {
+    "title": "Validate document analyzer quality",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/analyzer-improvement",
+    "summary": "Measure errors and inspect the original text before automating acceptance of a field.",
+    "status": "unknown",
+    "date": "2026-08-10",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W82": {
+    "title": "Deploy a prompt agent with GitHub Actions",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/set-up-cicd-prompt-agent",
+    "summary": "Trace the change from a repository through deployment and verification in the target project.",
+    "status": "unknown",
+    "date": "2026-12-06",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W83": {
+    "title": "Configure guided guardrail recommendations",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/guardrails/guided-set-up",
+    "summary": "Specify the audience, data and actions before deciding which recommendations fit the agent.",
+    "status": "preview",
+    "date": "2026-06-02",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W84": {
+    "title": "Compress vectors and rescore search results",
+    "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-quantization",
+    "summary": "Compare two compression configurations with the same retrieval test set.",
+    "status": "unknown",
+    "date": "2026-11-09",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W85": {
+    "title": "Reason across related document sections",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/agentic-mode",
+    "summary": "Decide whether a failed extraction needs additional reasoning across a file.",
+    "status": "preview",
+    "date": "2026-08-10",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W86": {
+    "title": "Compare Azure AI Gateway with API Management",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-gateway/compare-api-management-service",
+    "summary": "Decide who will manage the backends and policies before choosing a gateway product.",
+    "status": "unknown",
+    "date": "2026-11-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W87": {
+    "title": "Design for interrupted hosted agent work",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience",
+    "summary": "Choose separate recovery mechanisms for a lost client connection and a stopped process.",
+    "status": "unknown",
+    "date": "2026-12-09",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W88": {
+    "title": "Recover long-running work after a crash",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/recover-long-running-work",
+    "summary": "Decide how to reconcile an external action when the agent restarts before it records the result.",
+    "status": "unknown",
+    "date": "2026-12-06",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W89": {
+    "title": "Store checkpoints and progress markers",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/manage-task-state",
+    "summary": "Design the write order so a restart between two saves can recover a completed step.",
+    "status": "unknown",
+    "date": "2026-12-05",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W90": {
+    "title": "Cancel one hosted agent turn",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/cancel-hosted-agent-turn",
+    "summary": "Test cancellation for the selected protocol and verify whether a later turn can resume the conversation.",
+    "status": "unknown",
+    "date": "2026-12-14",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W91": {
+    "title": "Add guardrails to a hosted agent",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/add-hosted-agent-guardrails",
+    "summary": "Check the policy attached to the deployed version and validate moderation against the application’s request and response formats.",
+    "status": "ga",
+    "date": "2026-12-06",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W131": {
+    "title": "Agent Framework concurrent orchestration",
+    "url": "https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/concurrent",
+    "summary": "Run several agents on the same task in parallel, then collect and aggregate their results.",
+    "status": "unknown",
+    "date": "2026-10-28",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W132": {
+    "title": "Agent Framework workflows: human in the loop",
+    "url": "https://learn.microsoft.com/en-us/agent-framework/workflows/human-in-the-loop",
+    "summary": "A workflow sends a request out, for example to a person, and waits for the response before it continues.",
+    "status": "unknown",
+    "date": "2026-08-25",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W133": {
+    "title": "Durable Functions overview",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-overview",
+    "summary": "Build reliable, stateful workflows on Azure Functions, with orchestrations that checkpoint progress and retry activities.",
+    "status": "unknown",
+    "date": "2026-05-20",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W134": {
+    "title": "Create holds in eDiscovery",
+    "url": "https://learn.microsoft.com/en-us/purview/edisc-hold-create",
+    "summary": "Create a hold policy in the case, add the mailboxes as data sources, allow up to 24 hours, then confirm each location's hold status on the policy's Details tab.",
+    "status": "unknown",
+    "date": "2026-12-08",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "W135": {
+    "title": "Region support for Azure Translator in Foundry Tools",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/translator/region-support",
+    "summary": "Check the processing locations for your Translator resource and the locations of both batch storage accounts.",
+    "status": "unknown",
+    "date": "2026-08-21",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "V16": {
+    "title": "How to use block lists in Microsoft Foundry models",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/use-blocklists",
+    "summary": "Apply a custom blocklist to prompts or completions and test the filter response.",
+    "status": "unknown",
+    "date": "2026-07-29",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "P7": {
+    "title": "Global enterprise multi-agent systems in production: Release and operations (Part 2)",
+    "url": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/global-enterprise-multi-agent-systems-in-production-release-and-operations-part-/4564916",
+    "summary": "Keep a versioned evidence pack for seven release gates, with a stopping condition for each gate.",
+    "status": "unknown",
+    "date": "2026-10-27",
+    "kind": "blog",
+    "publisher": "Microsoft Tech Community"
+  },
+  "Z16": {
+    "title": "Activity log in Azure Monitor",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log",
+    "summary": "Export subscription events to a Log Analytics workspace before the 90-day retention period ends. Check that the retained history covers the review period.",
+    "status": "unknown",
+    "date": "2026-11-03",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "N7": {
+    "title": "How model router works",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-router-how-it-works",
+    "summary": "Check the capacity order and retry behavior for the selected model before estimating the cost of a routed request.",
+    "status": "unknown",
+    "date": "2026-11-18",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y20": {
+    "title": "Azure Policy exemption structure",
+    "url": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/exemption-structure",
+    "summary": "Scope exemptions to a policy assignment and resource, choose a category and verify expiry and permissions.",
+    "status": "unknown",
+    "date": "2026-07-30",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Z17": {
+    "title": "Hosted agents on your own AKS cluster: session storage and telemetry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agent-own-aks-architecture-resources",
+    "summary": "Check the hosting account for session $HOME archives separately from application storage. Verify agent telemetry separately from service invocation traces.",
+    "status": "unknown",
+    "date": "2026-12-16",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "U15": {
+    "title": "Azure Private Endpoint DNS integration scenarios",
+    "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration",
+    "summary": "Choose how peered networks resolve private endpoints and which service domains to forward from on-premises DNS.",
+    "status": "unknown",
+    "date": "2025-09-30",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "U16": {
+    "title": "Use Azure Firewall with Azure Container Apps",
+    "url": "https://learn.microsoft.com/en-us/azure/container-apps/use-azure-firewall#application-rules",
+    "summary": "Check the Managed identity application rules and the corresponding service tag for outbound access.",
+    "status": "unknown",
+    "date": "2026-05-19",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y21": {
+    "title": "Govern model router with Azure Policy",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/model-router-policy",
+    "summary": "Check a deployed model subset and configure Auto separately on each Foundry resource.",
+    "status": "unknown",
+    "date": "2026-11-20",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
+  },
+  "Y22": {
+    "title": "Prevent oversharing with data risk assessments from Microsoft Purview Data Security Posture Management",
+    "url": "https://learn.microsoft.com/en-us/purview/data-security-posture-management-oversharing",
+    "summary": "Verify which locations a data risk assessment covers and when SharePoint item-level scanning is available.",
+    "status": "unknown",
+    "date": "2026-05-01",
+    "kind": "product",
+    "publisher": "Microsoft Learn"
   }
 }

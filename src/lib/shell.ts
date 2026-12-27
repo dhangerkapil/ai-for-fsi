@@ -43,8 +43,14 @@ if (sectionLinks.length) {
       else link.removeAttribute('aria-current');
     }
   }
-  window.addEventListener('scroll', activeSection, { passive: true });
-  activeSection();
+  let queued = false;
+  window.addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; activeSection(); });
+  }, { passive: true });
+  // Measure after the first paint so load doesn't force a synchronous layout.
+  requestAnimationFrame(() => setTimeout(activeSection));
 }
 
 const dialog = document.querySelector<HTMLDialogElement>('#search-dialog')!;
@@ -86,7 +92,7 @@ async function openSearch() {
       if (!response.ok) throw new Error(`Search index returned ${response.status}`);
       entries = await response.json();
     } catch (error) {
-      console.error('Could not load the field guide search index.', error);
+      console.error('Could not load the site search index.', error);
       count.textContent = 'Search is unavailable. Close and reopen to retry, or browse cases and workshops.';
       return;
     }
@@ -117,8 +123,11 @@ function reveal(hash: string) {
   if (!hash) return;
   const el = document.getElementById(decodeURIComponent(hash.slice(1)));
   if (!el) return;
-  if (el instanceof HTMLDetailsElement) el.open = true;
-  const focusTarget = el instanceof HTMLDetailsElement ? el.querySelector('summary') ?? el : el;
+  const sources = el.closest('.references')?.querySelector<HTMLDetailsElement>('.reference-sources');
+  if (sources) sources.open = true;
+  const disclosure = el instanceof HTMLDetailsElement ? el : el.querySelector<HTMLDetailsElement>(':scope > details.sample-body');
+  if (disclosure) disclosure.open = true;
+  const focusTarget = disclosure?.querySelector('summary') ?? el;
   if (focusTarget === el && !el.hasAttribute('tabindex')) el.tabIndex = -1;
   el.scrollIntoView({ block: 'start' });
   focusTarget.focus({ preventScroll: true });
@@ -140,6 +149,13 @@ dialog.querySelectorAll<HTMLButtonElement>('[data-suggest]').forEach((button) =>
   });
 });
 dialog.addEventListener('keydown', (e) => {
+  if (e.isComposing) return;
+  // A populated search input otherwise consumes Escape before the dialog can close.
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    dialog.close();
+    return;
+  }
   const links = Array.from(results.querySelectorAll('a'));
   if (e.key === 'Enter' && e.target === query) links[0]?.click();
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {

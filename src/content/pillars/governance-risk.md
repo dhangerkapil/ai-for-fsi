@@ -7,7 +7,7 @@ summary: "No single control covers everything. Content guardrails, gateway limit
 whyItHappens: "Teams expect content guardrails to rate-limit runaway tool calls, or protected material detection to know their own documents. They sign for no retention and then turn on features that store content. Customer-managed key coverage differs by feature, and new obligations such as labeling AI-generated content arrive without a named owner."
 whatWorks:
   - step: "Build a control-coverage matrix"
-    detail: "Content guardrails at the documented intervention points; token and request limits in the gateway; timeouts, maximum tool calls, turns and spend caps in agent code; network controls at the perimeter. Agent guardrails and the tool intervention points are in preview."
+    detail: "Content guardrails at the documented intervention points; token and request limits in the gateway; timeouts, maximum tool calls, turns and spend caps in agent code; network controls at the perimeter. The tool intervention points work only for supported tools."
     learn: [K2, K3, E2]
   - step: "Start with a small set of high-value controls"
     detail: "Prompt-attack detection on inputs and tool results, PII handling and harmful-content filters at your policy severity. Measure latency and false blocks on real samples, then add more. Keep the settings in code."
@@ -16,8 +16,8 @@ whatWorks:
     detail: "List every feature that stores content (responses, conversations, files, traces), use stateless options where required, and decide what records you must keep for holds and discovery."
     learn: [F3, J2, Q5]
   - step: "Document what customer-managed keys cover"
-    detail: "For each feature, record what is stored, where, and whether your key covers it. Use the standard agent setup with your own resources when all stateful data must be under your keys. Fully managed hosted agents store session $HOME and memory snapshots (preview) without customer-managed keys, so keep that state out of hosted sessions or run the agent on your own compute."
-    learn: [C6, C2]
+    detail: "List the data, store and key for each feature. With fully managed hosting, session $HOME and memory snapshots fall outside customer-managed key coverage. On your own AKS cluster, verify Storage CMK on the hosting account for session $HOME archives separately from application storage and the standard agent data stores."
+    learn: [C6, C2, Z17]
   - step: "Assign an owner for AI-content provenance"
     detail: "Inventory AI-generated outputs and check which provenance features cover your model and media type. Editing or resaving content can remove provenance information."
     learn: [K4, K5]
@@ -41,7 +41,7 @@ selfCheck:
     fix: "Inventory stateful features and switch to stateless options where retention is not allowed."
   - id: cmk
     question: "Do you know exactly what your customer-managed key encrypts?"
-    fix: "Document coverage per feature and use your own resources for stateful agent data where required. Hosted-agent session $HOME and memory snapshots (preview) are not covered by your key, so keep that state out of hosted sessions or run the agent on your own compute."
+    fix: "Fully managed hosting stores session $HOME or memory snapshots without customer-managed keys. On your own AKS cluster, verify Storage CMK on the hosting account for session $HOME archives. Record its ID and key separately from application storage."
   - id: provenance
     question: "Is someone accountable for labeling AI-generated content?"
     fix: "Name an owner and inventory which outputs are AI-generated and where they go."

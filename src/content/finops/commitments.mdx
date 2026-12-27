@@ -1,0 +1,64 @@
+---
+title: Commitments and reservations
+summary: "Buy provisioned throughput reservations only for deployments you have measured, match each reservation to its deployment type, and know which AI spend counts toward a consumption commitment and which prepayment covers."
+order: 6
+lifecycle: Commitments
+eyebrow: FinOps · Commitments
+roles: [FinOps and finance, Platform admin]
+refs: [S19, S18, S3, H5, H6, S36, G2, S11]
+guides: []
+patterns: []
+repos: []
+reviewed: "2026-12-21"
+---
+
+## What FSI teams run into
+
+- **A reservation that covered nothing.** Reservations for Global, Data Zone and Regional deployments aren't interchangeable; a Global reservation applies only to Global deployments. <Cite ids={['S19']} />
+- **A reservation that outlived its deployment.** Deleting a deployment leaves the reservation in place. Check the cancellation and exchange limits in Azure Reservations before you retire the deployment. <Cite ids={['S19']} />
+- **A reservation bought before the capacity existed.** A reservation doesn't guarantee capacity, so create the deployments first and buy the reservation after. <Cite ids={['S19']} />
+
+## Decide whether to reserve
+
+| Question | If yes | If no |
+|---|---|---|
+| Is the provisioned deployment already created and carrying steady traffic? | Size the reservation to the deployed PTUs | Stay on hourly billing until it is <Cite ids={['S19', 'G2']} /> |
+| Do you know which deployment type you need for a year? | A one-year term | A one-month term keeps the option open <Cite ids={['S19']} /> |
+| Is the deployment Global? | One Global reservation can cover multiple regions if its scope and quantity cover the deployments | For Data Zone and Regional, group by region and deployment type <Cite ids={['S19']} /> |
+
+A reservation applies to provisioned deployments only, not to standard deployments or fine-tuning, and when it expires the deployments keep running at the hourly rate. <Cite ids={['S19', 'S18']} />
+
+## Procedure: buy and look after a reservation
+
+1. List every provisioned deployment with its PTUs, its deployment type (Global, Data Zone or Regional) and the subscription and region it sits in. Reservations are bought in one-PTU increments. <Cite ids={['S19']} />
+2. Group the list into one requirement per reservation you will buy. Data Zone and Regional requirements group by deployment type **and** region, because the discount applies to units deployed in the region the reservation names. Global requirements group by deployment type only: a single Global reservation is not region-specific and covers Global deployments in several regions as long as its quantity covers the total, though you can still buy one Global reservation per region to keep a one-to-one mapping. <Cite ids={['S19']} />
+3. **Check which subscriptions qualify.** Choose a single resource group, a single subscription, shared scope or a management group. For shared scope, verify that each target subscription is eligible in the same billing context, such as the same Enterprise Agreement (EA) enrollment or Microsoft Customer Agreement billing profile. For a management group, check each subscription against **both the management group hierarchy and the billing scope**. Exclude any that fail either check before totaling the PTUs for that order. <Cite ids={['S19']} />
+4. **Check who can buy.** Verify that the buyer has **Owner** or **Reservation Purchaser** on the billing subscription. For management group scope, the buyer also needs at least **read access** to that management group. For Enterprise subscriptions, check that the **Reserved Instances** policy is enabled. An EA admin can enable it. In the Cloud Solution Provider program, only admin agents or sales agents can buy. <Cite ids={['S19']} />
+5. **Place the order.** In the Azure portal, open **All services → Reservations → Microsoft Foundry Provisioned Throughput**. Confirm the billing subscription, scope, region, deployment type, PTU quantity and term. Enable auto-renew at purchase only if approved. Review the price, buy and select **View this Reservation** to check the purchase status. <Cite ids={['S19']} />
+6. **Verify renewal.** Have someone with **Owner** access to both the reservation and the billing subscription open **Renewal settings** and confirm that auto-renew matches the approved choice. With auto-renew enabled at purchase, a one-month term renews on the same order ID until you turn it off. Under the same setting, a one-year term creates a replacement at expiry. **The replacement defaults to auto-renew off.** Check its settings and enable renewal again if approved. Recheck after an exchange, which switches renewal to a replacement at expiry. <Cite ids={['S19']} />
+7. **Verify coverage each hour.** Compare deployed PTUs by scope, type and applicable region with reserved PTUs. Record uncovered units billed at the hourly rate. A deployment active for part of an hour counts pro rata. Check **Utilization (%)** on the Reservations page and the utilization view in Cost Management. Below 100% means some reserved units went unused and cannot carry forward. If deployments change, review the scope and check the limits on exchanges and cancellations. <Cite ids={['S19', 'S18', 'S11']} />
+
+### Worked example (fictional estate)
+
+Both subscriptions are eligible under the same EA enrollment. If the shared-services subscription moves to a different enrollment, remove its 50 PTUs from the shared order calculation even if it stays in the same management group. <Cite ids={['S19']} />
+
+| Deployments | Requirement | Reservation |
+|---|---|---|
+| Global: 80 PTUs in region A and 120 in region B (production subscription), 50 in region C (shared-services subscription) | Global, all regions, 250 PTUs | One Global reservation of 250, bought in any commercial region, with shared scope so it reaches both subscriptions |
+| Regional: 100 PTUs in region A | Regional, region A, 100 PTUs | Regional reservation of 100 in region A |
+| Regional: 60 PTUs in region D | Regional, region D, 60 PTUs | Regional reservation of 60 in region D |
+| Data Zone: 200 PTUs in region B | Data Zone, region B, 200 PTUs | Data Zone reservation of 200 in region B |
+
+That is four reservations for 610 PTUs. Scoping the Global reservation to the production subscription only would cover 200 deployed units and leave the 50 in region C at the hourly rate, while 50 reserved units go unused every hour. In the hourly check, an hour in which the region A Regional deployment existed for 30 minutes counts as 50 deployed units, so 50 of the 100 reserved are lost; an hour in which the region C Global deployment was scaled to 80 shows 280 Global units against 250 reserved, so 30 are billed at the hourly rate. <Cite ids={['S19']} />
+
+## What counts toward a consumption commitment
+
+| Spend | Azure Prepayment | Consumption commitment (MACC) |
+|---|---|---|
+| Models sold by Azure, including Azure OpenAI | Applies <Cite ids={['S3']} /> | Azure services billed to your agreement contribute <Cite ids={['H6']} /> |
+| Claude models billed in Claude Consumption Units | Doesn't apply <Cite ids={['S3']} /> | CCU spend counts toward MACC <Cite ids={['S3', 'H5']} /> |
+| Other partner models and Marketplace offers | Doesn't apply <Cite ids={['S3']} /> | Only offers marked Azure benefit eligible, bought through the Azure portal on a subscription tied to the agreement, and, for a software license, only when the license is used exclusively in Azure; a license deployed in a hybrid environment or on-premises isn't eligible <Cite ids={['H6']} /> |
+
+Marketplace purchases paid with Azure Prepayment aren't eligible for the commitment benefit, and neither are credit card purchases. <Cite ids={['H6']} /> Track progress against the commitment in Cost Management. <Cite ids={['S36']} />
+
+For a Marketplace software license, the badge and the purchase route aren't enough; finance also needs to know where the license runs. A suggested check, not a Microsoft tool: before counting the purchase, ask the license owner for a record of where each licensed instance is deployed. Treat it as Azure-only when every instance runs on Azure resources under the agreement, and treat it as mixed use, so not counted, when any instance runs on-premises or in another environment. When the record is unclear, confirm eligibility with your Microsoft account team before you forecast it against the commitment. <Cite ids={['H6', 'S36']} />

@@ -53,14 +53,14 @@ tracks:
     url: https://dhangerkapil.github.io/agentic-ai-immersion/docs/workshop-guide/bring-your-own-use-case
     duration: 0.5 h
     modules: 1
-    build: Turn your own FSI use case into a first, then, next roadmap.
+    build: Choose what to build first for your use case and what to prove before expanding it.
 prerequisites:
   subscription: An Azure subscription where you can create or use a Microsoft Foundry resource and project. Elective modules also need Azure AI Search, Azure SQL, Cosmos DB and Application Insights; each module page lists what it requires.
-  roles: [Foundry User for you and the project managed identity, Cognitive Services OpenAI User, Cognitive Services User, Storage Blob Data Contributor, Search Index Data Contributor or Reader, Search Service Contributor]
+  roles: [Foundry User for you and the project managed identity, Cognitive Services OpenAI User, Cognitive Services User, Storage Blob Data Contributor, Search Index Data Contributor, Search Index Data Reader, Search Service Contributor]
   models: ['gpt-6.1-sol for the default, light and agentic roles (the workshop defers GPT 6.2 because of a known issue)', claude-sonnet-5-5 for the Claude modules, text-embedding-3-large]
-  quota: Deployment token limits matter, especially in the web search module. Each module page notes its own quota and cost considerations.
+  quota: Each module page notes its own quota and cost considerations.
   cost: Deploying creates billable Azure resources. Running the modules creates pay-as-you-go consumption for model calls and any elective resources; the repo states no overall total.
-  cleanup: Follow the troubleshooting and cleanup steps on each module page. Delete a resource group only if you created it for this workshop and have checked it holds nothing else.
+  cleanup: Follow the troubleshooting and cleanup steps on each module page.
   tools: [Python 3.13, Azure CLI, Git, VS Code with Jupyter, PowerShell 7, Node.js 20+ only to build the site]
 getStarted:
   readiness: 'Run the readiness check (T0-01) after you clone the repo, install the hashed requirements, sign in with az login and fill in .env: pwsh -File scripts/Test-WorkshopReadiness.ps1 for live, read-only checks (add -Offline to check configuration only, or -Demo for a synthetic sample report), or open foundations/0-readiness-check.ipynb. It reports which modules your environment can run and what to fix.'
@@ -68,10 +68,10 @@ getStarted:
     - 'Start the first module: T1-01 Basics and its notebook azure-ai-agents/1-basics.ipynb.'
     - New to the workshop? Run the Core modules of T0, T1 and T4 first, then pick electives by role.
     - 'If a module fails on a missing setting or role, rerun the readiness check for that module: pwsh -File scripts/Test-WorkshopReadiness.ps1 -Modules followed by the module ID.'
-  preview: Many modules use preview Foundry features. Each module page shows whether it is GA or Preview, the date it was last validated and what it requires, so check the status before you plan a session around a module.
+  access: Each module page shows the Foundry features it uses, the date it was last validated and what it requires, so check those requirements and your firm's approval policy before you plan a session around a module.
 outcomes:
   - Build a tool-using agent and a multi-agent workflow with Microsoft Agent Framework on Foundry.
-  - Ground agents in your own documents with Foundry IQ and Azure AI Search, with citations.
+  - Ground agents in your own documents with Foundry IQ (Azure AI Search), with citations.
   - Evaluate, trace and red-team an agent before it reaches a risk review.
   - Apply guardrails, agent identities, gateway limits and egress controls to an agent.
   - Deploy a hosted agent with a smoke gate and rollback, and track token cost per business line.
@@ -87,4 +87,4 @@ A hands-on path from a first agent to evaluation, security and operations on Mic
 
 It is for developers and architects who build agents, and for AI leads, risk and compliance and FinOps readers who review them. Pick modules for a 1-day, 2-day or 3-to-4-day run, or work through them self-paced.
 
-Start with the T0-01 readiness check and the T1-01 advisor. Many modules use preview features, and each module page lists what it requires.
+Start with the T0-01 readiness check and the T1-01 advisor. Each module page lists the features and access it requires.

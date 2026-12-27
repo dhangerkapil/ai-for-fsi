@@ -1,0 +1,163 @@
+---
+// FinOps maturity self-check. A plain form works without JavaScript; with it, answers are kept in
+// local storage, each phase gets a Crawl, Walk or Run level, the radar redraws and a checklist downloads as Markdown,
+// filtered by role. Nothing is sent over the network. The scoring rule lives in src/data/finops-selfcheck.ts.
+import Shell from '../../layouts/Shell.astro';
+import PageHead from '../../components/PageHead.astro';
+import Radar from '../../components/Radar.astro';
+import Cite from '../../components/Cite.astro';
+import References from '../../components/References.astro';
+import { firstUse, learnLink } from '../../lib/content';
+import { url } from '../../lib/routes';
+import { answers, phases, roles } from '../../data/finops-selfcheck';
+
+const refs = firstUse(...phases.map((p) => p.capabilities.map((c) => c.ref)));
+const model = {
+  phases: phases.map((p) => ({
+    ...p,
+    href: url(p.page),
+    capabilities: p.capabilities.map((c) => ({ ...c, source: { title: learnLink(c.ref).title, href: learnLink(c.ref).url } })),
+  })),
+};
+---
+<Shell referenceIds={refs} title="FinOps maturity self-check" description="Score your AI cost practice on Microsoft Foundry across access, plan, track, control, optimize and commitments, see a Crawl, Walk or Run level per phase, and download your next actions." section="finops">
+  <PageHead eyebrow="FinOps" title="Check your FinOps maturity for AI" lede="Answer each capability Not yet, Partly or Yes. Each phase gets a level, the radar shows where you're thin, and the three weakest capabilities become your next actions. Your answers stay in this browser." />
+  <div class="wrap section prose topic" data-finops-check>
+    <nav class="toc no-print" aria-label="On this page">
+      <a href="#rule">How it scores</a>
+      <a href="#check">The self-check</a>
+      <a href="#result">Your result</a>
+      <a href="#references">References</a>
+    </nav>
+
+    <section aria-labelledby="rule">
+      <h2 id="rule">How it scores</h2>
+      <ul>
+        <li>Not yet counts 0, Partly 1 and Yes 2. A capability you leave unanswered counts as Not yet.</li>
+        <li>A phase's score is the average of its capabilities, from 0 to 2. Below 0.75 is <strong>Crawl</strong>, 0.75 to below 1.5 is <strong>Walk</strong>, and 1.5 or more is <strong>Run</strong>.</li>
+        <li>Your next actions are the three lowest-scored capabilities you haven't answered Yes. Ties go to the earlier phase (Access, Plan, Track, Control, Optimize, Commitments), then to the order on the page.</li>
+      </ul>
+      <p>Worked example: Control answered Yes, Partly, Not yet and left one unanswered scores (2 + 1 + 0 + 0) / 4 = 0.75, so Walk. Its two zeros head the next actions unless an earlier phase also has a zero.</p>
+    </section>
+
+    <section aria-labelledby="check">
+      <h2 id="check">The self-check</h2>
+      <noscript><p class="callout">JavaScript is off, so the form shows but nothing is scored or saved. Use your browser's print command to keep a copy.</p></noscript>
+      <form class="fc-form" onsubmit="return false" aria-label="FinOps maturity self-check">
+        {phases.map((p) => (
+          <fieldset class="fc-phase" data-phase={p.id}>
+            <legend>{p.label}<span class="fc-level" data-level-for={p.id}></span></legend>
+            <p class="meta"><a href={url(p.page)}>Read the {p.label.toLowerCase()} guidance</a></p>
+            {p.capabilities.map((c) => (
+              <div class="fc-cap" role="radiogroup" aria-labelledby={`cap-${c.id.replace('.', '-')}`}>
+                <p id={`cap-${c.id.replace('.', '-')}`}>{c.text} <Cite ids={[c.ref]} order={refs} /></p>
+                <div class="choices">{answers.map((a) => <label><input type="radio" name={c.id} value={a.value} /> {a.label}</label>)}</div>
+              </div>
+            ))}
+          </fieldset>
+        ))}
+      </form>
+    </section>
+
+    <section aria-labelledby="result" class="fc-result" data-js-only hidden>
+      <h2 id="result">Your result</h2>
+      <Radar axes={phases.map((p) => ({ label: p.label, value: 0 }))} title="Your FinOps maturity across six phases"><figcaption>Each axis shows the phase score as a percentage of the maximum. Below 37.5% is Crawl, 37.5% to below 75% is Walk, and 75% or more is Run.</figcaption></Radar>
+      <p class="fc-status" role="status" aria-live="polite">No capabilities answered yet.</p>
+      <h3>Your next three actions</h3>
+      <ol class="fc-next"></ol>
+      <fieldset class="fc-role">
+        <legend>Download the checklist for</legend>
+        <div class="choices">
+          <label><input type="radio" name="role" value="all" checked /> Every role</label>
+          {roles.map((r) => <label><input type="radio" name="role" value={r} /> {r}</label>)}
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button type="button" class="button primary" data-export>Download checklist as Markdown</button>
+        <button type="button" class="button secondary" data-reset>Clear my answers</button>
+      </div>
+    </section>
+
+    <script type="application/json" id="finops-check-model" set:html={JSON.stringify(model)}></script>
+    <References ids={refs} />
+  </div>
+</Shell>
+<style>
+  .topic section { margin-block: var(--s7); }
+  .fc-phase { border: 1px solid var(--border); border-radius: var(--radius, 8px); padding: var(--s3) var(--s4); margin-block: var(--s4); }
+  .fc-phase legend { font-weight: 700; padding-inline: var(--s2); }
+  .fc-level { font-weight: 400; color: var(--text-muted); }
+  .fc-cap { margin-block: var(--s3); }
+  .fc-cap p { margin-block-end: var(--s1); }
+  .choices { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); }
+  .fc-role { border: 0; padding: 0; margin-block: var(--s4); }
+  .fc-role legend { font-weight: 700; margin-block-end: var(--s2); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+</style>
+
+<script>
+  import { downloadMarkdown } from '../../lib/export-md';
+  import { level, nextActions, phaseScore, type Answer, type Phase } from '../../data/finops-selfcheck';
+  type Source = { title: string; href: string };
+  type Cap = Phase['capabilities'][number] & { source: Source };
+  type P = Omit<Phase, 'capabilities'> & { href: string; capabilities: Cap[] };
+  const root = document.querySelector<HTMLElement>('[data-finops-check]');
+  if (root) {
+    const model = JSON.parse(document.getElementById('finops-check-model')!.textContent!) as { phases: P[] };
+    const form = root.querySelector<HTMLFormElement>('.fc-form')!;
+    const result = root.querySelector<HTMLElement>('.fc-result')!;
+    const key = 'fsi:finops-check:v1';
+    result.hidden = false;
+    const labels: Record<Answer, string> = { no: 'Not yet', partly: 'Partly', yes: 'Yes' };
+    const caps = model.phases.flatMap((p) => p.capabilities);
+    const given = () => {
+      const a: Record<string, Answer> = {};
+      for (const c of caps) { const v = form.querySelector<HTMLInputElement>(`input[name="${c.id}"]:checked`)?.value; if (v) a[c.id] = v as Answer; }
+      return a;
+    };
+    const size = 360, c0 = size / 2, r = c0 - 40;
+    const point = (i: number, v: number) => { const ang = (Math.PI * 2 * i) / model.phases.length - Math.PI / 2; return `${c0 + Math.cos(ang) * r * v},${c0 + Math.sin(ang) * r * v}`; };
+    const render = () => {
+      const a = given();
+      const scores = model.phases.map((p) => phaseScore(p, a));
+      model.phases.forEach((p, i) => { root.querySelector(`[data-level-for="${p.id}"]`)!.textContent = `: ${level(scores[i])}, ${scores[i].toFixed(2)} of 2`; });
+      root.querySelector('.radar-shape')?.setAttribute('points', scores.map((s, i) => point(i, s / 2)).join(' '));
+      root.querySelectorAll<HTMLElement>('.radar-bars li').forEach((li, i) => { const pct = Math.round((scores[i] / 2) * 100); li.querySelector<HTMLElement>('.bar')!.style.setProperty('--v', `${pct}%`); li.querySelector('.value')!.textContent = `${pct}%`; });
+      const desc = root.querySelector('#radar-desc'); if (desc) desc.textContent = model.phases.map((p, i) => `${p.label}: ${Math.round((scores[i] / 2) * 100)} percent`).join('; ');
+      const n = Object.keys(a).length;
+      root.querySelector('.fc-status')!.textContent = n ? `${n} of ${caps.length} capabilities answered.` : 'No capabilities answered yet.';
+      const list = root.querySelector('.fc-next')!;
+      list.replaceChildren(...nextActions(a, 3, model.phases).map((x) => {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        const src = (x.capability as Cap).source;
+        link.href = src.href; link.textContent = src.title;
+        li.append(`${x.phase.label}: ${x.capability.text} `, link);
+        return li;
+      }));
+      if (!list.children.length) { const li = document.createElement('li'); li.textContent = 'Every capability is answered Yes.'; list.append(li); }
+    };
+    const persist = () => { const a = given(); try { if (Object.keys(a).length) localStorage.setItem(key, JSON.stringify(a)); else localStorage.removeItem(key); } catch {} };
+    let saved: Record<string, Answer> = {};
+    try { saved = JSON.parse(localStorage.getItem(key) ?? '{}'); } catch {}
+    for (const [id, v] of Object.entries(saved)) { const input = form.querySelector<HTMLInputElement>(`input[name="${id}"][value="${v}"]`); if (input) input.checked = true; }
+    render();
+    form.addEventListener('change', () => { render(); persist(); });
+
+    const checklist = () => {
+      const a = given();
+      const role = result.querySelector<HTMLInputElement>('input[name="role"]:checked')?.value ?? 'all';
+      const lines = ['# FinOps maturity checklist', '', `- Role: ${role === 'all' ? 'every role' : role}`, `- Exported: ${new Date().toISOString().slice(0, 10)}`, `- Built from: ${new URL(location.pathname, location.origin).href}`, '', 'Scoring: Not yet 0, Partly 1, Yes 2; unanswered counts as Not yet. Phase level: Crawl below 0.75, Walk from 0.75 to below 1.5, Run from 1.5.'];
+      for (const p of model.phases) {
+        const items = p.capabilities.filter((c) => role === 'all' || c.roles.includes(role as never));
+        if (!items.length) continue;
+        const s = phaseScore(p, a);
+        lines.push('', `## ${p.label}: ${level(s)} (${s.toFixed(2)} of 2)`, '');
+        for (const c of items) lines.push(`- [${a[c.id] === 'yes' ? 'x' : ' '}] ${c.text} (${a[c.id] ? labels[a[c.id]] : 'Not answered'}). Source: [${c.source.title}](${c.source.href})`);
+      }
+      return lines.join('\n') + '\n';
+    };
+    result.querySelector('[data-export]')!.addEventListener('click', () => downloadMarkdown('finops-checklist.md', checklist()));
+    result.querySelector('[data-reset]')!.addEventListener('click', () => { form.reset(); render(); persist(); });
+  }
+</script>

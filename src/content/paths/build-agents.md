@@ -3,7 +3,7 @@ title: Build agents
 stage: '3'
 label: Stage 3
 summary: Add tools, a harness, hosted agents and evaluations on top of a model-serving foundation and grounded knowledge, with the networking mode decided when you create the agent resources.
-gate: Don't start stage 3 until stage 1 holds.
+gate: Before scaling, prove the approval, rollback and operating-owner checks on the pilot.
 steps:
   - title: How agents layer on the baseline
     href: production/architecture/
@@ -24,6 +24,7 @@ steps:
     href: workshops/agentic-ai-immersion/
     kind: Workshop
   - title: Multi-agent payments decision model sample
-    href: samples/#decision-model-multi-agent-payments
+    href: use-cases/#sample-decision-model-multi-agent-payments
     kind: Sample
+sources: [B1, C1, J3, I2]
 ---

@@ -1,0 +1,90 @@
+---
+title: Plan and estimate AI cost
+summary: "Build the estimate from token volumes and every service the solution uses, compare full-peak capacity with a steady base and spillover, prove the estimate with a small test workload, and give the approver a variance they can trust."
+order: 2
+lifecycle: Plan
+eyebrow: FinOps · Plan
+roles: [FinOps and finance, Platform admin, Developer]
+refs: [S2, S3, S48, S17, S5, H4, H7, W33, W32, G3, S14]
+guides: [throughput-and-429s]
+patterns: []
+repos: []
+reviewed: "2026-12-20"
+---
+
+## What FSI teams run into
+
+- **An estimate with only the model in it.** Foundry has no single page in the Azure pricing calculator, because it is made of several optional services; each service the solution uses goes into the estimate. <Cite ids={['S2']} />
+- **A business case built on list prices nobody tested.** The billing unit and rate vary by model, deployment type and meter, so an estimate is a hypothesis until a test workload confirms it. <Cite ids={['S2', 'S3']} />
+- **Budget thresholds fixed before the trend is known.** Start with a provisional budget. On a new subscription, allow up to 48 hours for Cost Management features to become available. Revise the amount and alert thresholds only after you verify the trend over at least one full billing cycle. <Cite ids={['S48', 'H4', 'S2']} />
+
+## Worked token example (fictional numbers)
+
+A fictional claims assistant handles 2,000 requests a business day, with an average prompt of 1,500 tokens and an average answer of 300 tokens, over 22 business days.
+
+| Quantity | Calculation | Result |
+|---|---|---|
+| Monthly input tokens | 2,000 × 1,500 × 22 | 66,000,000 |
+| Monthly output tokens | 2,000 × 300 × 22 | 13,200,000 |
+
+Enter the input and output token totals separately in the calculator, because they're entered and priced separately. <Cite ids={['S2']} /> Every tool call an agent makes adds model turns and so adds tokens, so for an agent, multiply by the average number of model calls per request, counting every call that runs in parallel. <Cite ids={['S3', 'W33']} />
+
+### From tokens to cost per accepted outcome
+
+Continue the example with fictional rates that are not real prices: 1.00 USD per million input tokens and 4.00 USD per million output tokens. Take the real rates for your model and deployment type from the calculator. The assistant is a multi-agent workflow: each request fans out to two specialist agents (policy lookup and claim history) whose model calls run in parallel, then one synthesis call combines their answers. Each of the three calls is assumed to use the average tokens above. The parallel calls overlap in time but each one bills its own tokens in full, so the request bills three model calls, not two. 5% of requests are retried in full, 4% fail after spending tokens, and reviewers accept 90% of the answers that complete.
+
+| Step | Calculation | Result |
+|---|---|---|
+| Requests per month | 2,000 × 22 | 44,000 |
+| Monthly model cost for one call per request | 66 × 1.00 + 13.2 × 4.00 | 118.80 USD |
+| Parallel fan-out: two specialist calls at the same time | 118.80 × 2 | 237.60 USD |
+| Synthesis: one call after both return | 118.80 × 1 | 118.80 USD |
+| Model cost per month, all three calls summed | 237.60 + 118.80 | 356.40 USD |
+| Retries: 5% of requests sent again | 356.40 × 1.05 | 374.22 USD |
+| Completed workflows | 44,000 × 0.96 completed | 42,240 |
+| Model-only cost per 1,000 completed workflows | 374.22 ÷ 42.24 | 8.86 USD |
+| Accepted outcomes | 44,000 × 0.96 completed × 0.90 accepted | 38,016 |
+| Model-only cost per 1,000 accepted outcomes | 374.22 ÷ 38.016 | 9.84 USD |
+| Tool calls: 0.5 per request, retries included, at a fictional 10.00 USD per 1,000 calls | 44,000 × 0.5 × 1.05 ÷ 1,000 × 10.00 | 231.00 USD |
+| Hosted compute, billed for idle hours as well as busy ones (fictional) | Fixed monthly figure | 150.00 USD |
+| Search service the agent depends on (fictional) | Fixed monthly figure | 250.00 USD |
+| Total spend per month | 374.22 + 231.00 + 150.00 + 250.00 | 1,005.22 USD |
+| Total spend per 1,000 accepted outcomes | 1,005.22 ÷ 38.016 | 26.44 USD |
+
+**Reconcile the workflow in application telemetry.** Count each original request ID once when the workflow completes, even after a retry. Of the 42,240 completions, reviewers accepted 38,016. Keep the cost of retries, failures and rejected answers in the estimate. The same 374.22 USD in model charges works out to 8.86 USD per 1,000 completions or 9.84 USD per 1,000 accepted outcomes. Including tools, compute and search brings the latter to 26.44 USD. <Cite ids={['S2', 'S3', 'W33', 'W32']} />
+
+**Check agent runs separately.** On the project's Cost tab, **Cost per successful run** shows the average cost of a successful agent run and the number of successful runs. <Cite ids={['S5']} /> One workflow can involve several agent runs. Compare the card only with an estimate for the same successful agent runs, project, cost scope and date range, expressed in the same currency per run. If you can't match those inputs, report the two measures separately and leave the variance unset.
+
+## Procedure: estimate, test, reconcile
+
+1. In the Azure pricing calculator, add the product that serves the model, then choose the region, model and deployment type, and enter monthly input and output tokens. <Cite ids={['S2']} /> Usage is recorded against billing meters, so first list the meters each application component and infrastructure choice will use. <Cite ids={['S14']} />
+2. Add every other product the solution uses, such as Speech, Language or Foundry IQ (Azure AI Search), and save or export the estimate. <Cite ids={['S2']} />
+3. Note the scope of each line (subscription, resource group or resource), and compare with billed cost at the same scope. <Cite ids={['S2']} />
+4. Before sending test traffic, name an alert owner. In the Azure portal, open **Budgets** on the resource group or subscription that contains the workload and select **Add**. For a single resource, use a resource filter within that scope. If the resource is unavailable as a filter, budget for the whole group or subscription and include its other costs in the estimate. Save the provisional budget and verify its scope, filters, alert threshold and email recipients with the owner. Budget alerts do not stop spending. <Cite ids={['H4', 'H7', 'S2']} />
+5. Deploy a small test workload, send representative traffic, and in cost analysis group by resource and then by meter. <Cite ids={['S2']} />
+6. While the test runs, watch token counts and runs in the project within minutes; standard deployment cost appears on the project Cost tab 8 to 24 hours after usage. <Cite ids={['S2', 'S5']} />
+7. Record the variance for each service and explain any material gap before rollout. <Cite ids={['S2']} />
+8. Keep the provisional budget and its alerts active through the first full billing cycle; then revise its amount and thresholds from the observed trend. <Cite ids={['S48', 'S2']} />
+
+## Choose full-peak capacity or a base with spillover
+
+Choose which traffic the provisioned deployment must cover. Use the full peak if you need it all served there, or the steady base if the standard deployment will absorb bursts. For models that use the older sizing formula, convert the chosen request rate as follows. <Cite ids={['S17']} />
+
+- Input TPM = chosen requests per minute × average prompt size
+- Output TPM = chosen requests per minute × average response size
+- Normalized TPM = input TPM × (1 − cache rate) + output-to-input ratio × output TPM
+- PTUs required = normalized TPM ÷ input TPM per PTU
+
+Take the per-model values from the guide's tables, and benchmark a deployment with representative traffic before you commit. For GPT-6 and newer models, use the normalized-token method instead of these formulas. It accounts for cached input, cache writes and context-specific token weights. <Cite ids={['S17']} />
+
+Full-peak sizing is one choice, not the only one. You can instead size provisioned throughput for the steady base load and turn on spillover, which routes requests the provisioned deployment can't take, such as 429s when it's fully used, to a standard deployment of the same model and version in the same resource. Requests served by the provisioned deployment cost only its hourly rate; spilled requests bill at the standard token rates and can add latency. Compare the hourly cost of the peak-sized deployment with the base-sized deployment plus the expected spillover tokens. <Cite ids={['G3']} /> The [throughput and 429s implementation guide](../../guides/throughput-and-429s/) walks through the choice.
+
+## What the approver should see
+
+| Item | Why it matters |
+|---|---|
+| The use case and the business result it's measured by | Cost is judged against an outcome, not in isolation <Cite ids={['W32']} /> |
+| Token volumes, model turns per request and the services list | These drive the estimate <Cite ids={['S2', 'W33']} /> |
+| The test variance by service | Shows the estimate is grounded in real meters <Cite ids={['S2']} /> |
+| Deployments that charge while idle, with an owner | They bill whether or not traffic arrives <Cite ids={['S3']} /> |
+| The budget, its alert thresholds and who is paged | A budget notifies; it doesn't stop spend <Cite ids={['H4']} /> |

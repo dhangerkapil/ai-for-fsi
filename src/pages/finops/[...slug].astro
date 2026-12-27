@@ -1,0 +1,127 @@
+---
+// FinOps topic pages: page head, section sub-nav, the running flow diagram, the MDX body,
+// lessons from FSI teams, implementation guides, related lessons, "Try it" repositories and References. Citations are
+// numbered by first use: the diagram's steps first, then the body in source order.
+import { getCollection, getEntries, render, type CollectionEntry } from 'astro:content';
+import Shell from '../../layouts/Shell.astro';
+import PageHead from '../../components/PageHead.astro';
+import FlowDiagram from '../../components/FlowDiagram.astro';
+import MdxTable from '../../components/MdxTable.astro';
+import MdxCite from '../../components/MdxCite.astro';
+import References from '../../components/References.astro';
+import { firstUse, seenLabel } from '../../lib/content';
+import { flowRefs, type Flow } from '../../lib/flow';
+import { url, pillarUrl } from '../../lib/routes';
+import { controlFlow, optimizeFlow } from '../../data/flows/finops';
+
+const flows: Record<string, Flow> = {
+  control: controlFlow,
+  optimize: optimizeFlow,
+};
+
+export async function getStaticPaths() {
+  return (await getCollection('finops')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props as { entry: CollectionEntry<'finops'> };
+const d = entry.data;
+const flow = flows[entry.id];
+const all = (await getCollection('finops')).sort((a, b) => a.data.order - b.data.order);
+const [guides, patterns, workshops, samples] = await Promise.all([
+  getEntries(d.guides),
+  getEntries(d.patterns),
+  getCollection('workshops', (w) => d.repos.includes(w.data.repo)),
+  getCollection('samples', (s) => d.repos.includes(s.data.repo)),
+]);
+const unresolved = d.repos.filter((r) => !workshops.some((w) => w.data.repo === r) && !samples.some((s) => s.data.repo === r));
+if (unresolved.length) throw new Error(`finops/${entry.id}: repos with no workshop or sample card: ${unresolved.join(', ')}`);
+
+// Citations in the body, in source order. Every cited ID must be in the entry's refs and every ref must be cited, so
+// the References list and the schema's source minimum describe the same set.
+const bodyIds = [...(entry.body ?? '').matchAll(/<Cite\s+ids=\{\[([^\]]*)\]\}/g)].map((m) => [...m[1].matchAll(/'([A-Z]+\d+)'/g)].map((x) => x[1]));
+const order = firstUse(flow ? flowRefs(flow) : [], ...bodyIds);
+const missing = order.filter((id) => !d.refs.includes(id));
+const unused = d.refs.filter((id) => !order.includes(id));
+if (missing.length || unused.length) throw new Error(`finops/${entry.id}: refs must match citations (not in refs: ${missing.join(', ') || 'none'}; never cited: ${unused.join(', ') || 'none'})`);
+Astro.locals.citeOrder = order;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Shell referenceIds={order} title={d.title} description={d.summary} section="finops">
+  <PageHead eyebrow={d.eyebrow} title={d.title} lede={d.summary}>
+    <ul class="chips on-ink-chips" style="margin-top:var(--s4)">
+      {d.roles.map((r) => <li class="chip">{r}</li>)}
+    </ul>
+  </PageHead>
+  <div class="wrap section prose topic">
+    <nav class="subnav no-print" aria-label="FinOps pages">
+      <a href={url('finops/')}>Overview</a>
+      {all.map((e) => <a href={url(`finops/${e.id}/`)} aria-current={e.id === entry.id ? 'page' : undefined}>{e.data.title}</a>)}
+      <a href={url('finops/self-check/')}>Maturity self-check</a>
+    </nav>
+    <nav class="toc no-print" aria-label="On this page">
+      {flow && <a href="#flow">{flow.title}</a>}
+      {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+      {d.lessons.length > 0 && <a href="#lessons">Lessons from FSI teams</a>}
+      {guides.length > 0 && <a href="#guides">Implementation guides</a>}
+      {(workshops.length > 0 || samples.length > 0) && <a href="#try">Try it</a>}
+      <a href="#references">References</a>
+    </nav>
+
+    {flow && (
+      <>
+        <h2 id="flow">{flow.title}</h2>
+        <FlowDiagram flow={flow} order={order} />
+      </>
+    )}
+
+    <Content components={{ Cite: MdxCite, table: MdxTable }} />
+
+    {d.lessons.length > 0 && (
+      <section aria-labelledby="lessons">
+        <h2 id="lessons">Lessons from FSI teams</h2>
+        <div class="grid cols-2">
+          {d.lessons.map((l) => <article class="callout seen"><p class="eyebrow"><span class="chip seen">{seenLabel(l.evidence)}</span></p><p>{l.text}</p></article>)}
+        </div>
+        {patterns.length > 0 && (
+          <>
+            <h3>Related lessons</h3>
+            <ul>{patterns.map((p) => <li><a href={pillarUrl(p.data.pillar, p.id)}>{p.data.title}</a></li>)}</ul>
+          </>
+        )}
+      </section>
+    )}
+
+    {guides.length > 0 && (
+      <section aria-labelledby="guides">
+        <h2 id="guides">Implementation guides</h2>
+        <div class="grid cols-3">
+          {guides.map((g) => <article class="card"><p class="eyebrow">Implementation guide</p><h3><a class="stretched" href={url(`guides/${g.id}/`)}>{g.data.title}</a></h3><p>{g.data.summary}</p></article>)}
+        </div>
+      </section>
+    )}
+
+    {(workshops.length > 0 || samples.length > 0) && (
+      <section aria-labelledby="try">
+        <h2 id="try">Try it</h2>
+        <div class="grid cols-3">
+          {workshops.map((w) => <article class="card"><p class="eyebrow">Workshop</p><h3><a class="stretched" href={url(`workshops/${w.id}/`)}>{w.data.title}</a></h3><p>{w.data.tagline}</p></article>)}
+          {samples.map((s) => <article class="card"><p class="eyebrow">{s.data.type}</p><h3><a class="stretched" href={url(`use-cases/#sample-${s.id}`)}>{s.data.title}</a></h3><p>{s.data.summary}</p></article>)}
+        </div>
+      </section>
+    )}
+
+    <References ids={order} />
+    <p class="meta">Reviewed {d.reviewed}.</p>
+  </div>
+</Shell>
+<style>
+  .subnav { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-block-end: var(--s5); }
+  .subnav a[aria-current='page'] { font-weight: 700; text-decoration: none; }
+  .topic section { margin-block: var(--s7); }
+  @media screen {
+    .topic :global(.table-wrap:not(.meter-map) td code) { overflow-wrap: normal; }
+  }
+  .topic :global(.meter-map table) { table-layout: fixed; min-width: 48rem; overflow-wrap: anywhere; }
+  .topic :global(.meter-map th:first-child) { width: 23%; }
+  .topic :global(.meter-map th:nth-child(2)) { width: 44%; }
+</style>

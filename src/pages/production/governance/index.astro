@@ -1,0 +1,68 @@
+---
+// Governance overview: how controls produce evidence for review (diagram 10), then the topic
+// pages. References are numbered by first use in the diagram's steps.
+import { getCollection } from 'astro:content';
+import Shell from '../../../layouts/Shell.astro';
+import PageHead from '../../../components/PageHead.astro';
+import FlowDiagram from '../../../components/FlowDiagram.astro';
+import References from '../../../components/References.astro';
+import PatternCard from '../../../components/PatternCard.astro';
+import { firstUse } from '../../../lib/content';
+import { flowRefs } from '../../../lib/flow';
+import { url } from '../../../lib/routes';
+import { governanceFlow } from '../../../data/flows/governance';
+
+const pages = (await getCollection('governance')).sort((a, b) => a.data.order - b.data.order);
+// Patterns from the old Governance and risk pillar live here now (its old URL redirects to this page).
+const field = (await getCollection('patterns', (p) => p.data.pillar === 'governance-risk')).sort((a, b) => a.id.localeCompare(b.id));
+// The flow cites first, then each lesson card below the page list.
+const refs = firstUse(flowRefs(governanceFlow), ...field.map((f) => f.data.learn));
+---
+<Shell referenceIds={refs} title="Governance" description="Govern a Microsoft Foundry agent with policy, threat protection, data security, evaluation and traces, and turn the results into evidence for review." section="production">
+  <PageHead eyebrow="Governance" title="Turn controls into evidence" lede="Policy, threat protection and data security produce findings; evaluations and traces show behavior. Governance brings them to the people who sign off, with a source beside every control." />
+  <div class="wrap section prose">
+    <nav class="subnav no-print" aria-label="Governance pages">
+      <a href={url('production/governance/')} aria-current="page">Overview</a>
+      {pages.map((e) => <a href={url(`production/governance/${e.id}/`)}>{e.data.title}</a>)}
+      <a href={url('production/governance/review-pack/')}>Review pack</a>
+    </nav>
+    <nav class="toc no-print" aria-label="On this page">
+      <a href="#flow">{governanceFlow.title}</a>
+      <a href="#pages">Governance pages</a>
+      {field.length > 0 && <a href="#what-teams-tell-us">What teams tell us</a>}
+      <a href="#references">References</a>
+    </nav>
+
+    <h2 id="flow">{governanceFlow.title}</h2>
+    <FlowDiagram flow={governanceFlow} order={refs} />
+
+    <h2 id="pages">Governance pages</h2>
+    <div class="grid cols-3">
+      {pages.map((p) => (
+        <article class="card">
+          <p class="eyebrow">{p.data.eyebrow}</p>
+          <h3><a class="stretched" href={url(`production/governance/${p.id}/`)}>{p.data.title}</a></h3>
+          <p>{p.data.summary}</p>
+        </article>
+      ))}
+      <article class="card">
+        <p class="eyebrow">Tool</p>
+        <h3><a class="stretched" href={url('production/governance/review-pack/')}>Review pack</a></h3>
+        <p>What each reviewer asks before an agent goes live, what to attach and the source that answers it, with a status per item and a Markdown cover sheet.</p>
+      </article>
+    </div>
+    <p>Cost is governed too: who can see cost, where each number comes from and the controls that cap spend are covered in <a href={url('finops/')}>FinOps for Microsoft Foundry</a>.</p>
+    {field.length > 0 && (
+      <section aria-labelledby="what-teams-tell-us">
+        <h2 id="what-teams-tell-us">What teams tell us</h2>
+        <div class="grid cols-2">{field.map((f) => <PatternCard pattern={f} order={refs} />)}</div>
+      </section>
+    )}
+
+    <References ids={refs} />
+  </div>
+</Shell>
+<style>
+  .subnav { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-block-end: var(--s5); }
+  .subnav a[aria-current='page'] { font-weight: 700; text-decoration: none; }
+</style>

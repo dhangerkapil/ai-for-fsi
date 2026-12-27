@@ -1,0 +1,260 @@
+---
+// Running flow diagram. Inline SVG whose numbered checkpoints light up in order when it scrolls
+// into view, with Replay, Previous step and Next step. The ordered list is the text equivalent and is always in the DOM;
+// where the SVG's 15 px labels would render under 12 px (and always below 600 px) it replaces the SVG. Without JavaScript, or with reduced motion, the settled state shows and nothing travels.
+import Cite from './Cite.astro';
+import type { Flow } from '../lib/flow';
+// heading: show the flow's title as a visible heading above the diagram and its list (pages that compare two paths).
+interface Props { flow: Flow; order: string[]; heading?: boolean }
+const { flow, order, heading = false } = Astro.props;
+
+const W = 224, H = 46, GX = 44, GY = 34, PAD = 28;
+const cols = Math.max(...flow.nodes.map((n, i) => (n.at ?? [0, i])[0])) + 1;
+const rows = Math.max(...flow.nodes.map((n, i) => (n.at ?? [0, i])[1])) + 1;
+const pos = new Map(flow.nodes.map((n, i) => {
+  const [c, r] = n.at ?? [0, i];
+  return [n.id, { x: PAD + c * (W + GX), y: PAD + 18 + r * (H + GY) }];
+}));
+const center = (id: string) => {
+  const p = pos.get(id);
+  if (!p) throw new Error(`${flow.id}: unknown node ${id}`);
+  return { x: p.x + W / 2, y: p.y + H / 2 };
+};
+// An edge leaves and enters a box on the side facing the other box.
+const edge = (a: string, b: string) => {
+  const p = center(a), q = center(b);
+  const dx = q.x - p.x, dy = q.y - p.y;
+  const horizontal = Math.abs(dx) * H > Math.abs(dy) * W;
+  const sx = horizontal ? Math.sign(dx) * W / 2 : 0, sy = horizontal ? 0 : Math.sign(dy) * H / 2;
+  return { x1: p.x + sx, y1: p.y + sy, x2: q.x - sx, y2: q.y - sy };
+};
+const drawn = flow.paths.flatMap((path) => path.slice(1).map((b, i) => ({ a: path[i], b, ...edge(path[i], b) })));
+const edges = drawn;
+// Group labels go in whichever corner no edge crosses (label text is about 8 px per character at 15 px).
+type Seg = { x1: number; y1: number; x2: number; y2: number };
+const hits = (s: Seg, r: { x: number; y: number; w: number; h: number }) => {
+  const inside = (x: number, y: number) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+  if (inside(s.x1, s.y1) || inside(s.x2, s.y2)) return true;
+  const cross = (ax: number, ay: number, bx: number, by: number) => {
+    const d = (s.x2 - s.x1) * (by - ay) - (s.y2 - s.y1) * (bx - ax);
+    if (!d) return false;
+    const t = ((ax - s.x1) * (by - ay) - (ay - s.y1) * (bx - ax)) / d, u = ((ax - s.x1) * (s.y2 - s.y1) - (ay - s.y1) * (s.x2 - s.x1)) / d;
+    return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+  };
+  const { x, y, w, h } = r;
+  return cross(x, y, x + w, y) || cross(x + w, y, x + w, y + h) || cross(x, y + h, x + w, y + h) || cross(x, y, x, y + h);
+};
+const boxes = (flow.groups ?? []).map((g) => {
+  const members = flow.nodes.filter((n) => n.group === g.id).map((n) => pos.get(n.id)!);
+  if (!members.length) throw new Error(`${flow.id}: group ${g.id} has no nodes`);
+  const left = Math.min(...members.map((m) => m.x)) - 12, right = Math.max(...members.map((m) => m.x)) + W + 12;
+  const top = Math.min(...members.map((m) => m.y)), bottom = Math.max(...members.map((m) => m.y)) + H;
+  const tw = g.label.length * 8 + 4;
+  const options = [
+    { bottom: false, anchor: 'start', tx: left + 12 }, { bottom: false, anchor: 'end', tx: right - 12 },
+    { bottom: true, anchor: 'start', tx: left + 12 }, { bottom: true, anchor: 'end', tx: right - 12 },
+  ].map((o) => {
+    const y = o.bottom ? top - 12 : top - 26, h = (o.bottom ? bottom + 26 : bottom + 12) - y;
+    const ty = o.bottom ? y + h - 8 : y + 18;
+    const rect = { x: o.anchor === 'start' ? o.tx : o.tx - tw, y: ty - 14, w: tw, h: 18 };
+    return { ...o, y, h, ty, clash: drawn.filter((e) => hits(e, rect)).length };
+  });
+  const best = options.reduce((m, o) => (o.clash < m.clash ? o : m));
+  return { ...g, x: left, y: best.y, w: right - left, h: best.h, tx: best.tx, ty: best.ty, anchor: best.anchor };
+});
+// A line drawn through another box would cross its label: place the nodes so every edge is clear of other boxes.
+for (const e of drawn) for (const n of flow.nodes) {
+  const p = pos.get(n.id)!;
+  if (n.id !== e.a && n.id !== e.b && hits(e, { x: p.x + 2, y: p.y + 2, w: W - 4, h: H - 4 }))
+    throw new Error(`${flow.id}: the edge ${e.a} -> ${e.b} passes through node ${n.id}; move a node so the line is clear`);
+}
+// Node labels wrap onto two lines when they would overflow the box (about 7.3 px per character at 15 px).
+const wrap = (label: string, room: number): string[] => {
+  if (label.length * 7.3 <= room) return [label];
+  const words = label.split(' ');
+  let best = [label], widest = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const l = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+    const w = Math.max(l[0].length, l[1].length);
+    if (w < widest) { widest = w; best = l; }
+  }
+  if (widest * 7.3 > room) throw new Error(`${flow.id}: node label "${label}" is too long for two lines in a ${W} px box`);
+  return best;
+};
+const namedSteps = flow.steps.some((s) => s.badge !== undefined);
+const stepOf = new Map(flow.steps.map((s, i) => [s.node, i + 1]));
+const lines = new Map(flow.nodes.map((n) => [n.id, wrap(n.label, stepOf.has(n.id) ? W - 48 : W - 16)]));
+for (const s of flow.steps) if (!pos.has(s.node)) throw new Error(`${flow.id}: step on unknown node ${s.node}`);
+const vw = PAD * 2 + cols * W + (cols - 1) * GX, vh = PAD * 2 + 18 + rows * H + (rows - 1) * GY;
+if (cols > 5) throw new Error(`${flow.id}: at most 5 columns keep labels at 12 px or more`);
+
+// The packet travels only along drawn edges in the direction of their arrows, and rests on the arrow just short of the
+// node it reached, so it never covers a label. A route is the shortest chain of outgoing edges from the previous step.
+// When the next step can't be reached that way (a new branch), the packet restarts at that branch's origin: the latest
+// earlier step that leads to it, else the nearest node with no incoming arrow. It never runs against an arrow.
+const REST = 18;
+type Pt = [number, number];
+const along = (from: Pt, to: Pt, d: number): Pt => {
+  const len = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+  return [from[0] + ((to[0] - from[0]) * d) / len, from[1] + ((to[1] - from[1]) * d) / len];
+};
+const outgoing = (id: string) => [...new Set(drawn.filter((d) => d.a === id).map((d) => d.b))];
+const incoming = (id: string) => [...new Set(drawn.filter((d) => d.b === id).map((d) => d.a))];
+// Breadth-first search over arrows (forward from a node, or backward to find what leads to it), with distances.
+const bfs = (start: string, next: (id: string) => string[]) => {
+  const prev = new Map<string, string>([[start, start]]), dist = new Map([[start, 0]]);
+  const queue = [start];
+  while (queue.length) {
+    const n = queue.shift()!;
+    for (const m of next(n)) if (!prev.has(m)) { prev.set(m, n); dist.set(m, dist.get(n)! + 1); queue.push(m); }
+  }
+  return { prev, dist };
+};
+const chain = (from: string, to: string): string[] | undefined => {
+  const { prev } = bfs(from, outgoing);
+  if (!prev.has(to)) return undefined;
+  const ids = [to];
+  while (ids[0] !== from) ids.unshift(prev.get(ids[0])!);
+  return ids;
+};
+const route = (stepIndex: number): Pt[] => {
+  const from = flow.steps[stepIndex - 1].node, to = flow.steps[stepIndex].node;
+  if (from === to) return [];
+  let ids = chain(from, to);
+  if (!ids) {
+    const { dist } = bfs(to, incoming);
+    const earlier = flow.steps.slice(0, stepIndex).map((s) => s.node).reverse().find((n) => n !== to && dist.has(n));
+    const roots = [...dist.keys()].filter((n) => n !== to && !incoming(n).length).sort((a, b) => dist.get(a)! - dist.get(b)!);
+    const origin = earlier ?? roots[0];
+    // Nothing leads to the step (it is itself an origin): no route, the packet restarts on the step's own arrow.
+    if (!origin) return [];
+    ids = chain(origin, to)!;
+  }
+  const pts: Pt[] = [];
+  ids.slice(1).forEach((b, i) => {
+    const e = drawn.find((d) => d.a === ids![i] && d.b === b);
+    if (!e) throw new Error(`${flow.id}: route for step ${stepIndex + 1} runs ${ids![i]} -> ${b} against or off the arrows`);
+    pts.push([e.x1, e.y1], [e.x2, e.y2]);
+  });
+  pts[pts.length - 1] = along(pts[pts.length - 1], pts[pts.length - 2], REST);
+  return pts;
+};
+// Where the packet rests on a node it reached without a route: on its first incoming arrow (else its outgoing one).
+const restAt = (id: string): Pt => {
+  const e = drawn.find((d) => d.b === id) ?? drawn.find((d) => d.a === id);
+  if (!e) throw new Error(`${flow.id}: step node ${id} has no edge`);
+  return e.b === id ? along([e.x2, e.y2], [e.x1, e.y1], REST) : along([e.x1, e.y1], [e.x2, e.y2], REST);
+};
+const routes = flow.steps.slice(1).map((_, i) => route(i + 1));
+const rests: Pt[] = [];
+flow.steps.forEach((s, i) => {
+  const r = i ? routes[i - 1] : [];
+  rests.push(r.length ? r[r.length - 1] : i && flow.steps[i - 1].node === s.node ? rests[i - 1] : restAt(s.node));
+});
+// A packet resting on the arrow a route starts along continues from where it rests, not from that arrow's tail.
+routes.forEach((r, i) => {
+  if (r.length < 2) return;
+  const [p, a, b] = [rests[i], r[0], r[1]];
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const u = ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / (len * len);
+  const off = Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / len;
+  if (off < 0.5 && u > 0 && u < 1) r[0] = p;
+});
+const round = (p: Pt) => p.map((v) => Math.round(v * 10) / 10);
+const routeData = JSON.stringify({ rests: rests.map(round), routes: routes.map((r) => r.map(round)) });
+---
+<figure class="flow" data-flow={flow.id} data-cols={cols} data-routes={routeData} style={`--flow-w: ${vw}px`}>
+  {heading && <h4 class="flow-path-title">{flow.title}</h4>}
+  <div class="flow-visual">
+    <svg viewBox={`0 0 ${vw} ${vh}`} role="img" aria-labelledby={`${flow.id}-title`} class="flow-svg">
+      <title id={`${flow.id}-title`}>{flow.title}. The list below describes the same sequence.</title>
+      <defs>
+        <marker id={`${flow.id}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 10 5 0 10z" class="flow-arrowhead" />
+        </marker>
+      </defs>
+      {boxes.map((b) => (
+        <g class="flow-group">
+          <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="14" />
+          <text x={b.tx} y={b.ty} text-anchor={b.anchor}>{b.label}</text>
+        </g>
+      ))}
+      {edges.map((e) => <line class="flow-edge" x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} marker-end={`url(#${flow.id}-arrow)`} />)}
+      {/* Under the nodes: the packet passes behind a box it crosses and rests on the arrow outside it. */}
+      <circle class="flow-packet" r="7" cx={rests[0][0]} cy={rests[0][1]} />
+      {flow.nodes.map((n) => {
+        const p = pos.get(n.id)!;
+        const step = stepOf.get(n.id);
+        const badge = step && (flow.steps[step - 1].badge ?? step);
+        return (
+          <g class="flow-node" data-node={n.id} data-step={step} data-lit={step ? '' : undefined}>
+            <rect x={p.x} y={p.y} width={W} height={H} rx="10" />
+            <text x={p.x + (step ? 40 : W / 2)} y={p.y + H / 2 + 5} text-anchor={step ? 'start' : 'middle'}>
+              {lines.get(n.id)!.length === 1 ? n.label : lines.get(n.id)!.map((l, i) => <tspan x={p.x + (step ? 40 : W / 2)} y={p.y + H / 2 + (i ? 14 : -3)}>{l}</tspan>)}
+            </text>
+            {badge && <g class="flow-badge"><circle cx={p.x + 20} cy={p.y + H / 2} r="12" /><text x={p.x + 20} y={p.y + H / 2 + 4.5} text-anchor="middle">{badge}</text></g>}
+          </g>
+        );
+      })}
+    </svg>
+    <div class="flow-controls">
+      <button type="button" class="button secondary" data-flow-action="replay">Replay</button>
+      <button type="button" class="button secondary" data-flow-action="prev">Previous step</button>
+      <button type="button" class="button secondary" data-flow-action="next">Next step</button>
+    </div>
+    <p class="flow-caption" aria-live="polite"></p>
+  </div>
+  <ol class:list={['flow-steps', { 'named-steps': namedSteps }]} role="list">
+    {flow.steps.map((s) => <li><strong>{s.check}.</strong> {s.text} <Cite ids={s.refs} order={order} /></li>)}
+  </ol>
+  <figcaption class="meta">{flow.caption}{flow.source && ` Based on the ${flow.source} public repository.`}{flow.synthesis && ' This sequence is our synthesis of the cited sources.'}</figcaption>
+  {flow.mistakes?.length ? (
+    <div class="flow-mistakes">
+      <h3>Where teams go wrong</h3>
+      <ul>{flow.mistakes.map((m) => <li>{m}</li>)}</ul>
+    </div>
+  ) : null}
+</figure>
+<script>
+  import '../scripts/flow';
+</script>
+<style>
+  .flow { margin: var(--s5) 0; display: grid; gap: var(--s4); container: flow / inline-size; }
+  .flow-visual { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); padding: var(--s4); }
+  .flow-svg { display: block; width: 100%; height: auto; max-width: max(52rem, var(--flow-w)); margin-inline: auto; font: 500 15px var(--font); }
+  .flow-group rect { fill: var(--surface-2); stroke: var(--border); stroke-dasharray: 5 4; }
+  .flow-group text { fill: var(--text-muted); font-size: 15px; font-weight: 600; }
+  .flow-edge { stroke: var(--text-muted); stroke-width: 1.6; }
+  .flow-arrowhead { fill: var(--text-muted); }
+  .flow-node rect { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; transition: stroke var(--t-med), fill var(--t-med); }
+  .flow-node text { fill: var(--text); }
+  .flow-badge circle { fill: var(--surface-2); stroke: var(--text-muted); }
+  .flow-badge text { fill: var(--text); font-size: 15px; font-weight: 700; }
+  .flow-node[data-lit] .flow-badge circle { fill: var(--accent); stroke: var(--accent); }
+  .flow-node[data-lit] .flow-badge text { fill: var(--accent-fg); }
+  .flow-node[data-active] rect { stroke: var(--accent); stroke-width: 3.5; fill: var(--accent-soft); }
+  .flow-packet { fill: var(--teal-bright, var(--accent)); stroke: var(--bg); stroke-width: 2; opacity: 0; }
+  .flow-moving .flow-packet { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .flow-packet { transition: opacity var(--t-med); }
+  }
+  .flow-controls { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: center; margin-top: var(--s3); }
+  .flow-controls .button { min-height: 2.75rem; }
+  .flow-caption { margin: var(--s3) auto 0; max-width: 46rem; text-align: center; min-height: 3em; }
+  .flow-path-title { margin: 0 0 var(--s2); font-size: 1.05rem; }
+.flow-steps { margin: 0; padding-left: 1.4rem; display: grid; gap: var(--s2); }
+  /* Long setting names (estimateFieldSourceAndConfidence=true) must wrap at 320 px. */
+  .named-steps { padding-left: 0; list-style: none; }
+  .flow-steps li, .flow-mistakes li { overflow-wrap: anywhere; }
+  .flow-steps li[data-active] { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-sm, 4px); }
+  .flow-mistakes h3 { font-size: var(--step-0); margin: 0 0 var(--s2); }
+  .flow-mistakes ul { margin: 0; padding-left: 1.2rem; color: var(--text-muted); }
+  @media (max-width: 600px) { .flow-visual { display: none; } }
+  /* Every SVG label is 15 px, so the SVG may shrink to 80% of its natural width (--flow-w) and keep text at 12 px or
+     more. Below that the step list replaces it. Widths: columns x 224 + gaps x 44 + 56, times 0.8, plus 34 px of frame. */
+  @container flow (width < 258px) { .flow[data-cols="1"] .flow-visual { display: none; } }
+  @container flow (width < 473px) { .flow[data-cols="2"] .flow-visual { display: none; } }
+  @container flow (width < 687px) { .flow[data-cols="3"] .flow-visual { display: none; } }
+  @container flow (width < 902px) { .flow[data-cols="4"] .flow-visual { display: none; } }
+  @container flow (width < 1116px) { .flow[data-cols="5"] .flow-visual { display: none; } }
+</style>

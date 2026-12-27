@@ -1,63 +1,64 @@
 ---
 import ArchDiagram from '../../components/ArchDiagram.astro';
-import LearnList from '../../components/LearnList.astro';
+import Cite from '../../components/Cite.astro';
+import References from '../../components/References.astro';
 import PageHead from '../../components/PageHead.astro';
 import Shell from '../../layouts/Shell.astro';
-import { seenLabel } from '../../lib/content';
+import { firstUse, seenLabel } from '../../lib/content';
 import { url } from '../../lib/routes';
 
 const baseline = [
   {
     id: 'gateway', title: 'A GenAI gateway as the front door',
-    what: 'One endpoint in front of every model deployment. It authenticates callers, applies token and rate limits, routes and fails over across deployments and regions, logs each request and records who used what.',
-    why: 'Without it, every application calls models directly, so you get no shared limits, no failover and no cost per team. Treat the gateway as a pattern, not a product: most FSI firms already run an enterprise API gateway, and Foundry works behind it. If you choose Azure API Management, use its documented AI gateway policies. Check private networking support and regional redundancy for whichever gateway you use; a regional gateway means deploying more than one.',
+    what: 'One endpoint for application model calls. It authenticates callers, applies token and rate limits, routes and fails over across deployments and regions, logs each request and records who used what.',
+    why: 'Clients can implement their own routing and failover. A gateway puts those decisions in one place, but it also needs a redundant route. Foundry can allocate costs by project for supported models. The bill for a deployment shared within a project does not identify each caller. Capture caller, cost center and usage in the app or gateway on each request, then reconcile the allocation to the bill. A connected model routes only requests that use that connection, not all Foundry traffic.',
     seen: seenLabel({ basis: 'customers-at-least', count: 6 }),
-    links: [{ label: 'Field guide: GenAI gateway', href: 'guides/genai-gateway/' }, { label: 'Pillar: security and networking', href: 'production/security-networking/' }],
-    learn: ['E1', 'E2', 'E3', 'E4'],
+    links: [{ label: 'Implementation guide: GenAI gateway', href: 'guides/genai-gateway/' }, { label: 'Security: network isolation', href: 'production/security/networking/' }],
+    learn: ['E1', 'E2', 'E3', 'E4', 'H3'],
   },
   {
     id: 'private-endpoints', title: 'Private endpoints, with public network access disabled',
     what: 'Inbound access to the model-serving resource goes through a private endpoint in your network, with public network access disabled on the resource, so models have no public path. Adding a private endpoint does not switch public access off by itself: set public network access to Disabled as its own baseline step, then confirm from outside your network that the endpoint refuses the call.',
     why: 'Model consumption needs only this inbound setup, which keeps stage 1 simple to approve. A network security perimeter can add logged, then enforced, rules around the resource. Agents bring a separate networking decision, and network injection is configured when the Foundry account is created, so make that decision before you create the pilot resource (see stage 3).',
-    links: [{ label: 'Field guide: agent networking', href: 'guides/agent-networking/' }, { label: 'Pillar: security and networking', href: 'production/security-networking/' }],
+    links: [{ label: 'Implementation guide: agent networking', href: 'guides/agent-networking/' }, { label: 'Security: network isolation', href: 'production/security/networking/' }],
     learn: ['C1', 'C4'],
   },
   {
     id: 'managed-identity', title: 'Managed identity to the backend',
     what: 'The gateway calls the model-serving resource with a managed identity and Microsoft Entra ID, with RBAC scoped to that resource.',
     why: 'API keys lack per-user traceability and are hard to rotate across many clients. Entra ID gives you conditional access, managed identities and granular roles, which is what an identity review expects to see.',
-    links: [{ label: 'Pillar: identity and access', href: 'production/identity-access/' }],
+    links: [{ label: 'Security: identity and access', href: 'production/security/identity/' }],
     learn: ['D1', 'D2'],
   },
   {
-    id: 'central-serving', title: 'A central model-serving Foundry resource, separate from business-unit agent resources',
-    what: 'Central IT or the data platform team owns one model-serving resource behind the gateway. Business units build agents in their own Foundry resources and consume models through the gateway (connected models) instead of deploying their own.',
-    why: 'Serving models and building agents have different owners, approvals and blast radius. Direct resource-to-resource model connections exist, but FSI teams usually keep the gateway in the middle for policy and attribution. Agree with the platform team which shared networking, identity, policy and monitoring resources they operate.',
-    links: [{ label: 'Pillar: governance, risk and compliance', href: 'production/governance-risk/' }, { label: 'Pillar: multi-model strategy', href: 'production/multi-model/' }],
-    learn: ['E4', 'P3', 'D2'],
+    id: 'central-serving', title: 'One serving service, a separate Foundry account in each region',
+    what: 'The platform team operates one logical model service. Give each region its own Foundry account, private endpoint, model deployments and capacity. Route between those backends at the gateway. Business units keep their agents in separate resources.',
+    why: 'A second deployment in one account is not a regional recovery plan. Before a pilot, route a synthetic request to each backend. Confirm the region in the trace, the private DNS answer, the model version and the policy result. Check that the recovery region can carry the agreed load.',
+    links: [{ label: 'Governance: turn controls into evidence', href: 'production/governance/' }, { label: 'Pillar: multi-model strategy', href: 'production/multi-model/' }],
+    learn: ['E3', 'E4', 'P3', 'D2'],
   },
   {
     id: 'deployment-mix', title: 'Mixed deployment types and regions, with spillover',
-    what: 'Provisioned throughput for steady load, spillover to a standard deployment for bursts, priority processing for latency-critical paths, Batch for offline work, and at least two regions. Global, Data Zone or regional types follow your residency decision.',
-    why: 'Price, latency and capacity differ by deployment type and region, and each subscription and region pair has its own quota. Put the routing policy in the gateway and keep metrics per deployment so you can see which tier served each request.',
-    links: [{ label: 'Field guide: throughput and 429s', href: 'guides/throughput-and-429s/' }, { label: 'Field guide: data residency and deployment types', href: 'guides/data-residency-and-deployment-types/' }, { label: 'Pillar: capacity and throughput', href: 'production/capacity-throughput/' }],
-    learn: ['F1', 'G2', 'G3', 'G5', 'G4', 'G1'],
+    what: 'Pair a provisioned deployment with an active Standard deployment of the same model and version in the same resource for bursts. Repeat the pair in the recovery region and route regional failover through the gateway. Choose Global, Data Zone or regional processing to match residency requirements. Consider Batch for eligible offline work and Priority for time-sensitive calls on supported Global Standard or US Data Zone Standard deployments.',
+    why: 'Two requests can take the same gateway route and only one may spill over. Use Azure Monitor token metrics by deployment for totals only. For each attempt, log the correlation ID, resource, final status and available response headers. On success, look up x-ms-deployment-name in that resource to identify only the deployment type (provisioned or Standard). Keep x-ms-spillover-from-deployment and x-ms-spillover-error to explain the original failure even if the retry fails. Leave failed or unconfirmed attempts unattributed. For Standard and Priority processing, record service_tier from the successful response. A request can override the deployment setting and Foundry can downgrade Priority. A response of default means standard rates apply, even if you requested priority. If the response does not confirm the tier, mark it unknown.',
+    links: [{ label: 'Implementation guide: throughput and 429s', href: 'guides/throughput-and-429s/' }, { label: 'Implementation guide: data residency and deployment types', href: 'guides/data-residency-and-deployment-types/' }, { label: 'Pillar: capacity and throughput', href: 'production/capacity-throughput/' }],
+    learn: ['F1', 'G2', 'G3', 'G5', 'G4', 'G1', 'S22'],
   },
   {
     id: 'monitoring', title: 'Monitoring and usage attribution',
-    what: 'Application Insights and Azure Monitor for health and traces, a request ID recorded at the gateway and joined to diagnostic logs, and cost grouped by resource and tag.',
+    what: 'Use Application Insights and Azure Monitor for health and traces. Record team and response usage at the gateway. Verify any request ID match against diagnostic logs on each direct deployment. Reconcile costs by resource and tag.',
     why: 'Chargeback is usually the first thing a second business unit asks for, and it cannot be rebuilt from logs you never kept. The same records answer capacity questions and incident reviews.',
-    links: [{ label: 'Field guide: attribute and cap cost', href: 'guides/attribute-and-cap-cost/' }, { label: 'Sample: Foundry usage metering', href: 'samples/#foundry-usage-metering' }, { label: 'Pillar: cost visibility and billing', href: 'production/cost-billing/' }],
-    learn: ['A2', 'H2', 'H3'],
+    links: [{ label: 'Implementation guide: attribute and cap cost', href: 'guides/attribute-and-cap-cost/' }, { label: 'Sample: Foundry usage metering', href: 'use-cases/#sample-foundry-usage-metering' }, { label: 'Pillar: cost visibility and billing', href: 'production/cost-billing/' }],
+    learn: ['E1', 'S47', 'H2', 'H3'],
   },
 ];
 
 const releaseLayers = [
   {
     id: 'content-safety', title: 'Content safety guardrails at the right intervention points',
-    what: 'Guardrails on model deployments and agents screen user input and model output for harmful content, prompt attacks and PII and, where the tool supports it, check tool calls and tool responses. Agent content safety, PII and Task Adherence guardrails, and the two tool intervention points, are in preview.',
-    why: 'Risk teams ask which control catches which failure, and at which point. Map each risk to an intervention point, record the setting per environment, and prove it with test prompts in the evaluation gate rather than with a screenshot of the configuration.',
-    links: [{ label: 'Field guide: layer controls for agents', href: 'guides/layer-controls-for-agents/' }, { label: 'Pillar: governance, risk and compliance', href: 'production/governance-risk/' }],
+    what: 'Map input and output checks to each model deployment. Tool calls and tool responses are agent-only intervention points, not checks the model deployment runs. Verify support for the actual agent, tool and connection. Do not rely on prompt-agent guardrails for a connected model or a model brought through a gateway.',
+    why: 'A passing model check does not authorize an action. Have the application check the caller, requested action and arguments before execution and validate the result before using it. For a route without agent coverage, show those application checks in the review. Test a permitted and a refused action with fictional data and retain both outcomes.',
+    links: [{ label: 'Implementation guide: layer controls for agents', href: 'guides/layer-controls-for-agents/' }, { label: 'Governance: turn controls into evidence', href: 'production/governance/' }],
     learn: ['K2', 'K3'],
   },
   {
@@ -68,17 +69,17 @@ const releaseLayers = [
     learn: ['I1', 'I3', 'P4', 'I4'],
   },
   {
-    id: 'ci-cd', title: 'A CI/CD pipeline that promotes the exact tested candidate',
-    what: 'Infrastructure, agent configuration and prompts live in source control. The pipeline builds a candidate with pinned model and agent versions, deploys it to test, and promotes that same version to production only after the gates pass.',
-    why: 'Portal-created resources and moving "latest" versions make the release you tested differ from the one users reach. A hosted agent endpoint routes all traffic to one version, so plan the version you pin and how you roll back. Treat a model change as a new candidate.',
-    links: [{ label: 'Field guide: hosted agents in production', href: 'guides/hosted-agents-in-production/' }, { label: 'Field guide: model change and retirement', href: 'guides/model-change-and-retirement/' }, { label: 'Pillar: PoC-to-production delivery', href: 'production/poc-to-production/' }],
-    learn: ['J5', 'J3', 'R2', 'L3'],
+    id: 'ci-cd', title: 'Promote the tested source, not a test-project version number',
+    what: 'Record the source commit, dependency lockfile, prompts and model configuration that passed evaluation. For hosted agents, package and deploy that revision separately in each environment. Record the stable and candidate version IDs from the destination project, even if the numbers look familiar.',
+    why: 'A test version number can identify different code in another project. Keep the production endpoint pinned to the stable version while you test the candidate directly. After approval switch all traffic to the candidate, read back the serving version and run a smoke test. If it fails, restore and verify the previous pin.',
+    links: [{ label: 'Implementation guide: hosted agents in production', href: 'guides/hosted-agents-in-production/' }, { label: 'Implementation guide: model change and retirement', href: 'guides/model-change-and-retirement/' }, { label: 'Pillar: PoC-to-production delivery', href: 'production/poc-to-production/' }],
+    learn: ['Z4', 'J5', 'J3', 'R2', 'L3'],
   },
   {
     id: 'environments', title: 'Environment boundaries: dev, test and prod',
     what: 'Separate dev, test and production resources, identities and data, with network and access settings that match production in test. Only the pipeline deploys to production, and test data is approved or synthetic.',
     why: 'Shared environments let an experiment change a production setting or read production data. Agree with the platform team which landing zone each environment lives in and which shared networking, identity, policy and monitoring resources they operate.',
-    links: [{ label: 'Field guide: PoC to production handover', href: 'guides/poc-to-production-handover/' }, { label: 'Pillar: security and networking', href: 'production/security-networking/' }],
+    links: [{ label: 'Implementation guide: PoC to production handover', href: 'guides/poc-to-production-handover/' }, { label: 'Security: network isolation', href: 'production/security/networking/' }],
     learn: ['P3', 'P6'],
   },
 ];
@@ -87,15 +88,16 @@ const stage2 = [
   { text: 'Foundry IQ knowledge bases plan subqueries across knowledge sources and rerank the results. Decide per source whether to copy content into an index or retrieve it remotely.', learn: ['M1', 'M2'] },
   { text: 'Enforce document permissions at query time by passing the user identity, and ingest permission metadata from the start rather than re-indexing later.', learn: ['M3', 'M4'] },
   { text: 'Content Understanding extracts fields from documents with a schema, for pipelines such as onboarding packets or claims.', learn: ['M6'] },
-  { text: 'The search service gets its own private endpoint for clients and shared private links for private outbound access to data sources. Routing Foundry IQ model calls through API Management is in preview with specific tier and API requirements, so check it before you promise it.', learn: ['C3', 'E5'] },
+  { text: 'Give Search a private endpoint for clients. For supported indexer model calls through API Management, use a separate plain Premium v2 API without AI gateway features. Require a shared private link and private indexer execution. Verify the gateway-to-model path separately.', learn: ['C3', 'E5'] },
+  { text: 'A successful indexer run proves nothing about query connectivity. Search has no private route to API Management for query-time vectorization or knowledge base retrieval. For private-only access, exclude those calls from API Management and test a supported alternative for each workload before sign-off. Disable gateway public access only after verifying private routes and ruling out any public dependency.', learn: ['E5'] },
 ];
 
 const stage3 = [
   { text: 'Decide the agent networking mode before the first agent build: a Microsoft-managed virtual network or your own network. Network injection is configured when the Foundry account is created.', learn: ['C1'] },
-  { text: 'Bringing your own network means the standard agent setup with your own Storage, Azure Cosmos DB and Foundry IQ (Azure AI Search), and each of those needs its own approval, private endpoints and DNS.', learn: ['C2', 'C6'] },
+  { text: 'Bringing your own network does not by itself require customer-owned data resources. If you also choose the standard setup with your own Storage, Azure Cosmos DB, Foundry IQ (Azure AI Search) and Key Vault for secrets, get each approved and verify its private endpoint and DNS path.', learn: ['C1', 'C2', 'C6'] },
   { text: 'Choose prompt agents for instructions Foundry runs and hosted agents for your own code; pin and update hosted agent versions deliberately.', learn: ['B1', 'J3'] },
   { text: 'Put enterprise integrations in the harness: governed connectors to approved stores through Toolbox, with identity enforced there, so developers never copy content locally. Prefer managed user delegation; use on-behalf-of only when a backend requires it.', learn: ['B4', 'D6', 'D5'] },
-  { text: 'Govern hosted agent egress and add guardrails at the right intervention points. Several of these controls are in preview.', learn: ['C5', 'K2', 'K3'] },
+  { text: 'Govern hosted agent egress and add guardrails at the right intervention points. Check each control against your approval policy and the tools it supports.', learn: ['C5', 'K2', 'K3'] },
   { text: 'Plan recovery per dependency: for standard Agent Service deployments, the service provides no built-in state replication or point-in-time restore.', learn: ['J6'] },
 ];
 
@@ -107,9 +109,10 @@ const patterns = [
 ];
 
 const official = ['P2', 'P3', 'P6', 'E3', 'P1', 'P5'];
+const refs = firstUse(['C1'], ...baseline.map((c) => c.learn), ['Z4'], ...releaseLayers.map((c) => c.learn), ...stage2.map((s) => s.learn), ...stage3.map((s) => s.learn), ...patterns.map((p) => p.learn), official);
 ---
-<Shell title="Reference architecture" section="production" description="A minimum viable FSI model-serving baseline on Microsoft Foundry, how knowledge and agents layer on top, and four platform patterns.">
-  <PageHead eyebrow="Reference architecture" title="An FSI-ready baseline on Microsoft Foundry" lede="Kapil's synthesis from public guidance. Not an official Microsoft reference architecture." />
+<Shell referenceIds={refs} title="Reference architecture" section="production" description="A minimum viable FSI model-serving baseline on Microsoft Foundry, how knowledge and agents layer on top, and four platform patterns.">
+  <PageHead eyebrow="Reference architecture" title="An FSI-ready baseline on Microsoft Foundry" lede="Trace identity, data, network and approval decisions through a fictional financial-services agent." />
 
   <section class="section" aria-labelledby="baseline">
     <div class="wrap">
@@ -119,13 +122,13 @@ const official = ['P2', 'P3', 'P6', 'E3', 'P1', 'P5'];
           <h2 id="baseline">The minimum viable model-serving baseline</h2>
           <p>Most production AI in regulated FSI today is model consumption: chat, retrieval and document processing. Teams that skip the serving foundation to get a demo out come back to add a gateway, failover, spillover and chargeback before they can scale. A full landing zone covers everything; this is the smallest secure baseline, with the reason for each part. Add knowledge and agents on top once it holds.</p>
           <p><strong>Decide the network mode before you create the pilot resource.</strong> If agents will run on the resource, network injection is configured when the Foundry account is created, so choose a Microsoft-managed or your own virtual network first. A throwaway sandbox with fictional data can use defaults; the resource you intend to pilot and promote should be created with its final network mode and with public network access disabled.</p>
-          <LearnList ids={['C1']} label="Network mode: Microsoft Learn source" />
-          <p><span class="chip seen">Seen in the field</span></p>
+          <Cite ids={['C1']} order={refs} />
+          <p><span class="chip seen">Lessons from FSI teams</span></p>
         </div>
       </div>
       <aside class="callout preview disclaimer-note">
         <strong>Not an official Microsoft reference architecture</strong>
-        <p>This is Kapil's synthesis from public guidance and FSI field work. For Microsoft's reference architectures, start with the <a href="#official">official Architecture Center pages</a> below.</p>
+        <p>This is Kapil's synthesis from public guidance and work with FSI teams. For Microsoft's reference architectures, start with the <a href="#official">official Architecture Center pages</a> below.</p>
       </aside>
       <ArchDiagram />
     </div>
@@ -143,7 +146,7 @@ const official = ['P2', 'P3', 'P6', 'E3', 'P1', 'P5'];
             <p><strong>Why it is there:</strong> {c.why}</p>
             {c.seen && <p><span class="chip seen">{c.seen}</span></p>}
             <ul class="links">{c.links.map((l) => <li><a href={url(l.href)}>{l.label}</a></li>)}</ul>
-            <LearnList ids={c.learn} label={`${c.title}: Microsoft Learn sources`} />
+            <Cite ids={c.learn} order={refs} />
           </article>
         ))}
       </div>
@@ -156,7 +159,7 @@ const official = ['P2', 'P3', 'P6', 'E3', 'P1', 'P5'];
         <div>
           <p class="eyebrow">Delivery lane and runtime safety</p>
           <h2 id="delivery">How a change reaches production safely</h2>
-          <p>The serving baseline controls each request at runtime. The delivery lane controls what reaches that runtime: a candidate is built in dev, evaluated in test, and only the exact version that passed is promoted to production, where the guardrails, gateway and monitoring above apply to it.</p>
+          <p>Keep the tested commit and locked dependencies fixed. Build in each environment and verify which version its endpoint actually serves. The release record links those project-specific versions back to the same source. <Cite ids={['Z4']} order={refs} /></p>
         </div>
       </div>
       <div class="components">
@@ -166,7 +169,7 @@ const official = ['P2', 'P3', 'P6', 'E3', 'P1', 'P5'];
             <p>{c.what}</p>
             <p><strong>Why it is there:</strong> {c.why}</p>
             <ul class="links">{c.links.map((l) => <li><a href={url(l.href)}>{l.label}</a></li>)}</ul>
-            <LearnList ids={c.learn} label={`${c.title}: Microsoft Learn sources`} />
+            <Cite ids={c.learn} order={refs} />
           </article>
         ))}
       </div>
@@ -179,7 +182,7 @@ const official = ['P2', 'P3', 'P6', 'E3', 'P1', 'P5'];
         <div>
           <p class="eyebrow">Stages 2 and 3</p>
           <h2 id="layers">How knowledge and agents layer on top</h2>
-          <p>Both stages consume models through the same gateway, identity and monitoring. Don't start stage 3 until stage 1 holds.</p>
+          <p>Map each model call to its caller, route and monitoring. Check Search indexing and queries separately. Don't start stage 3 until stage 1 holds.</p>
         </div>
       </div>
       <div class="grid cols-2">
@@ -187,17 +190,17 @@ const official = ['P2', 'P3', 'P6', 'E3', 'P1', 'P5'];
           <p class="eyebrow">Stage 2</p>
           <h3 id="stage-2-title">Ground in your knowledge</h3>
           <ul class="stage-list">
-            {stage2.map((s) => <li><p>{s.text}</p><LearnList ids={s.learn} label="Microsoft Learn sources" /></li>)}
+            {stage2.map((s) => <li><p>{s.text}</p><Cite ids={s.learn} order={refs} /></li>)}
           </ul>
-          <p class="links"><a href={url('production/knowledge-retrieval/')}>Pillar: knowledge and retrieval</a> · <a href={url('guides/evaluate-document-pipelines/')}>Field guide: evaluate document pipelines</a></p>
+          <p class="links"><a href={url('production/knowledge-retrieval/')}>Pillar: knowledge and retrieval</a> · <a href={url('guides/evaluate-document-pipelines/')}>Implementation guide: evaluate document pipelines</a></p>
         </article>
         <article class="card stage" id="stage-3" aria-labelledby="stage-3-title">
           <p class="eyebrow">Stage 3</p>
           <h3 id="stage-3-title">Build agents</h3>
           <ul class="stage-list">
-            {stage3.map((s) => <li><p>{s.text}</p><LearnList ids={s.learn} label="Microsoft Learn sources" /></li>)}
+            {stage3.map((s) => <li><p>{s.text}</p><Cite ids={s.learn} order={refs} /></li>)}
           </ul>
-          <p class="links"><a href={url('guides/agent-networking/')}>Field guide: agent networking</a> · <a href={url('guides/hosted-agents-in-production/')}>Field guide: hosted agents in production</a> · <a href={url('production/agent-design/')}>Pillar: agent design and reliability</a></p>
+          <p class="links"><a href={url('guides/agent-networking/')}>Implementation guide: agent networking</a> · <a href={url('guides/hosted-agents-in-production/')}>Implementation guide: hosted agents in production</a> · <a href={url('production/agent-design/')}>Pillar: agent design and reliability</a></p>
         </article>
       </div>
     </div>
@@ -222,7 +225,7 @@ const official = ['P2', 'P3', 'P6', 'E3', 'P1', 'P5'];
                 <th scope="row">{p.name}</th>
                 <td>{p.looks}</td>
                 <td>{p.fits}</td>
-                <td><LearnList ids={p.learn} label={`${p.name}: Microsoft Learn sources`} /></td>
+                <td><Cite ids={p.learn} order={refs} /></td>
               </tr>
             ))}
           </tbody>
@@ -234,11 +237,12 @@ const official = ['P2', 'P3', 'P6', 'E3', 'P1', 'P5'];
   <section class="section tint" aria-labelledby="official">
     <div class="wrap">
       <h2 id="official">Official Microsoft architecture guidance</h2>
-      <p>The baseline and landing zone reference architectures in the Azure Architecture Center are the official sources. Use them for full detail; use this page for the FSI order of work.</p>
-      <LearnList ids={official} label="Official architecture guidance on Microsoft Learn" />
-      <p class="actions"><a class="button secondary" href={url('production/')}>Back to pilot to production</a><a class="button secondary" href={url('start/#decide')}>Decisions before your PoC</a></p>
+      <p>The baseline and landing zone reference architectures on Microsoft Learn are the official sources. Use them for full detail; use this page for the FSI order of work.</p>
+      <Cite ids={official} order={refs} />
+      <p class="actions"><a class="button secondary" href={url('production/')}>Back to production readiness</a><a class="button secondary" href={url('start/#decide')}>Decisions with long lead times</a></p>
     </div>
   </section>
+  <div class="wrap section"><References ids={refs} /></div>
 </Shell>
 
 <style>
@@ -251,8 +255,10 @@ const official = ['P2', 'P3', 'P6', 'E3', 'P1', 'P5'];
   .stage-list { padding-left: var(--s5); margin: 0; display: grid; gap: var(--s3); }
   .stage-list p { margin: 0; }
   .links { padding-left: var(--s5); margin: 0; font-size: var(--step--1); display: grid; gap: var(--s2); }
-  .links a { display: inline-block; min-height: 24px; padding-block: 2px; }
-  p.links { padding-left: 0; }
+  .links a { display: inline-block; vertical-align: top; min-height: 24px; padding-block: 2px; }
+  ul.links { display: block; }
+  ul.links li + li { margin-block-start: var(--s2); }
+  p.links { display: block; padding-left: 0; }
   .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
   .patterns { width: 100%; border-collapse: collapse; min-width: 46rem; }
   .patterns th, .patterns td { text-align: left; vertical-align: top; padding: var(--s3) var(--s4); border-bottom: 1px solid var(--border); }

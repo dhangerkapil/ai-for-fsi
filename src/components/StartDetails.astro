@@ -1,0 +1,69 @@
+---
+// What a reader needs to decide and start, at the point of use: scope, exclusions (samples), prerequisites, cost and the
+// start link. Shared by the use-case pages and the "Samples and tools" list on /use-cases/. Start and repository links
+// come from the entry's allowlisted repo (src/data/catalog.json via the content schema).
+import type { CollectionEntry } from 'astro:content';
+import { repoUrl } from '../data/taxonomy';
+import { modelParts } from '../lib/content';
+import { url } from '../lib/routes';
+import Cite from './Cite.astro';
+import { costRefs, roleRefs, workshopRefs } from '../data/workshop-refs';
+// order: the page's References order. When given, each block ends with its Microsoft documentation (see startDetailsRefs).
+type Props =
+  | { sample: CollectionEntry<'samples'>; workshop?: never; level?: 3 | 4 | 5; columns?: boolean; open?: boolean; order?: string[] }
+  | { workshop: CollectionEntry<'workshops'>; sample?: never; level?: 3 | 4 | 5; columns?: boolean; open?: boolean; order?: string[] };
+const { sample, workshop, level = 4, columns = false, open = false, order } = Astro.props;
+const docs = workshop ? workshopRefs[workshop.id] : undefined;
+const H = `h${level}` as 'h3' | 'h4' | 'h5';
+const repo = sample?.data.repo ?? workshop!.data.repo;
+const startHere = sample?.data.startHere ?? workshop!.data.startHere;
+const reviewed = sample?.data.reviewed ?? workshop!.data.reviewed;
+const pre = workshop?.data.prerequisites;
+const name = sample?.data.title ?? workshop!.data.title;
+---
+<div class="start-details" data-start-details>
+  {sample ? (
+    <div class:list={[{ 'grid cols-2': columns }]}>
+      <div><H>What it does</H><ul>{sample.data.does.map((d) => <li>{d}</li>)}</ul></div>
+      <div><H>What it doesn't do</H><ul>{sample.data.doesNot.map((d) => <li>{d}</li>)}</ul></div>
+    </div>
+  ) : (
+    <div><H>What you build</H><ul>{workshop!.data.outcomes.map((o) => <li>{o}</li>)}</ul></div>
+  )}
+  {order && (sample ? sample.data.sources : docs?.outcomes ?? []).length > 0 && <p class="meta">Microsoft documentation: <Cite ids={sample ? sample.data.sources : docs!.outcomes} order={order} /></p>}
+  <details open={open}>
+    <summary>Prerequisites and cost</summary>
+    {sample ? (
+      <><ul>{sample.data.prerequisites.map((p) => <li>{modelParts(p).map(({ value, model }) => model ? <span class="model-id">{value}</span> : value)}</li>)}</ul><p><strong>Cost:</strong> {sample.data.cost}{order && <> <Cite ids={costRefs} order={order} /></>}</p></>
+    ) : (
+      <><dl class="prereq">
+        <dt>Subscription</dt><dd>{pre!.subscription}</dd>
+        <dt>Roles</dt><dd>{pre!.roles.map((r, i) => <>{i > 0 && '; '}{r}{order && roleRefs(r).length > 0 && <> <Cite ids={roleRefs(r)} order={order} /></>}</>)}</dd>
+        <dt>Model deployments</dt><dd>{pre!.models.join('; ')}</dd>
+        <dt>Quota</dt><dd>{pre!.quota}</dd>
+        <dt>Cost</dt><dd>{pre!.cost}</dd>
+        <dt>Cleanup</dt><dd>{pre!.cleanup}</dd>
+      </dl>
+      {order && (docs?.prereq ?? []).length > 0 && <p class="meta">Microsoft guidance on these requirements: <Cite ids={docs!.prereq} order={order} /></p>}</>
+    )}
+  </details>
+  <p class="actions start-links">
+    <a class="button primary" href={startHere} data-start-link>{workshop ? 'Start the workshop' : 'Start here'}<span class="visually-hidden">: {name}</span></a>
+    {sample
+      ? <a class="button secondary" href={repoUrl(repo)}>Open the repository<span class="visually-hidden">: {name}</span></a>
+      : <a class="button secondary" href={url(`workshops/${workshop!.id}/`)}>Workshop details<span class="visually-hidden">: {name}</span></a>}
+    <span class="meta">Last reviewed <time datetime={reviewed}>{reviewed}</time></span>
+  </p>
+</div>
+
+<style>
+  .start-details { position: relative; z-index: 1; }
+  h3, h4, h5 { font-size: var(--step-0, 1rem); margin-block: var(--s3) var(--s2); }
+  details { margin-block: var(--s3); }
+  summary { cursor: pointer; min-height: 44px; display: list-item; padding-block: var(--s2); }
+  /* One column: a label column of max-content widened the whole sample grid past narrow screens. */
+  .prereq { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
+  .prereq dt { font-weight: 600; }
+  .prereq dt:not(:first-child) { margin-top: var(--s2); }
+  .prereq dd { margin: 0; overflow-wrap: anywhere; }
+</style>

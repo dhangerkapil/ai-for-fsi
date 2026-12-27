@@ -3,17 +3,17 @@ title: "Multi-model strategy"
 short: "Multi-model"
 order: 12
 icon: layers
-summary: "Most FSI estates use several models and providers, often behind a gateway the customer already owns. Pick the smallest model that passes, and keep the model layer swappable."
+summary: "Plan for more than one model and provider, and for a gateway you may already own. Pick the smallest model that passes, and keep the model layer swappable."
 whyItHappens: "Teams ask whether they need a large model before the decision, cost and integrations are scoped, build each new provider as a new project, and assume Foundry must replace the gateway, control plane or identity provider they already run. Partner models bring their own terms and billing units."
 whatWorks:
   - step: "Choose model size from evidence"
-    detail: "Scope the decision, estimate cost and run a PoC against the incumbent process. Smaller or fine-tuned models often meet the bar for classification and extraction at lower cost and latency."
+    detail: "Scope the decision, estimate cost and run a PoC against the incumbent process. A smaller or fine-tuned model can meet the bar at lower cost and latency; benefits are not guaranteed, so compare it with your baseline."
     learn: [N1, O1, O2]
   - step: "Route by request where it fits"
-    detail: "Model router selects a model per request based on complexity; version 2025-11-18 is GA."
+    detail: "Model router selects a model per request based on complexity; pin the router version you tested, such as 2025-11-18."
     learn: [N6]
   - step: "Keep one endpoint in front of many models"
-    detail: "Use a GenAI gateway in front of every provider for authentication, limits, routing and attribution, whether it is the customer's gateway or Azure API Management."
+    detail: "Use a GenAI gateway in front of every provider for authentication, limits, routing and attribution, whether it is your existing gateway or Azure API Management."
     learn: [E3, E1]
   - step: "Approve providers and deployment types once"
     detail: "Distinguish models sold by Azure from partner and community models, review their license terms, and approve the deployment types and providers you will need up front."

@@ -7,10 +7,10 @@ summary: "Approvals, environment access and a missing serving foundation set the
 whyItHappens: "Teams build the demo first and the foundation later. Foundry is a set of capabilities with dependencies that security teams approve one by one, environment access arrives in weeks rather than days, and custom stacks get built before the native option is tested. The pilot then stalls while the platform is retrofitted."
 whatWorks:
   - step: "Serve models well first"
-    detail: "A minimum viable baseline: GenAI gateway front door, private endpoints, managed identity, a central model-serving resource, spillover and usage attribution. Add knowledge, then agents."
+    detail: "Put a gateway in front of the model service. Use managed identity, a Foundry account and private endpoint per region, and per-request usage records. Test spillover inside an account separately from failover to another region. Add knowledge, then agents."
     learn: [E3, G3, P2]
   - step: "Start approvals in week 1"
-    detail: "List the exact capabilities and dependencies the first use case needs (standard agent setup uses your own storage, search and database) and submit them before you build, not after the demo."
+    detail: "List the exact capabilities and dependencies the first use case needs (standard agent setup uses your own Storage, Foundry IQ (Azure AI Search), Azure Cosmos DB and Key Vault) and submit them before you build, not after the demo."
     learn: [C2, A1]
   - step: "Ask for environment access at kickoff"
     detail: "Bring network, DevOps and security teams into the kickoff and request the subscription, network path, identities and deployment pipeline in week 1. Keep a blocker list with named owners."

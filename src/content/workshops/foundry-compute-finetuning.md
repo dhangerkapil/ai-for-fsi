@@ -29,35 +29,34 @@ tracks:
     duration: 2 h
     modules: 1
     build: A governance and risk clinic for tuned models, then a priced decision record and a 12-week MVP plan.
-  - title: Optional Day 3 preview lanes
+  - title: Optional Day 3 lanes
     duration: Optional day; offline exercises 45 min each
     modules: 1
-    build: Grounded FSI extraction with a Programmed Training recipe (preview), offline first and live only with approved preview access.
+    build: Grounded FSI extraction with a Programmed Training recipe, offline first and live only once your subscription has approved access.
   - title: MAI lanes
     duration: 125 min
     modules: 3
-    build: Meet the MAI models, fine-tune MAI-Code-1.1-Flash with RFT, and grade an agent hill-climb, each offline or live.
+    build: Meet the MAI models, fine-tune MAI-Code-1.1-Flash with RFT, and grade an agent hill-climb, using saved results in the workshop. Reserve a separate supervised run if you need to retrain.
   - title: Managed Compute lanes
     duration: 155 min
     modules: 3
     build: Deploy an open model on an A100 GPU, serve LoRA adapters on two H100 GPUs, then load-test and price the serving choice.
 prerequisites:
-  subscription: An Azure subscription with an existing Microsoft Foundry project (setup creates no resources). The facilitator supplies the project endpoint, region, resource group and an existing comparison deployment, and pre-trains models 72 hours before the event.
+  subscription: An Azure subscription with an existing Microsoft Foundry project (setup creates no resources). The facilitator supplies the project endpoint, region, resource group and an existing comparison deployment.
   roles:
     - Foundry Owner, or Foundry User plus Foundry Account Owner, at the Foundry resource scope
     - Cognitive Services Usages Reader at the subscription scope for the quota check
-    - Reader on the subscription to read GPU quota for the Managed Compute lane
-  models: [An existing frontier comparison deployment, gpt-oss-20b as the default fine-tuning model, gpt-oss-120b for LoRA serving, MAI models for the MAI lanes]
-  quota: Fine-tuning quota for a supported model, region and training type. Managed Compute needs at least 1 Global A100 80 GB GPU (MC-1) and at least 2 Global H100 80 GB GPUs (MC-2). Day 3 Programmed Training and RFT lanes need approved preview access.
-  cost: Running the live labs creates billable Azure resources (fine-tuning jobs, model deployments and GPU compute). Offline replay paths cost nothing; the repo estimates about USD 1.5 to 3 per MC-1 run and USD 9 to 13 per MC-2 run.
-  cleanup: Delete GPU deployments as soon as each lab ends, because billing runs from create to delete.
-  tools: [Windows PowerShell, Python 3.12 or later, Git, Azure CLI, JupyterLab pinned in setup/requirements.txt, Node.js only to build the site]
+  models: [An existing frontier comparison deployment, gpt-oss-20b as the default fine-tuning model, MAI models for the MAI lanes]
+  quota: Fine-tuning quota for a supported model, region and training type.
+  cost: Running the live labs creates billable Azure resources (fine-tuning jobs, model deployments and GPU compute).
+  cleanup: Preview the cleanup ledger with python -m fsi_ft cleanup and use --execute only for the resources recorded for your work; it never deletes the shared comparison deployment. For the Managed Compute labs, confirm the teardown removed the target and adapters recorded in your run's receipt, and leave shared deployments in place.
+  tools: [Windows PowerShell, Python 3.12 or later, Git, Azure CLI, JupyterLab pinned in setup/requirements.txt, Node.js only for the maintainer build]
 getStarted:
   readiness: 'Complete Module 0 (setup and readiness, 60 to 90 minutes, before the event) in PowerShell: create the Python environment, install setup/requirements.txt and the harness, fill in .env with the project details your facilitator gives you, sign in with az login, then run setup/check_env.py for a readiness report.'
   steps:
     - Then read M1 When to fine-tune, and run the labs in agenda order, starting with Lab 0, which scores an untuned model on 77 banking intents.
     - Most labs replay saved results offline, so you can follow them without waiting for training. Live runs need the quota listed above.
-  preview: The optional Day 3 lanes, including Programmed Training and reinforcement fine-tuning, use preview features and run live only with approved preview access.
+  access: The optional Day 3 lanes, including Programmed Training and reinforcement fine-tuning, run live only once your subscription has approved access to those features; run them offline until then.
 outcomes:
   - Measure a base model against a tuned model on the same frozen data before deciding to fine-tune.
   - Choose between SFT, RFT and DPO, and between serverless, Developer and Managed Compute deployments.
@@ -73,4 +72,4 @@ commit: "b97d7e02"
 ---
 An evidence-first fine-tuning workshop on Microsoft Foundry. You score an untuned model, compare it with a tuned one on the same frozen data, put tuned models into intake workflows and price the training and serving choice in a decision record. Examples cover banking intents, card disputes, settlement exceptions, complaints and insurance claims.
 
-It is for developers, data scientists and architects who build with models, and for AI leads, risk and compliance and FinOps readers who decide whether tuning is worth it. Participants choose an Observer, Builder or Engineer path. Models are pre-trained before the event, and most notebooks replay saved results offline, so nobody waits for training in the room.
+It is for developers, data scientists and architects who build with models, and for AI leads, risk and compliance and FinOps readers who decide whether tuning is worth it. Participants choose an Observer, Builder or Engineer path. The tuned models are trained before the event, and most notebooks replay saved results offline, so nobody waits for training in the room.

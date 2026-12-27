@@ -2,6 +2,7 @@
 import { ArrowUpRight, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { base, disclaimer, nav, url, type Section } from '../lib/routes';
 import '../styles/site.css';
+import GoDeeper from '../components/GoDeeper.astro';
 
 interface Props {
   title: string;
@@ -9,6 +10,7 @@ interface Props {
   section?: Section;
   canonical?: string;
   noindex?: boolean;
+  referenceIds?: string[];
 }
 
 const { title, description, section, canonical = Astro.url.pathname, noindex = false } = Astro.props;
@@ -52,8 +54,9 @@ const metadata = {
     <link rel="canonical" href={pageUrl} />
     {noindex ? <meta name="robots" content="noindex" /> : <script type="application/ld+json" set:html={JSON.stringify(metadata).replaceAll('<', '\\u003c')} />}
     <link rel="icon" type="image/svg+xml" href={`${base}mark.svg`} />
+    <slot name="head" />
   </head>
-  <body>
+  <body class:list={{ fallback: noindex }}>
     <a class="skip" href="#main">Skip to content</a>
     <header class="masthead">
       <div class="wrap header-row">
@@ -63,7 +66,7 @@ const metadata = {
             <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#mark-g)"/>
             <path d="M9 21.5 16 9l7 12.5M11.6 17h8.8" fill="none" stroke="#04121f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span>AI for FSI<small>Microsoft Foundry field hub</small></span>
+          <span>AI for FSI<small>Microsoft Foundry for financial services</small></span>
         </a>
         <nav id="sections" aria-label="Main">
           {nav.map(({ id, label, href }) => (
@@ -85,12 +88,33 @@ const metadata = {
         </div>
       </div>
     </header>
-    <main id="main" tabindex="-1"><slot /></main>
+    <script>
+      // Refresh after font loading, viewport changes and opening collapsed details.
+      const tableWidths = new ResizeObserver((entries) => {
+        for (const { target } of entries) {
+          const region = target.closest<HTMLElement>('.table-wrap, .table-scroll');
+          if (!region || !region.clientWidth) continue;
+          const scrolls = region.scrollWidth > region.clientWidth + 1;
+          region.toggleAttribute('data-overflow', scrolls);
+          if (region.matches('.guide-table')) {
+            region.tabIndex = scrolls ? 0 : -1;
+            if (scrolls) region.setAttribute('aria-description', 'Use the left and right arrow keys to scroll.');
+            else region.removeAttribute('aria-description');
+          }
+        }
+      });
+      for (const table of document.querySelectorAll('.table-wrap > table, .table-scroll > table')) {
+        tableWidths.observe(table);
+        tableWidths.observe(table.parentElement!);
+      }
+    </script>
+    <main id="main" tabindex="-1"><slot />{!noindex && <GoDeeper route={Astro.url.pathname} referenceIds={Astro.props.referenceIds ?? []} />}</main>
     <footer class="site-footer">
       <div class="wrap footer-row">
         <div>
           <strong>AI for FSI</strong>
           <p>{disclaimer}</p>
+          <p data-footer-currency>Features change often. Check the linked Microsoft documentation for current availability and terms.</p>
         </div>
         <nav aria-label="Site">
           <a href={url('writing/')}>Writing</a>

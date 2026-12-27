@@ -15,6 +15,7 @@ traps:
   - Forgetting features that store content, such as conversations, files and traces.
   - Approving one region only, then having nowhere to go when capacity or a model is missing.
 learn: [F1, F2, F3, F4, F5, F6]
+stepRefs: [[F1], [F1], [F2, F4, F5], [F3], [F6], [F4]]
 reviewed: "2026-12-19"
 ---
 ## Steps
@@ -32,5 +33,5 @@ reviewed: "2026-12-19"
 
 3. Build a per-region bill of materials: every model version, deployment type, feature, tool and dependency the design needs, checked against the model availability tables, the feature availability page and the Agent Service region support list. A region that supports Foundry can still lack a feature you need.
 4. List every feature that stores content (responses, conversations, files, traces) and decide where each may live.
-5. Review data terms per model family. Claude data handling depends on the hosting option: provider-hosted processing can occur outside Azure and outside the selected geography.
+5. Review data terms per model family. For both Claude hosting options, the provider is the seller, operator and independent data processor under its own terms. Hosted on Azure keeps prompts and outputs on Azure. Provider-hosted processing can occur outside Azure and outside the selected geography.
 6. Approve at least two regions early, and re-check availability whenever the design changes.

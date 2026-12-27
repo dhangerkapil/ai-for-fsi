@@ -1,25 +1,61 @@
 ---
 import { getCollection } from 'astro:content';
+import Cite from '../../components/Cite.astro';
+import References from '../../components/References.astro';
 import FilterBar from '../../components/FilterBar.astro';
 import PageHead from '../../components/PageHead.astro';
+import RepoFigure from '../../components/RepoFigure.astro';
+import StartDetails from '../../components/StartDetails.astro';
+import { startDetailsRefs } from '../../data/workshop-refs';
 import Shell from '../../layouts/Shell.astro';
 import { capabilities, segments, stageLabel, stageNames, stages } from '../../data/taxonomy';
+import { firstUse, modelParts } from '../../lib/content';
 import { url } from '../../lib/routes';
 const usecases = (await getCollection('usecases')).sort((a, b) => a.data.title.localeCompare(b.data.title));
 const patterns = [...new Set(usecases.map((u) => u.data.pattern))].sort();
 const usedCapabilities = capabilities.filter((c) => usecases.some((u) => u.data.capabilities.includes(c)));
-const assets = (u: (typeof usecases)[number]) => (u.data.workshops.length || u.data.samples.length ? 'Workshop or sample' : 'Guidance only');
+// Only a referenced sample sets "Working sample available"; a workshop link alone does not.
+const sampleState = (u: (typeof usecases)[number]) => (u.data.samples.length ? 'Working sample available' : 'No sample yet');
+const samples = (await getCollection('samples')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+const sampleTitle = new Map(samples.map((s) => [s.id, s.data.title]));
+const workshops = (await getCollection('workshops')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+// The two advisor builds render together as "two ways to build it".
+const pair = [
+  { id: 'investment-advisor-agent-microsoft-iq', way: 'Single agent' },
+  { id: 'microsoft-iq-durable-harness-foundry', way: 'Multi-agent' },
+];
+const pairIds = new Set(pair.map((p) => p.id));
+const byId = new Map(samples.map((s) => [s.id, s]));
+const solo = samples.filter((s) => !pairIds.has(s.id));
+// References follow first use: the intro, the samples summary, then each sample card's documentation in page order.
+// Learn pages for the capabilities in the filter: models, agent types, Foundry IQ, Content Understanding, Toolbox, web grounding, evaluation, tracing, guardrails, AI gateway, fine-tuning and Batch.
+const capabilityRefs = ['N1', 'B1', 'B2', 'M1', 'M6', 'B4', 'B5', 'I1', 'J1', 'K2', 'E1', 'O1', 'G4'];
+const refs = firstUse(['A1'], capabilityRefs, ['S2'], ...pair.map((p) => byId.get(p.id)!.data.sources), ...solo.map((s) => s.data.sources), ...workshops.map(startDetailsRefs));
+const usedBy = (id: string) => usecases.filter((u) => u.data.samples.some((s) => s.id === id));
+// Availability is counted from the collection, so the hub never claims code a use case doesn't have.
+const withSample = usecases.filter((u) => u.data.samples.length > 0).length;
+const workshopOnly = usecases.filter((u) => !u.data.samples.length && u.data.workshops.length > 0).length;
+const neither = usecases.length - withSample - workshopOnly;
+const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+const sampleFilter = url(`use-cases/?sample=${encodeURIComponent('Working sample available')}`);
 ---
-<Shell title="Use cases" section="use-cases" description="Use-case patterns financial services teams are building on Microsoft Foundry, filterable by segment, pattern, capability, maturity stage and available asset.">
-  <PageHead eyebrow="Use cases" title="What FSI teams are building" lede={`${usecases.length} anonymized patterns, each mapped to Foundry building blocks, the production pillars that decide whether it ships, and a place to start.`} />
+<Shell referenceIds={refs} title="Use cases and working samples" section="use-cases" description="Use-case patterns financial services teams are building on Microsoft Foundry, filterable by segment, pattern, capability, maturity stage and whether a working sample exists, with the samples and workshops available today.">
+  <PageHead eyebrow="Use cases" title="Use cases and working samples" lede={`${n(usecases.length, 'anonymized pattern', 'anonymized patterns')}, each mapped to Foundry building blocks and the production pillars that decide whether it ships. Working code exists for some of them, not all.`} />
   <div class="wrap section">
+    <p>Each pattern maps to Microsoft Foundry building blocks: agents, models and tools, with tracing and evaluation.{' '}<Cite ids={['A1']} order={refs} /></p>
+    <p data-availability>{[
+      `Of these, ${n(withSample, 'has', 'have')} a working sample`,
+      workshopOnly > 0 && `${n(workshopOnly, 'has', 'have')} a hands-on workshop but no sample yet`,
+      neither > 0 && `${n(neither, 'has', 'have')} neither yet, so ${neither === 1 ? 'its page points' : 'their pages point'} to where to start instead`,
+    ].filter(Boolean).join('; ')}. <a href={sampleFilter}>Show only use cases with a working sample</a> or <a href="#samples">jump to samples and tools</a>.</p>
     <FilterBar label="Filter use cases" target="[data-usecase]" groups={[
       { id: 'segment', legend: 'Line of business', options: [...segments] },
       { id: 'pattern', legend: 'Pattern', options: patterns },
       { id: 'capability', legend: 'Foundry capability', options: usedCapabilities },
       { id: 'stage', legend: 'Maturity stage', options: stages.map((s) => stageNames[s]) },
-      { id: 'asset', legend: 'Asset available', options: ['Workshop or sample', 'Guidance only'] },
+      { id: 'sample', legend: 'Working sample', options: ['Working sample available', 'No sample yet'] },
     ]} />
+    <p class="meta">Microsoft documentation for the Foundry capabilities in this filter:{' '}<Cite ids={capabilityRefs} order={refs} /></p>
     <div class="grid cols-3" style="margin-top:var(--s5)">
       {usecases.map((u) => (
         <article class="card" id={u.id} data-usecase
@@ -27,17 +63,84 @@ const assets = (u: (typeof usecases)[number]) => (u.data.workshops.length || u.d
           data-filter-pattern={u.data.pattern}
           data-filter-capability={u.data.capabilities.join('|')}
           data-filter-stage={u.data.stages.map((s) => stageNames[s]).join('|')}
-          data-filter-asset={assets(u)}>
+          data-filter-sample={sampleState(u)}>
           <p class="eyebrow">{u.data.pattern}</p>
           <h2 style="font-size:var(--step-1)"><a class="stretched" href={url(`use-cases/${u.id}/`)}>{u.data.title}</a></h2>
           <p>{u.data.summary}</p>
           <ul class="chips">
             <li class="chip accent">{stageLabel(u.data.stages, u.data.crossStage)}</li>
-            {u.data.evidence && <li class="chip seen">Seen in the field</li>}
+            {u.data.evidence && <li class="chip seen">Common in FSI</li>}
             {u.data.segments.map((s) => <li class="chip">{s}</li>)}
           </ul>
+          {u.data.samples.length > 0 && <p class="meta use-samples">{u.data.samples.length === 1 ? 'Working sample' : 'Working samples'}{u.data.samples.map((s) => <a href={url(`use-cases/#sample-${s.id}`)}>{sampleTitle.get(s.id)}</a>)}</p>}
         </article>
       ))}
     </div>
   </div>
+
+  <section class="wrap section defer-render" aria-labelledby="samples">
+    <h2 id="samples">Samples and tools</h2>
+    <p class="summary">Working code you can deploy into your own subscription, and the hands-on workshops. Use fictional customer, account and transaction data; the batch Web IQ sample looks up public facts, and the usage metering tool reads usage and charges in your own tenant. Deploying creates billable Azure resources, so estimate each service first.{' '}<Cite ids={['S2']} order={refs} /></p>
+    <div class="pair" aria-labelledby="pair-title">
+      <h3 id="pair-title">Advisor meeting prep: two ways to build it</h3>
+      <div class="grid cols-2">
+        {pair.map(({ id, way }) => { const s = byId.get(id)!; return (
+          <article class="card sample" id={`sample-${s.id}`} data-sample>
+            <p class="eyebrow">{way} · {s.data.type} · Level {s.data.level}</p>
+            <h4>{s.data.title}</h4>
+            <p>{modelParts(s.data.summary).map(({ value, model }) => model ? <span class="model-id">{value}</span> : value)}</p>
+            <p class="meta">Microsoft documentation:{' '}<Cite ids={s.data.sources} order={refs} /></p>
+            <details class="sample-body">
+              <summary>Scope, setup and cost<span class="visually-hidden">: {s.data.title}</span></summary>
+              <RepoFigure repo={s.data.repo} />
+              <StartDetails sample={s} level={5} open />
+            </details>
+          </article>
+        ); })}
+      </div>
+    </div>
+    <div class="sample-list">
+      {solo.map((s) => (
+        <article class="card sample" id={`sample-${s.id}`} data-sample>
+          <p class="eyebrow">{s.data.type} · Level {s.data.level}</p>
+          <h3>{s.data.title}</h3>
+          <p class="summary">{modelParts(s.data.summary).map(({ value, model }) => model ? <span class="model-id">{value}</span> : value)}</p>
+          <p class="meta">Microsoft documentation:{' '}<Cite ids={s.data.sources} order={refs} /></p>
+          <details class="sample-body">
+            <summary>Scope, setup and cost<span class="visually-hidden">: {s.data.title}</span></summary>
+            <RepoFigure repo={s.data.repo} />
+            <ul class="chips">{s.data.capabilities.map((c) => <li class="chip">{c}</li>)}</ul>
+            {usedBy(s.id).length > 0 && <p class="meta">Use cases: {usedBy(s.id).map((u, i) => <>{i > 0 && ', '}<a href={url(`use-cases/${u.id}/`)}>{u.data.title}</a></>)}</p>}
+            <StartDetails sample={s} columns open />
+          </details>
+        </article>
+      ))}
+      {workshops.map((w) => (
+        <article class="card sample workshop" id={`sample-${w.id}`}>
+          <p class="eyebrow">Hands-on workshop · {w.data.duration}</p>
+          <h3><a href={url(`workshops/${w.id}/`)}>{w.data.title}</a></h3>
+          <p class="summary">{w.data.tagline}</p>
+          <StartDetails workshop={w} columns order={refs} />
+        </article>
+      ))}
+    </div>
+  </section>
+  <div class="wrap section"><References ids={refs} /></div>
 </Shell>
+
+<style>
+  .sample-list .sample, .pair { margin-top: var(--s5); }
+  .pair .grid { align-items: start; }
+  .sample-body { border-top: 1px solid var(--border); }
+  .sample-body > summary { padding-block: var(--s3); color: var(--accent); font-weight: 600; cursor: pointer; }
+  .sample-body > summary:hover { text-decoration: underline; }
+  .sample-body .chips { margin-block: var(--s3); }
+  .sample h3 { font-size: var(--step-2); margin-block: var(--s2); }
+  .sample h4, .sample h5 { font-size: var(--step-0, 1rem); }
+  .pair .sample h4 { font-size: var(--step-1); }
+  .summary { font-size: var(--step-1); max-width: 70ch; }
+  .use-samples { position: relative; z-index: 1; display: grid; justify-items: start; gap: var(--s1); }
+  /* Cards past the first row skip style and layout until they near the viewport. */
+  [data-usecase]:nth-child(n+4) { content-visibility: auto; contain-intrinsic-size: auto 340px; overflow-clip-margin: 8px; }
+  @supports not (overflow-clip-margin: 8px) { [data-usecase]:nth-child(n+4) { content-visibility: visible; } }
+</style>

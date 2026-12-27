@@ -9,7 +9,7 @@ watchFor:
   - "Expecting another project to add hosted-session quota in the same subscription and region."
   - "Retry layers that multiply each other."
 check: "A region, network and capacity matrix that tests throttling, quota exhaustion, DNS failure, denied destinations and resume contention in each region."
-learn: [F5]
+learn: [F5, C1, U5]
 post: multi-agent-production-part-1
-preview: ["Network egress controls"]
+features: ["Network egress controls"]
 ---

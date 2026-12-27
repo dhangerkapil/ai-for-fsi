@@ -1,11 +1,12 @@
 ---
 title: Claude models in Foundry for engineering and analysis teams
-summary: Use Claude models under the firm's Azure controls for coding assistance, document analysis and agent work.
+summary: Use the Azure-hosted Claude models, which keep prompts and outputs on Azure, under the firm's Azure identity and network controls for coding assistance, document analysis and agent work.
 segments: [Banking, Payments, Capital Markets, Insurance, Wealth & Asset Management]
 pattern: Platform foundation
-capabilities: [Foundry Models, Prompt agents, AI gateway]
+capabilities: [Foundry Models, AI gateway]
 stages: ['1', '3']
-job: Engineering and analysis teams want Claude models, and the firm needs them under the same identity, network, billing and data controls as its other models.
+job: Engineering and analysis teams want Claude models, and the firm needs them under the same identity and network controls as its other models, with Marketplace billing in Claude Consumption Units and Anthropic's data terms reviewed separately, and its own content filtering in front of them, because Foundry doesn't provide built-in content filtering for Claude models at deployment time.
+acceptance: "The platform owner runs an approved fictional request through the chosen deployment. Record the hosting option, identity, response, token usage and trace ID so another engineer can repeat the check."
 built:
   - step: Claude deployments in Foundry
     detail: Deploy Claude models in a Foundry resource the platform team governs.
@@ -29,7 +30,7 @@ hard:
 workshops: [foundry-claude-workshop]
 samples: []
 evidence:
-  source: C-F-11
+  challenge: partner-model-bill-mismatch
   basis: customers
   count: 3
 ---

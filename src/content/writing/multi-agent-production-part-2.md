@@ -6,4 +6,5 @@ url: https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/global-enter
 summary: Seven release and operations practices for multi-agent systems on Microsoft Foundry hosted agents, from releasing the exact version you tested to rehearsing recovery until an authorized user can finish the task again. It closes with an improvement loop where tools suggest and measure, and a person approves every release.
 tags: [Agents, Release, Operations, Evaluation]
 pillars: [poc-to-production, evaluation-quality, observability-operations, cost-billing]
+sources: [Z4, I3, Z2, J6, S5]
 ---

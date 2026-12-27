@@ -6,12 +6,12 @@ icon: shield
 summary: "Model calls need a private endpoint. Agents, tools and web grounding bring network decisions that are fixed when the resource is created, so make them before the first agent build."
 whyItHappens: "Teams approve private endpoints for model consumption and assume the same design covers agents. Agents add an agent networking mode (managed virtual network or your own subnet) chosen at creation, private paths to tools and data, and egress such as web grounding. Each new path needs its own approval, DNS and firewall rules, and a missed one surfaces late as a blocked pilot."
 whatWorks:
-  - step: "Put a GenAI gateway in front of every model"
-    detail: "One private front door for all model traffic: authentication, token limits, routing and request logging. Keep the gateway you already run if it meets these needs; Azure API Management has documented AI gateway policies if you choose it."
-    learn: [E1, E3]
+  - step: "Route application model calls through a private gateway"
+    detail: "Use the gateway for authentication, token limits, routing and logging. For supported Search indexer model calls, use a plain Premium v2 API with a shared private link and private execution. Private Search queries need a supported alternative to API Management."
+    learn: [E1, E3, E5]
   - step: "Choose the agent networking mode before the first agent"
-    detail: "A Microsoft-managed virtual network is simpler to approve. Bringing your own network is configured when the Foundry account is created and pairs with the standard agent setup (your own Storage, Azure Cosmos DB and Foundry IQ), each needing private endpoints and DNS zones."
-    learn: [C1, C2]
+    detail: "For a managed network, keep the isolation mode, approved rules and connectivity test results. If security needs outbound traffic logs, bring your own subnet and firewall. Choose platform-managed data or the standard setup with your own Storage, Azure Cosmos DB and Foundry IQ, each needing private endpoints and DNS zones."
+    learn: [C1, C2, U2, U3]
   - step: "Validate every network path per region"
     detail: "Test image pull, ingress, egress, model calls, tool calls, retrieval, identity endpoints and telemetry in each region before rollout, including DNS failure and denied destinations."
     learn: [C1, C3]
@@ -22,17 +22,17 @@ whatWorks:
     detail: "Associate Foundry with a perimeter in Transition mode, review the access logs, then move to Enforced mode once the allowed rules are complete."
     learn: [C4]
 checklist:
-  - "All model traffic goes through one gateway on a private endpoint, with no public access on the Foundry resource."
+  - "Application model calls use a private gateway. Test Search indexing and query paths separately with public access off."
   - "The agent networking mode is decided and recorded before any agent is built."
   - "Every dependency in the standard agent setup has a private endpoint and a DNS zone."
   - "A region-by-network-path test matrix has passed for each region you deploy to."
   - "Web grounding is allowed only for named agents, with query content reviewed and every call logged."
-learn: [C1, C2, C3, C4, E1, B5]
+learn: [C1, C2, C3, C4, E1, E5, B5]
 guides: [agent-networking, genai-gateway, security-and-architecture-review]
 selfCheck:
   - id: gateway
-    question: "Do all model calls go through one gateway on a private endpoint?"
-    fix: "Put a GenAI gateway in front of every deployment and disable public network access on the Foundry resource."
+    question: "Have you tested the private gateway for applications and each Search model path you use?"
+    fix: "Verify each private route before disabling public access. Test Search indexers separately. For private query-time vectorization and knowledge base retrieval, verify a supported alternative to API Management."
   - id: agent-network-mode
     question: "Have you decided the agent networking mode before building agents?"
     fix: "Choose managed virtual network or your own subnet now, since the choice is made when the resource is created."

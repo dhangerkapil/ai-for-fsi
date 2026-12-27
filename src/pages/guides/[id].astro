@@ -1,43 +1,64 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { parseHTML } from 'linkedom';
+import Cite from '../../components/Cite.astro';
+import References from '../../components/References.astro';
+import { citeSteps } from '../../lib/cite-steps';
 import PageHead from '../../components/PageHead.astro';
 import Shell from '../../layouts/Shell.astro';
-import LearnList from '../../components/LearnList.astro';
-import { repoUrl } from '../../lib/content';
-import { url } from '../../lib/routes';
+import { firstUse, repoUrl } from '../../lib/content';
+import { movedPillarTitles, pillarUrl } from '../../lib/routes';
 export async function getStaticPaths() {
   return (await getCollection('guides')).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
 }
 const { entry } = Astro.props as { entry: CollectionEntry<'guides'> };
 const g = entry.data;
-const { Content } = await render(entry);
+const cited = citeSteps(entry.rendered?.html ?? '', g.stepRefs);
+// Give the no-script keyboard fallback a name even when the closest heading is just "Steps".
+const { document } = parseHTML(`<main>${cited.html}</main>`);
+for (const table of document.querySelectorAll('table')) {
+  const region = document.createElement('div');
+  const topic = table.querySelector('caption, thead th')?.textContent?.trim();
+  region.className = 'table-wrap guide-table';
+  region.setAttribute('tabindex', '0');
+  region.setAttribute('role', 'region');
+  region.setAttribute('aria-label', topic ? `${g.title}, ${topic}` : g.title);
+  table.replaceWith(region);
+  region.append(table);
+}
+const guideHtml = document.querySelector('main')!.innerHTML;
+const refs = firstUse(cited.order, g.learn, g.repos.length > 0 ? ['S2'] : []);
 const pillars = await getCollection('pillars', (p) => g.pillars.includes(p.id as never));
 ---
-<Shell title={g.title} section="guides" description={g.summary}>
-  <PageHead eyebrow="Field guide" title={g.title} lede={g.summary}>
+<Shell referenceIds={refs} title={g.title} section="guides" description={g.summary}>
+  <PageHead eyebrow="Implementation guide" title={g.title} lede={g.summary}>
     <ul class="chips on-ink-chips" style="margin-top:var(--s4)">{g.audience.map((a) => <li class="chip">{a}</li>)}</ul>
   </PageHead>
   <div class="wrap section guide">
     <aside class="callout watch"><strong>When you need it</strong><p>{g.whenYouNeedIt}</p></aside>
-    <div class="prose"><Content /></div>
+    <div class="prose" set:html={guideHtml} />
     <div class="grid cols-2">
-      <section aria-labelledby="checks"><h2 id="checks">Prove it before production</h2><ul class="checklist">{g.checks.map((c) => <li>{c}</li>)}</ul></section>
-      <section aria-labelledby="traps"><h2 id="traps">Pitfalls</h2><ul>{g.traps.map((t) => <li>{t}</li>)}</ul></section>
+      <section aria-labelledby="checks" data-cited><h2 id="checks">Prove it before production</h2><ul class="checklist">{g.checks.map((c) => <li>{c}</li>)}</ul><p class="meta">Sources for these checks: <Cite ids={g.learn} order={refs} /></p></section>
+      <section aria-labelledby="traps" data-cited><h2 id="traps">Pitfalls</h2><ul>{g.traps.map((t) => <li>{t}</li>)}</ul><p class="meta">Sources for these pitfalls: <Cite ids={g.learn} order={refs} /></p></section>
     </div>
     {g.repos.length > 0 && (
       <section aria-labelledby="code"><h2 id="code">Code to start from</h2>
-        {g.repos.map((r) => <><p><a href={repoUrl(r)}>{r}</a> on GitHub (fictional customer data; deploying creates billable Azure resources).</p></>)}
+        {g.repos.map((r) => <><p><a href={repoUrl(r)}>{r}</a> on GitHub (fictional customer data; deploying creates billable Azure resources). <Cite ids={['S2']} order={refs} /></p></>)}
       </section>
     )}
-    <h2>Microsoft Learn</h2>
-    <LearnList ids={g.learn} label="Microsoft Learn sources for this guide" />
-    <p class="meta">Pillars: {pillars.map((p, i) => <>{i > 0 && ', '}<a href={url(`production/${p.id}/`)}>{p.data.title}</a></>)}. Last reviewed <time datetime={g.reviewed}>{g.reviewed}</time>.</p>
+    <References ids={refs} />
+    <p class="meta">Pillars: {pillars.map((p, i) => <>{i > 0 && ', '}<a href={pillarUrl(p.id)}>{movedPillarTitles[p.id] ?? p.data.title}</a></>)}. Last reviewed <time datetime={g.reviewed}>{g.reviewed}</time>.</p>
   </div>
 </Shell>
 
 <style>
   .guide > * + * { margin-block-start: var(--s6); }
   .prose { max-width: 75ch; }
-  .prose :global(table) { border-collapse: collapse; display: block; overflow-x: auto; }
+  .prose:has(:global(.guide-table)) { max-width: none; }
+  .prose :global(li:not(:has(table))), .prose :global(p) { max-width: 75ch; }
+  .prose :global(.guide-table table) { min-width: 42rem; }
+  .prose :global(.guide-table:has(th:nth-child(6)) table) { min-width: 57rem; }
+  .prose :global(.guide-table code) { overflow-wrap: normal; }
+  @media print { .prose :global(.guide-table) { overflow: visible; } .prose :global(.guide-table table) { min-width: 0 !important; overflow-wrap: anywhere; } }
   .prose :global(th), .prose :global(td) { border-bottom: 1px solid var(--border); padding: var(--s2) var(--s3); text-align: start; vertical-align: top; }
 </style>

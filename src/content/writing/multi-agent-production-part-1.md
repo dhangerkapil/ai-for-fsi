@@ -6,4 +6,5 @@ url: https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/global-enter
 summary: Seven design and security practices for multi-agent systems on Microsoft Foundry, from choosing the simplest architecture to mapping every identity and naming every kind of state. A convincing response is where the engineering starts, not where it ends.
 tags: [Agents, Security, Architecture]
 pillars: [agent-design, identity-access, security-networking]
+sources: [P1, D4, C1, X10]
 ---

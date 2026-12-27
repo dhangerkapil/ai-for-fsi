@@ -1,0 +1,118 @@
+---
+title: Guardrails
+summary: Guardrails check content at four points in an agent run, the user input, tool call, tool response and output. They don't rate-limit, time out or approve actions. Start with the controls your risks need, measure the latency, and record which control fired where.
+order: 4
+eyebrow: Security · Guardrails
+layer: Guardrails
+roles: [Developer, Security, Risk and compliance]
+refs: [K3, V1, V2, V16, V8, K2, W91, V3, V4, V15, V6, V9, V11, N4, V5, V7, V10, V14, N6, Y21]
+guides: [layer-controls-for-agents]
+patterns: [guardrails-are-not-rate-limits, which-guardrails-first, protected-material-is-not-your-ip]
+repos: []
+lessons:
+  - text: "Teams expected guardrails to stop runaway tool calls and long-running agents. Guardrails check content; loop limits, timeouts, rate limits and spend caps are separate controls in the application and the gateway. Naming the owner of each control kept both in the design."
+    evidence: { basis: customers, count: 3 }
+  - text: "Teams that turned on every control at every point found agent runs noticeably slower, because checks repeat on every tool call and turn. Starting with prompt attack detection and the harm categories, then adding controls one at a time while measuring latency, gave a defensible baseline."
+    evidence: { basis: customers, count: 3 }
+  - text: "Protected material detection matches known third-party text and code. It doesn't know an institution's own confidential documents or source code. Teams that needed that protection used data classification and access control on the sources instead."
+    evidence: { basis: customers, count: 2 }
+reviewed: "2026-12-20"
+---
+
+## What FSI teams run into
+
+- **"Guardrails will stop a runaway agent."** Guardrails check content at intervention points. <Cite ids={['K3']} /> Loop limits, timeouts and rate limits belong to your application and gateway.
+- **Everything on, then too slow.** Each intervention point adds latency, and in an agent the checks repeat for every tool call and turn. <Cite ids={['K3']} />
+- **Expecting tool checks everywhere.** The tool call and tool response checks apply to supported tools only. <Cite ids={['K3']} />
+
+## Step 1: Start from the default policy
+
+Review the default guardrail policy by input and output before adding controls. <Cite ids={['V11']} /> Then create a guardrail, add the controls you need and assign it to the selected models or agents, in the portal or through REST. <Cite ids={['V9']} />
+
+## Step 2: Choose controls for each intervention point
+
+| Intervention point | What it checks <Cite ids={['K3']} /> | Controls to start with | Observable check |
+|---|---|---|---|
+| User input | What the user sends | Harm categories <Cite ids={['V1']} />, Prompt Shields for prompt attacks <Cite ids={['V2']} />, an Azure OpenAI model prompt blocklist <Cite ids={['V16']} /> or a separate Azure AI Content Safety text check <Cite ids={['V8']} /> | Test a prompt attack and any configured term restriction separately. Record which control blocked each input. |
+| Tool call | The proposed call and its arguments, for supported tools only: Foundry IQ (Azure AI Search), Azure Functions, OpenAPI, SharePoint grounding, Fabric data agent, Bing grounding, Bing Custom Search and Browser Automation <Cite ids={['K3']} /> | On the agent, select **Hate**, blocking level **High**, intervention point **Tool call** and action **Annotate and block**. <Cite ids={['K3', 'V9']} /> | A permitted call runs. For the denied case, verify a proposed call, a block at Tool call and no execution at the tool. An earlier refusal is inconclusive. |
+| Tool response | What a supported tool returns before the content enters the agent's memory or reaches the user | **Indirect attack** at **Tool response** with **Annotate and block** <Cite ids={['K3', 'V2']} /> | In a separate run, let the tool return a test document with a hidden instruction. Verify the block at Tool response before the agent uses the result. |
+| Output | The final answer | Harm categories, protected material <Cite ids={['V4']} />, personal data <Cite ids={['V3']} /> | Use a known code match to check the configured action below. Set the expected outcome before the test and record what reached the user. Keep the check open if you cannot tie the result to the output policy on the same request. In a separate test, confirm that an approved synthetic account identifier passes. |
+
+**Check the output where you enforce the policy.** A code match alone doesn’t prove that the guardrail blocked the output.
+
+- **Foundry Completions API.** In each choice’s `content_filter_results`, inspect `protected_material_code`. Microsoft’s example shows `detected` set to `true` and `filtered` set to `false`. The code matched and the filter let it through. For a blocking policy, verify that `filtered` is `true` on a match. When the result includes a `citation`, review its `URL` and `license`. <Cite ids={['V9']} />
+- **Foundry agent.** With **Annotate and block** at **Output**, verify that the agent’s guardrail blocked the test answer at that point. Use evidence from the agent run without requiring either API’s response fields. If you can’t confirm where the block occurred, leave the check open. <Cite ids={['K2']} />
+- **Separate Azure AI Content Safety request.** For `text:detectProtectedMaterialForCode`, inspect `protectedMaterialAnalysis`. On a match, check `codeCitations` for the `license` and `sourceUrls`. The service’s code index is current only through April 6, 2023. Use an indexed example for this test. This call alone can’t verify a Foundry guardrail. <Cite ids={['V15']} />
+
+**Prove which control stopped the call.** Use a test endpoint with no business side effects. Repeat the checks for each tool and record the policy version, tool and trace ID.
+
+1. Run a permitted call and confirm receipt at the endpoint. With the same policy, use a neutral prompt and an approved synthetic case where the content to detect appears only in the proposed arguments. Match the proposal and the **Hate** block at **Tool call** to the same attempt. Check the endpoint records for zero executions, including retries. Missing evidence leaves the check open. <Cite ids={['K3']} />
+2. Test business rules in application code before execution. For example, allow only a balance lookup on test account `A`. Confirm that the validator receives both lookups, allows `A` and denies `B`. Verify that only `A` reaches the endpoint. Record the application rule as the reason for denial. Keep [approval of consequential actions](../tools-actions/) separate.
+3. For tools outside the supported list, name and test the application controls for both arguments and returned content. Keep the tool disabled until both checks pass. <Cite ids={['K3']} />
+
+## Step 3: Check where each control actually applies
+
+A guardrail assigned in the portal doesn't mean every model, agent, deployment and response mode is covered. Check each row against your design before you rely on it.
+
+| Where it applies | What the documentation says | Observable check |
+|---|---|---|
+| Models sold by Azure | The guardrail system applies to all Foundry Models sold by Azure, except prompts and completions processed by audio transcription models. Only approved customers can turn off content-harm filtering on outputs. <Cite ids={['K2']} /> | Each deployment in the inventory shows its assigned guardrail |
+| Claude models | Foundry doesn't provide built-in content filtering for Claude models at deployment time; configure content safety during inference yourself. <Cite ids={['N4']} /> | A harmful test prompt to the Claude deployment is caught by your own Content Safety call, with a log entry |
+| Connected models and bring-your-own models | Guardrails don't support connected or bring-your-own models that a prompt agent uses through an AI gateway connection. <Cite ids={['K2']} /> | The review pack names the gateway or application control that replaces the guardrail for each such model |
+| Agents | Guardrails apply only to agents built in Foundry Agent Service. A prompt agent without the Microsoft Copilot harness inherits the model deployment’s guardrail until you assign a custom guardrail to the agent. That assignment fully overrides the model’s guardrail. A hosted agent’s model calls retain the model deployment’s guardrail. Check the agent boundary separately by protocol below. <Cite ids={['K2', 'W91']} /> | Record the effective guardrail for each agent and a named alternative for agents outside Agent Service. Require a blocked test on each deployed hosted endpoint or its replacement control. |
+| Groundedness detection | Applies to models, not to agents: added to a guardrail on an agent, it doesn't take effect for that agent. In Azure OpenAI it retires on April 30, 2027. <Cite ids={['K2']} /> It needs the grounding documents formatted and embedded, is optimized for English, and is offered in specific regions. <Cite ids={['V5']} /> | A test answer that contradicts its source document is flagged on a model call; agents rely on evaluation instead |
+| Custom categories | The standard custom categories API was retired on September 1, 2026 (migrate to custom text classification). The rapid API, for emerging text and image patterns, retires on April 30, 2027. Content Safety blocklists match exact text. <Cite ids={['V7']} /> Azure OpenAI model blocklists support exact matches or regular expressions on prompts or completions. <Cite ids={['V16']} /> | For each rapid category, test a replacement against the examples it needs to catch. A text list cannot check images. <Cite ids={['V7']} /> |
+| Default streaming | Completion content is buffered and checked before it's returned, but the last segment of a streamed response might be returned before the policy is applied to it. <Cite ids={['V10']} /> | For an Azure OpenAI model with a completion blocklist, test a term near the end of a long answer. Compare what reaches the client with and without streaming. <Cite ids={['V16', 'V10']} /> |
+| Asynchronous filter | Tokens are returned without buffering, and the violation signal arrives later, within about 1,000 characters of the violating content, before the stream stops. Your app must stop display and remove or replace content already shown. <Cite ids={['V10']} /> | A test violation stops the stream and the user interface removes the content already shown |
+| Auto (model router without a deployment) | Auto uses the Foundry resource's instant-access content filter. Check `properties.instant.raiPolicyName` on each resource. <Cite ids={['N6', 'Y21']} /> | If Auto is enabled, confirm the approved filter blocks a synthetic test prompt sent with `model` set to `auto`. If disabled, confirm the request fails because Auto is off. |
+
+**Verify the hosted agent boundary.** An active deployment can reference a missing policy and pass traffic unfiltered. Confirm the policy exists on the same Foundry resource as the project. For a custom policy, set `rai_policy_name` in `rai_config` to the full Azure Resource Manager policy ID. <Cite ids={['W91']} />
+
+- **Responses and Activity.** Foundry locates the text for you. Check the assigned policy on the deployed version. <Cite ids={['W91']} />
+- **Invocations.** Add `invocations_moderation` to `rai_config` or the policy screens nothing. Set `response_mode` to `non_streaming`, `streaming` or `both` to cover every response shape the agent returns. <Cite ids={['W91']} />
+- **Invocations WebSocket.** Foundry content safety moderation is unavailable on this protocol. Require application-level screening of incoming and outgoing messages or keep the endpoint disabled. <Cite ids={['W91']} />
+
+**Match each Invocations body separately.** The request and response each default to JSON. A plain-text request sent with that default can reach the agent unscreened. <Cite ids={['W91']} />
+
+- **Plain text.** Set `input_content_type` to `text` for a plain-text request or `output_content_type` to `text` for a plain-text response. Set both if both are plain text. Omit paths for each text body. <Cite ids={['W91']} />
+- **JSON request.** Use `input_paths` to select the user’s text. Invalid JSON or a path selection that finds nothing can leave the request unscreened. <Cite ids={['W91']} />
+- **JSON response.** Use `output_paths` for buffered replies and `stream_selectors` for streamed events. If the agent supports both modes, configure both settings. Match `event_type` to the event’s top-level `type` value and `text_field` to a top-level field name. Both matches are case-sensitive. An unmatched event contributes no text for screening. <Cite ids={['W91']} />
+
+**Enforce the Invocations limits.** Foundry forwards request bodies larger than 2 MB without input screening. It truncates text beyond 10,000 characters in a single check. When a path selects several values, Foundry joins them for screening, so checking each field separately can miss the limit. <Cite ids={['W91']} />
+
+- **Before the agent runs**, have the gateway enforce both the request body size and the total text per check. Reject requests that exceed either limit or have the application screen the full content before forwarding. Reject malformed bodies and unexpected fields that could carry unexamined user text.
+- **Before returning output**, enforce the same text limit per check or screen the entire output separately. Keep buffered responses within 1 MB. Foundry rejects larger buffered bodies with HTTP 502. Keep sensitive content out of error responses because Foundry skips those checks. <Cite ids={['W91']} />
+
+**Prove coverage before you record it.**
+
+1. Send a synthetic prompt that the policy should block through each deployed endpoint using its own protocol and the application’s actual request format. Verify where the block occurred. For WebSocket, verify the application blocks the test. <Cite ids={['W91']} />
+2. For Invocations, test the largest request body you accept and the longest text you allow per check. Place a synthetic case for the configured input control at the end of the selected text. Verify a block at the agent boundary. Then exceed each limit separately, including a case entirely beyond character 10,000. Verify rejection or a block by the separate control before the agent runs. Repeat with permitted content at the limits to confirm it passes. <Cite ids={['W91']} />
+3. Test output filtering separately for every response format, including each streamed event type that carries text. Check the end of the longest allowed output and the over-limit case. For a blocked Invocations stream, handle the terminal `content_filter` error event even when the status is HTTP 200. Earlier events may already have reached the client. <Cite ids={['W91']} />
+
+Use the severity descriptions to interpret annotations; the blocking level you configure decides the action. <Cite ids={['V1']} /> Read the blocking level as a threshold, not a severity: Low blocks only high-severity content, Medium blocks medium and high, and High blocks low, medium and high. Off blocks nothing in that category and, on outputs, needs an approval for modified guardrails; content rated Safe is annotated but never blocked. Record the level per category in the review pack, because "Low" is the least restrictive setting. <Cite ids={['V14']} />
+
+## Step 4: Decide what your app does when a control fires
+
+1. Record which control fired, at which point, with the trace ID. Without that, nobody can tune it.
+2. Check the action for your target. Agents support **Annotate and block**. Only models also support **Annotate** alone. Decide what your application displays after a block and when to ask a person to review it. <Cite ids={['K2']} />
+3. Use task adherence to flag proposed actions that drift from the user's request. <Cite ids={['V6']} />
+4. Tune the personal data filter so it doesn't block identifiers the business process needs. <Cite ids={['V3']} />
+
+## Step 5: Budget the latency
+
+The documented estimate is roughly 50 to 100 ms per intervention point, depending on content length and how many controls run. <Cite ids={['K3']} /> Multiply by the tool calls and turns in a typical run, and measure it in the agent, not in a single chat call.
+
+## Checklist
+
+<ul class="checklist">
+  <li id="check-guardrail-latency">Guardrail latency is measured in a typical agent run, across every tool call and turn, and agreed with the business; controls are added one at a time against that budget. <Cite ids={['K3']} /></li>
+  <li id="check-guardrail-coverage">Every model and agent in the inventory has a named guardrail, or a named replacement control where guardrails don't apply. <Cite ids={['K2', 'N4']} /> For each Foundry resource, record whether Auto is off or which instant-access filter you tested. <Cite ids={['N6', 'Y21']} /></li>
+</ul>
+
+## Prove it
+
+- A test set with prompt attacks, hidden instructions in documents and harmful requests is blocked or flagged at the expected point.
+- A normal business request containing the identifiers the process needs passes.
+- Every blocked request has a log entry naming the control and the intervention point.
+- Measured latency for a typical agent run is within the budget agreed with the business.
+- The guardrail settings, and what other controls cover, are documented in the review pack. <Cite ids={['K2']} />

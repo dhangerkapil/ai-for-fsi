@@ -1,0 +1,8 @@
+# Self-test: each URL must pass both repository link checks in scripts/validate.mjs.
+# Mapped samples (W45 leads the Claude workshop Go deeper list, W48 the immersion workshop list, W56 is a lab path).
+https://github.com/Azure-Samples/claude
+https://github.com/microsoft/agent-framework/tree/main/python/samples/03-workflows
+https://github.com/Azure-Samples/AI-Gateway/tree/main/labs/finops-framework
+https://github.com/Azure/azure-policy
+# An approved dhangerkapil repository still passes.
+https://github.com/dhangerkapil/foundry-claude-workshop

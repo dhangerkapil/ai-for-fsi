@@ -6,8 +6,9 @@ pillars: [capacity-throughput, cost-billing, identity-access]
 whenYouNeedIt: More than one application calls your models, you run more than one model or region, or finance needs chargeback.
 checks:
   - A caller without a valid Entra ID token is denied.
-  - A caller over its token rate limit gets HTTP 429, and a caller that has used up its quota period gets HTTP 403.
+  - On each API Management gateway, rate rejections return HTTP 429 and quota rejections return HTTP 403. The same counter key has been tested through both regions in a two-region design.
   - A forced backend failure fails over to the next deployment or region without client changes.
+  - Each Search workload passes its own test. For private-only access, verify each indexer and the separate query path before sign-off.
   - A usage record from the gateway can be joined to price and to a cost center.
 traps:
   - Putting business logic in gateway policies, so the gateway becomes an application nobody owns.
@@ -15,6 +16,7 @@ traps:
   - A single regional gateway in front of a multi-region model estate.
   - Calling Foundry from the gateway with API keys instead of a managed identity.
 learn: [E1, E2, E3, E4, E5]
+stepRefs: [[E1, E4], [E1], [E2], [E3], [E1], [E1], [E5], [E1, E2]]
 repos: [foundry-usage-metering]
 reviewed: "2026-12-19"
 ---
@@ -29,9 +31,13 @@ reviewed: "2026-12-19"
    | Your existing enterprise gateway | Your firm already runs one with approved identity, network and logging, and it can enforce the same controls. |
 
 2. Authenticate callers with Microsoft Entra ID. Have the gateway call Foundry with a managed identity, not keys.
-3. Add token limits per client or product. Set a tokens-per-minute rate, a quota over a period, or both. The policy returns HTTP 429 when the rate is exceeded and HTTP 403 when the quota is used up, so clients must handle both differently.
+3. In API Management, set a counter key per client or product in `llm-token-limit`. Set a rate per minute, a quota per period, or both. Handle HTTP 429 for rate and HTTP 403 for quota. The same key shares a counter across policy scopes on one gateway. Each regional or workspace gateway counts separately, even in one instance. Divide the allowance among all reachable gateways, including failover routes. Requests in flight can still overshoot.
 4. Load-balance and fail over across deployments and regions. A common pattern is provisioned capacity first, then standard capacity for bursts. Keep the backend list in configuration, not in policy code.
 5. Emit one usage record per request with caller, application, cost center, model, deployment, input and output tokens, latency and a correlation ID. Leave prompt text out by default.
 6. Add semantic caching only for answers that are safe to reuse across callers. Never cache answers that depend on the caller's data access.
-7. If you route Foundry IQ (Azure AI Search) model calls through API Management, note that knowledge-source ingestion and knowledge base retrieval through API Management are preview, need the Premium v2 tier and the 2026-11-01-preview API, and exclude some AI gateway features.
-8. Check the gateway itself: private networking, and regional redundancy. Some gateway tiers are deployed in one region, so plan more than one instance for a multi-region design.
+7. Separate Foundry IQ (Azure AI Search) model calls from application traffic. For supported workloads use a plain API on API Management Premium v2, the only supported tier. Self-hosted and workspace gateways and AI gateway features such as token limits, semantic caching and load balancing are unsupported here. Check the workload restrictions first. Knowledge-source ingestion and knowledge base retrieval models require API version `2026-11-01-preview`.
+
+   - **Indexing.** For private access, create a shared private link from Search to `Microsoft.ApiManagement/service` with group ID `Gateway`. Set `executionEnvironment` to `private` on your indexer. For knowledge-source ingestion, verify that the generated indexer runs privately and supports the link. Use the gateway hostname and secure the model backend connection separately. Run each indexer and verify its model call.
+   - **Queries.** Search has no private route to API Management for query-time vectorization or knowledge base retrieval. Neither a gateway private endpoint nor virtual network integration changes that. For private-only access, exclude these calls from API Management. Require a supported alternative and test each query workload before sign-off. A successful indexer proves neither path.
+   - **Cutover.** Disable public access on the gateway only after verifying the private routes and confirming no workload still needs public access. Repeat each test and keep a trace for each operation.
+8. Check private networking and regional redundancy for the gateway itself. Some tiers require separate instances for a multi-region design. Switching backend deployments behind one gateway does not test a second gateway. In a sandbox, [test the same counter key through both regions](../../finops/control/#step-1-route-every-call-through-the-gateway) and check the gateway and policy decision for each request. For one shared pool, verify that an upstream budget check blocks the second route when the first exhausts the pool.

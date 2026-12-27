@@ -42,7 +42,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-filter]')) 
     let shown = 0;
     for (const item of items) {
       const match = active.every(({ group, values }) => (item.dataset[`filter${group[0].toUpperCase()}${group.slice(1)}`] ?? '').split('|').some((v) => values.includes(v)));
-      item.hidden = !match;
+      item.toggleAttribute('hidden', !match);
       if (match) shown += 1;
     }
     reset.disabled = active.length === 0;
@@ -52,7 +52,8 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-filter]')) 
     for (const g of form.querySelectorAll<HTMLFieldSetElement>('fieldset[data-group]')) params.delete(g.dataset.group!);
     for (const { group, values } of active) for (const v of values) params.append(group, v);
     const query = params.toString();
-    history.replaceState(history.state, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
+    const search = query ? `?${query}` : '';
+    if (search !== location.search) history.replaceState(history.state, '', `${location.pathname}${search}${location.hash}`);
   };
   form.addEventListener('click', (e) => {
     const chip = (e.target as Element).closest<HTMLButtonElement>('button[data-value]');

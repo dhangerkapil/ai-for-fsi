@@ -1,0 +1,98 @@
+---
+title: Optimize the capacity mix
+summary: "Size provisioned throughput for steady traffic, use standard spillover for bursts and reserve only measured capacity. Check which offline jobs qualify for Batch or Flex."
+order: 5
+lifecycle: Optimize
+eyebrow: FinOps · Optimize
+roles: [Platform admin, FinOps and finance, Developer]
+refs: [S17, G3, G4, G5, G6, S11, S19, S16, G2, F2, S33, N7, N6, S3, S8, E3, I5, S20, S18, I6, S35, P2, F5, S39, S51, S52, U11, S53, H3, S49, S50, Y21]
+guides: [throughput-and-429s]
+patterns: []
+repos: [batch-web-iq-search-optimization, foundry-usage-metering]
+lessons:
+  - text: "Duplicate lookups drove up the cost of grounded batch jobs. Count distinct permitted inputs before lookup and forecast retries and model tokens before committing spend."
+    evidence: { basis: customers, count: 2 }
+reviewed: "2026-12-20"
+---
+
+## What FSI teams run into
+
+- **Provisioned throughput bought for spiky traffic.** Provisioned throughput is allocated capacity billed by the hour, so compare it against the workload's traffic and latency needs first. <Cite ids={['G2']} />
+- **An evaluation that changes what you test.** Check the model version, deployment type and region before moving an offline job. Batch requires Global Batch or Data Zone Batch and excludes fine-tuned models. Flex requires a supported model on a Global Standard deployment. An unsupported model returns HTTP 400 without falling back to Standard. <Cite ids={['G4', 'G6', 'S11']} />
+- **A region on the resource is no guarantee of local processing.** Check where inference may run against your approved boundary. If all processing must stay in one region, rule out both Batch and Flex. Keep the job on an approved regional endpoint and get the cost estimate approved first. <Cite ids={['F2', 'G6', 'S11']} />
+
+For example, to evaluate a fine-tuned model on its Developer deployment, use only data cleared for that deployment. Developer has no data residency guarantee. Neither Batch nor Flex fits this test. Estimate the token cost and get approval before running it on the original endpoint. <Cite ids={['G4', 'G6', 'S33']} />
+
+## Other levers
+
+- **Model router** selects a model for each request. In the same Foundry resource it tries eligible deployments of that exact model and version in order, first your provisioned throughput (PTU) deployment for OpenAI models, then your pay-as-you-go deployment. If those deployments are missing or return retryable errors, it tries router-managed capacity. <Cite ids={['N7']} /> With Auto or a direct model router deployment, count the routing fee per million input tokens on every routed request. Add the selected model's usage for both router-managed capacity and your pay-as-you-go deployment. Only requests served by your own PTU deployment use PTUs you already pay for and add just the routing fee. AI Gateway automatic model selection currently has its own charges and no model router routing fee. Check current terms. <Cite ids={['N6']} /> Reconcile the test period in Cost Management because Foundry cost controls can undercount model router usage. <Cite ids={['S3', 'S8']} />
+- **Priority processing** can reduce latency without increasing quota, and a gateway can route bursts from provisioned to standard capacity. <Cite ids={['E3']} />
+
+Use the [Web IQ sample’s plan command](../../use-cases/#sample-batch-web-iq-search-optimization) to forecast costs without calling search or a model. For bulk matching and evaluation, use synthetic or separately licensed data. Keep Web IQ results, attribution links and derived data out of both workflows. <Cite ids={['U11']} />
+
+### Compare the full cost of a change
+
+An idle PTU hour costs money even when the request log is empty. Use the [throughput and 429s implementation guide](../../guides/throughput-and-429s/) to set up spillover. Have the developer and FinOps lead compare equal periods before and after the change. <Cite ids={['S11', 'S18']} />
+
+1. **Reconcile tokens.** Use the [Foundry usage metering sample](../../use-cases/#sample-foundry-usage-metering) to record token usage per request. For supported token meters, compare totals by day, deployment and meter with Cost Management. Label list-price calculations and any per-request allocations as estimates. The [sample’s billing audit](https://github.com/dhangerkapil/foundry-usage-metering/blob/658a48dd32fa72f29b4b5cd5c2818fceb667c4bd/docs/billing-audit.md) excludes hourly PTU and hosted compute charges from token comparisons and blends service tiers in its summary. <Cite ids={['H3', 'S3']} />
+2. **Check the tier that served the request.** To separate Standard, Priority and Flex, record `service_tier` from each successful response at the gateway. Keep an unconfirmed tier unknown. Check the split against the billed meters before claiming a saving. <Cite ids={['G5', 'G6', 'H3']} />
+3. **Count capacity once.** Include the period’s PTU cost in Cost Management, including idle hours. For reservations, use amortized cost where available. Count covered usage and uncovered hours once, show unused reservation cost separately and exclude the purchase from this comparison. If finance cannot verify the allocation, defer the decision. <Cite ids={['S18', 'S49', 'S50', 'H3']} />
+4. **Check the remaining charges.** Count Standard spillover once in the token totals. Reconcile hosted runtime, routing fees, tools and other applicable charges separately. Add only amounts missing from the comparison. <Cite ids={['S11', 'S3', 'N6', 'H3']} />
+
+## Find and measure a saving in the traces
+
+Each cost lever trades something, such as latency or quality, so pick one, change only that, and measure it. The cost optimization overview lists the levers and what each trades; Insights in Foundry scans an agent's traces for recurring issues such as token spikes, with representative traces and a likely cause. <Cite ids={['S11', 'I5']} />
+
+A worked example, with fictional numbers and fictional rates that are not real prices: Insights flags that a claims agent resends about 4,800 tokens of policy text and tool definitions on every request, in a different position each time. The team fixes a set of 200 recorded requests with expected answers, moves the stable text to the start of the prompt so requests share an identical prefix, and reruns the same set with the same model.
+
+| Measure on the same 200 requests | Before | After |
+|---|---|---|
+| Average input tokens per request | 6,000 | 6,000 |
+| Average cached input tokens per request (`cached_tokens`) | 0 | 4,608 |
+| Input cost per 1,000 requests, at a fictional 1.00 USD per million input tokens and 0.25 USD per million cached tokens | 6.00 USD | 2.54 USD |
+| Evaluation pass rate | 184 of 200 | 184 of 200 |
+
+The saving counts only because the pass rate didn't move. Cache reads are billed at a discount for supported models on standard deployments, and only exact prefix matches benefit. On GPT-5.6 and later models cache writes can also charge, so compare `cache_write_tokens` with later cache reads. <Cite ids={['S20', 'S11']} />
+
+**Check Auto before comparing costs.** Auto uses Global Standard processing even when the resource is in your chosen region. Exclude it if the workload requires a narrower boundary. Otherwise verify the resource’s approved model subset and instant-access content filter with the [routing checks](../control/) before sending test data. <Cite ids={['N6', 'Y21']} />
+
+Test routing separately on the same cases at the same quality threshold. Compare the fixed model with the total of applicable routing fees on all requests, selected-model usage on your pay-as-you-go and router-managed requests, and the cost of provisioned capacity for the period. Count PTU use only where your own PTU deployment served the request. Include any idle PTU cost once on each side that carries it. <Cite ids={['N6', 'N7', 'S3', 'S18']} />
+
+**Example with no deployments.** Suppose the fixed model costs 10 fictional units. With Auto, router-managed capacity serves every request. Model usage costs 9 units and routing costs 2. The total is 11 units with zero PTUs. Switching would cost 1 unit more. <Cite ids={['N6', 'N7']} />
+
+### When to reject a saving: the same 200 requests
+
+Next, the team combines a brevity instruction with a lower output cap. Answers on the same 200 requests previously averaged 900 output tokens. With the cap at 400, the measured average is 380 tokens. As a result, the fictional output cost at 4.00 USD per million output tokens falls from 3.60 to 1.52 USD per 1,000 requests, so input plus output cost per 1,000 requests, with the cached prefix kept, falls from 6.14 to 4.06 USD. But 13 answers are now cut off before the conclusion, and the pass rate drops from 184 to 171 of 200, 6.5 points. The team rejects the change: a cut-off answer is still billed, and a failed claim answer costs a person's time to redo. Agree the rule before the test, for example "reject any change that loses a passing case unless the budget owner accepts it in writing", so the decision isn't argued after the numbers are in. <Cite ids={['S11']} />
+
+## More levers, with an owner and a check
+
+| Lever | Owner | What to do | How to check it |
+|---|---|---|---|
+| Agent Optimizer | Developer | Run it on the agent with model selection on, against the same evaluation set. Each run has its own model costs, which grow with candidates, dataset rows and evaluators; prompt agents show a minimum, estimated and maximum cost before you submit. Point tools at read-only or isolated test resources first, because evaluation calls them. | A composite score gain under 0.03 is noise. Compare the winner's measured token usage with the baseline, because optimized instructions are often longer. <Cite ids={['I6', 'S35', 'S11']} /> |
+| Output and retrieval limits | Developer | If your app builds the input, select history and passages before each turn. Keep the required policy and case evidence. Use `max_output_tokens` where supported. Automatic `truncation` handles context overflow and can drop evidence. | Replay the same cases. Check retained evidence, incomplete answers and billed tokens. Omit both request settings on the Copilot harness. <Cite ids={['S11', 'P2', 'S53', 'F5']} /> |
+| Tool-loop caps | Developer | Before each application tool call, including each retry, reserve one call against both the run and session limits in a single transaction. Share counters across turns and parallel workers. A new run keeps the session count. Stop if either limit would be exceeded or the reservation fails. | Compare reservations with actual tool executions. Foundry cost controls exclude agent tool charges. Reconcile Azure meters and any separate provider invoices. Use tool search for large toolboxes. <Cite ids={['S8', 'S3', 'H3', 'S11']} /> |
+| Idle provisioned and fine-tuned deployments | Platform admin | Check the deployment type and billing meter first. For fine-tuned models, Standard and Global Standard charge hourly for hosting. Developer bills only for tokens, so removing an idle Developer deployment saves nothing on hosting. Provisioned capacity bills by PTU-hour and managed compute by GPU-hour, even with no requests. | Match zero-request hours to billed hours. Before scaling down or deleting a deployment, check whether you can restore capacity. A PTU reservation keeps its original quantity, so scaling down can leave paid units unused. <Cite ids={['S33', 'S11', 'S18']} /> |
+| Log ingestion | Platform admin | Match data collection rules to the destination table schema because unstored columns can still be billed. Before changing a table plan, complete the monitoring and evidence checks below. Keep alert-dependent tables on Analytics until a replacement path has delivered a test notification. Commitment tiers start at 100 GB a day and cover Analytics ingestion only. | Compare billable GB using `_BilledSize` and `_IsBillable`, plus query, retention and search costs. Accept a saving only after alerts and evidence retrieval still pass. <Cite ids={['S39', 'S51']} /> |
+
+**When the service runs the tools.** Before each request, reserve the maximum possible number of built-in calls against both limits in the same transaction. Disable automatic retries or include every possible attempt in that reservation. If the reservation fails, do not send the request. Where supported, set `max_tool_calls` no higher than the allowance reserved for one attempt. It limits built-in calls across one response only. The service ignores further attempts in that response. Your application must still enforce both limits for its own functions. Omit this setting on the Copilot harness. <Cite ids={['S53', 'F5']} />
+
+For a strict budget, skip any tool path whose calls or charges you cannot bound in advance. A call count alone cannot cap spend. Keep the reservation after a timeout until you know what ran. <Cite ids={['S3', 'S8']} />
+
+## Change a log table plan without losing monitoring
+
+A table can be rarely queried by people and still drive an incident alert. Moving it from Analytics to Auxiliary stops that table's alerts. Use this procedure before counting a saving. <Cite ids={['S51']} />
+
+1. **Inventory dependencies before changing anything.** The platform admin and operations owner record the table, current plan, retention, alert rules, summary rules, dashboards, audit queries and required export, replication or restore paths. Check the table's supported plans in **Log Analytics workspace → Tables → Manage table** and confirm the operator has workspace and table write permission. Check each required feature against the selected plan. Auxiliary supports no restore, data export rules or workspace replication. Stop if a required capability has no tested alternative. Capture an evidence query with expected records and, where monitoring is required, a baseline test event and its delivered notification. Availability also varies by table and workspace pricing tier. <Cite ids={['S51', 'S39', 'S52']} />
+2. **Prove the replacement monitoring path first.** Keep alert-dependent tables on Analytics until operations has tested a supported alternative against the required detection time and the intended recipient has received its notification. Basic supports Simple Log Alerts, so do not assume an existing alert rule will carry over. Changing Analytics to Basic or Auxiliary can break resource-scoped summary rules and adds query charges, including summary queries. Basic and Auxiliary summary rules are limited to one table. Adapt affected rules to a supported scope and query, then test their output before switching. Stop if any dependency lacks a working replacement. <Cite ids={['S51', 'S52']} />
+3. **Approve access and cost through the transition.** The audit owner checks the required retention and retrieval method. Analytics to Basic keeps total retention, but data older than 30 days becomes long-term retention. An interactive query spanning an Analytics-to-Auxiliary switch can return partial results. Query each side of that boundary separately and reconcile the expected records. After switching Auxiliary back to Analytics, older Auxiliary data requires a search job or the search REST API. Plan changes are limited to one per table per week, so a quick switch back cannot be the recovery plan. Keep replacement monitoring and evidence access available during that interval. FinOps includes ingestion, scanned query GB, summary queries, retention and search-result ingestion in the estimate. <Cite ids={['S51', 'S39']} />
+4. **Switch one eligible table and verify again.** The authorized admin selects the approved plan in **Manage table**, saves it and records the change time. Where monitoring is required, operations sends a new known test event and confirms the intended recipient receives the required notification. Check the output of applicable summary rules and any required export, replication or recovery path against the recorded baseline. The audit owner retrieves known records from before and after the change using the methods tested above. Record missing or partial results as a failed migration check. Keep the alternate monitoring path active and stop further migrations until it is resolved. FinOps compares the complete cost for comparable periods before accepting the saving. These are the team's verification steps for the documented plan limitations. <Cite ids={['S51', 'S39']} />
+
+## Prove it
+
+- Each cost change was measured on a fixed evaluation set, before and after, with quality unchanged, and a change that lost passing cases was rejected or accepted in writing by the budget owner.
+- Set both tool limits to three. Make two calls on the first turn and request two more on the second. A fresh response limit of three would allow four built-in calls in total. With the shared limits, only the third call may run on turn two. Verify that call four, a retry and a new run in the same session produce no further executions. Repeat with two workers racing for the last slot. Exactly one should succeed. <Cite ids={['S53']} />
+- For each idle deployment, the platform admin checked the meter and reservation coverage before counting any savings. Log table changes retain complete evidence retrieval on both sides of the change. Where required, monitoring has delivered before-and-after notifications, summary rules produce the expected output and export, replication or recovery checks pass. The cost comparison includes query, retention and search charges. <Cite ids={['S51', 'S39']} />
+- The comparison with the fixed model reconciles in Cost Management for the same cases. It includes applicable routing fees for all requests and model usage for both router-managed and pay-as-you-go traffic. Only requests served by your own PTU deployment count against its capacity. <Cite ids={['N6', 'N7', 'S3']} />
+- The provisioned deployment's utilization is measured, and its size matches the base load.
+- Spillover responses are counted, so you know how often bursts leave the provisioned deployment.
+- For each offline job, the developer checked the model version, deployment type, region and permitted processing locations before choosing Batch or Flex. If neither qualified, the budget owner approved the estimated cost on the original compliant endpoint before the run. Large runs on any route had an approved estimate. <Cite ids={['G4', 'G6', 'S11', 'F2']} />

@@ -1,0 +1,131 @@
+---
+title: Identity and access
+summary: One request crosses several identities, from the signed-in person to the app, the agent and each tool. Decide which principal each hop carries, assign the narrowest role to each one, and prove with two test users that nobody reaches someone else's data.
+order: 1
+eyebrow: Security · Identity
+layer: Identity
+roles: [Developer, Platform admin, Security]
+refs: [D1, D7, D3, D4, D2, D5, D6, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, E1, Z2, M3]
+guides: [security-and-architecture-review, hosted-agents-in-production]
+patterns: [agent-cannot-pull-image, exact-permissions-per-tool, keys-logging-blast-radius, other-cloud-other-idp]
+repos: []
+lessons:
+  - text: "A new hosted agent failed to deploy because one identity in the path had no permission on the container registry. Mapping every identity before assigning roles (image pull, runtime, model and tool calls, trace readers) fixed it, and a user-assigned identity for the image pull kept permissions stable across redeployments."
+    evidence: { basis: customers, count: 1 }
+  - text: "Security reviews stall when nobody recorded which roles and actions each tool identity needs. What worked was documenting least-privilege roles and actions for every identity each tool or agent uses, at the level a reviewer asks for."
+    evidence: { basis: qualitative }
+  - text: "Several firms keep their own control plane, gateway and identity provider. They federate workload identities into Microsoft Entra ID and keep policy decisions separate from enforcement, rather than replacing what they run."
+    evidence: { basis: customers, count: 3 }
+reviewed: "2026-12-20"
+---
+
+## What FSI teams run into
+
+- **One role granted, another missed.** Control-plane roles, registry pulls and Foundry data-plane permissions are separate, so a deployment can succeed and the first call still fail. <Cite ids={['D3']} /> Check runtime access separately from permission to manage the project. <Cite ids={['T1']} />
+- **Two people can look like one caller.** When a gateway calls a hosted agent with its own managed identity and no end-user delegation, Foundry scopes both users’ sessions to the gateway. Keep the user-to-request mapping in your application’s audit log and check session ownership in Step 6. <Cite ids={['D5', 'D6']} />
+- **"Which exact roles does each tool need?"** Consent and role requirements vary by tool, connection, protocol and channel, so there is no single answer to copy. <Cite ids={['T1']} /> Record them per identity as you build, not at review time.
+
+## Step 1: Remove keys
+
+Microsoft Entra ID gives you Conditional Access, managed identities and per-principal auditing; API keys can't trace a call to a person. <Cite ids={['D1']} />
+
+1. Move every caller (apps, gateways, pipelines, notebooks) to Entra ID before you turn keys off. For a caller that runs outside Azure, on another cloud, a Kubernetes cluster or a CI system, use workload identity federation: a user-assigned managed identity or app registration trusts that platform's tokens, and the caller exchanges them for Entra access tokens with no stored secret. <Cite ids={['D7']} />
+2. Turn off local authentication: set `disableLocalAuth` to `true` in Bicep or ARM templates, or use the `DisableLocalAuth` parameter of `Set-AzCognitiveServicesAccount` for one resource. Enforce it with Azure Policy at subscription or resource group scope so new resources can't drift back. <Cite ids={['T6']} />
+3. Pick the managed identity type by lifecycle. A system-assigned identity belongs to one resource, only that resource can request tokens as it, and it is deleted with the resource. A user-assigned identity is a standalone resource that several resources can share. <Cite ids={['T5']} /> For a hosted agent's image pull, choose a user-assigned project identity when you create the project, because the identity type can't be changed later. <Cite ids={['D3']} />
+4. For a connection that can't use Entra ID, keep the secret in Key Vault. A Foundry resource supports one Key Vault connection at a time, and changing vaults means recreating the connections, so choose the vault before you add connections. <Cite ids={['T4', 'T3']} />
+
+## Step 2: Assign roles by job, at the narrowest scope
+
+| Who | Role | Scope | Watch for |
+|---|---|---|---|
+| Developer who builds agents | Foundry User <Cite ids={['D3']} /> | Project | At setup, the Foundry portal UI automatically grants Foundry User on the Foundry resource to the creating user and the project’s managed identity only if the creator can assign roles. For Bicep, Terraform, CLI or other nonportal creation, or if that permission is missing, have an authorized administrator explicitly assign Foundry User to both principals on the resource. Verify both entries in Access control (IAM). <Cite ids={['D2']} /> Foundry User can also list and manage every session on the agent. <Cite ids={['D5']} /> |
+| Direct caller using AzureRbac for invocation only | Foundry Agent Consumer | One agent | Project scope covers every agent in the project. The Azure portal assigns this role only at account scope, across all projects. Use the Azure CLI for a narrower grant. Before assigning a role, check the scheme in Step 3. <Cite ids={['D2', 'T11']} /> |
+| Hosted agent pulling its image | AcrPull on a registry that uses Azure RBAC; Container Registry Repository Reader on a registry that uses ABAC repository permissions <Cite ids={['D3']} /> | The container registry | A different identity from the one the agent runs as. |
+| Key Vault for connection secrets | Key Vault Secrets Officer <Cite ids={['T4']} /> | The vault | Only for connections that can't use Entra ID. |
+
+For a service principal calling one agent through AzureRbac, have an administrator with role assignment permission run this Azure CLI command in Bash. Supply the principal’s object ID, the project resource ID and the agent name. Skip this grant for AgentBlueprint and BotServiceTenant access. <Cite ids={['D2', 'T11']} />
+
+```text
+az role assignment create \
+  --assignee-object-id "<service-principal-object-id>" \
+  --assignee-principal-type ServicePrincipal \
+  --role "Foundry Agent Consumer" \
+  --scope "<project-resource-id>/agents/<agent-name>"
+```
+
+Keep the assignment and its scope in the release record. For a caller that needs no role, record the rule that permits the call.
+
+## Step 3: Decide who may call the agent
+
+List the endpoint’s enabled schemes before granting access. For direct clients, the Microsoft Entra token’s audience selects the scheme. If both are enabled, a client denied on the blueprint path could still use a Foundry token and an inherited role. Test both paths. <Cite ids={['T10', 'T11']} />
+
+- **AzureRbac** is the default. Check for a Foundry token and permission to invoke the agent. Try the same request as a caller without that permission and confirm it fails. <Cite ids={['T11']} />
+- **AgentBlueprint** requires a token for the individual agent’s blueprint that meets the endpoint’s validation rules. No Foundry role is required. For delegated access, check consent or preauthorization for the configured permission, then test the endpoint rules separately. <Cite ids={['T10', 'T11']} />
+- **App-only blueprint calls** require the caller’s application ID in a nonempty `token_validation_rules.allowed_clients` list. Try a listed app without a Foundry role, then an unlisted app with the role. With otherwise valid blueprint tokens, only the listed app should pass. <Cite ids={['T10', 'T11']} />
+
+For Teams or Microsoft 365, check the single Bot Service scheme after publishing. **BotServiceRbac** checks the signed-in user’s Azure permission to invoke the agent. Prefer Foundry Agent Consumer for invocation only and test a user without permission. **BotServiceTenant** admits signed-in users in the configured tenant without individual Foundry roles. Confirm an outside user is denied. Legacy **BotService** adds no user authorization check after channel validation. <Cite ids={['T10', 'T11']} />
+
+Foundry provisions and manages agent identities in Microsoft Entra ID; legacy agents without their own identity use the shared project identity. Incoming access to the agent and the agent's access to downstream resources are separate authorizations. <Cite ids={['D4']} />
+
+Permission to call an agent gives the caller no direct role on the downstream resource. The caller can still use the agent’s tools and knowledge to retrieve content they cannot view directly, including files indexed for file search. Attach data only if every caller may read it. <Cite ids={['D4', 'T11']} />
+
+**Separate project files by audience.** Agent-scope role assignments do not isolate project files. A caller who can invoke a prompt agent can reference any file ID in that project with `input_file`. Use separate projects when callers need different file access. Check inherited roles on the Foundry resource, resource group and subscription before granting access. <Cite ids={['T11']} />
+
+## Step 4: Choose how the user reaches each tool
+
+Choose a branch for each tool. Use the table to predict which principal the tool will see, then check your sign-in and audit records.
+
+| Branch | Use when | What the tool sees | Watch for |
+|---|---|---|---|
+| A: managed user delegation | The tool must enforce the user’s own permissions. <Cite ids={['T9']} /> | The user and actor for Microsoft Entra on-behalf-of access, or the account that authorized the separate OAuth connection | Check which methods the tool and channel support. Use the connection’s `authType` to choose the check below. <Cite ids={['T12']} /> |
+| B: app-only | The operation needs no user-specific access. <Cite ids={['T9']} /> | The app, gateway or agent identity; the user isn't there | Enforce per-user rules in your app before the call, and scope the identity to the minimum. |
+| C: forwarded user token | Hosted-agent code calls a downstream API directly and managed delegation cannot meet the need. | The user token your app acquired and forwarded | Your app owns consent, token acquisition and protection. In Microsoft’s example, the backend needs Foundry Agent Consumer at agent or project scope and the custom grant in Step 6. A downstream token alone cannot identify the user to Foundry. <Cite ids={['D6']} /> |
+
+**For branch A, check the connection before you interpret the logs.**
+
+- **Microsoft Entra on-behalf-of access.** A gateway must forward the user’s token unchanged for this exchange. With `UserEntraToken`, a Foundry audience makes Foundry the actor and an agent blueprint audience makes the agent identity the actor. With `AgentOnBehalfOfUser`, the agent identity always acts for the user. This requires the AgentBlueprint scheme and a user token for that blueprint. <Cite ids={['T9', 'T12']} />
+- **Separate OAuth sign-in.** With `OAuth2`, have the app show the provider’s sign-in request and resume the interaction after the user completes it. Preserve the caller context for each user and connection. Verify the authorizing account and OAuth client against the provider’s records. Check `connectorName` for a managed configuration or `credentials.clientId` for a custom app. The incoming agent token’s audience cannot tell you which OAuth client the provider used. <Cite ids={['T9', 'T12']} />
+
+Inside a toolbox, the agent identity authorizes access to the toolbox itself, and each connection's authentication option decides who reaches the tool: `oauth2` represents the authorizing user, `project-managed-identity` makes service calls with no user context, `agentic-identity` uses the agent's own identity, and with `custom-keys` the agent never sees the stored secret. <Cite ids={['T2']} />
+
+Prefer branch A where the tool supports it. Use branch C only for code that must call an API the toolbox can't reach.
+
+## Step 5: Apply Conditional Access to agents
+
+Conditional Access is evaluated after first-factor authentication, and a policy can use user and device identity or require multifactor authentication. <Cite ids={['T8']} /> For agents, target the policy at the identity the agent uses to reach the resource: an agent acting for a signed-in user, or an autonomous agent using its own agent identity or agent user account. The policy engine can use device, location and risk signals. <Cite ids={['T7']} /> Write one policy per pattern you actually run, and test each with a blocked sign-in.
+
+## Step 6: Keep sessions and retrieval per user
+
+**Check who owns the session.** By default, Foundry scopes hosted-agent sessions to the calling Microsoft Entra identity. If two people use one backend, even different downstream tokens leave Foundry with the same caller. <Cite ids={['D5', 'D6']} />
+
+1. **Authorize the backend.** For end-user delegation, assign the trusted backend identity a custom role on the agent that includes the data action ending in `UserIdentityImpersonation/action`. No built-in role includes it. <Cite ids={['D5']} />
+2. **Identify the user on every delegated request.** Have the backend set `x-ms-user-identity` to a stable, unique ID derived from the user it authenticated on the server. Never accept that value directly from the client. Without the header, the session belongs to the backend even with the grant. In branch C, derive the ID and the downstream token from the same validated user context. Keep tokens out of logs. <Cite ids={['D5', 'D6']} />
+3. **Enforce ownership in your app.** Foundry does not enforce separation between delegated users of your app. Bind each session to its user and check that mapping before resuming it. Partition your own files, database rows and caches by resolved user ID and session. <Cite ids={['D5', 'D6']} />
+
+**Prove the two controls separately.** Start a fresh session for each of two test users through the same backend. Confirm the returned `agent_session_id` values differ, each user can resume their own session and the app denies access to the other user’s session. <Cite ids={['D5']} /> Then check each tool against the users’ different permissions. For search with document permissions, verify both the caller’s right to query and which documents the delegated user can read under the indexed permissions. <Cite ids={['D6', 'M3']} />
+
+## Step 7: Make the audit trail join up
+
+Foundry traces use OpenTelemetry conventions, and nested spans show how the calls relate. <Cite ids={['Z2']} /> A gateway in front of Foundry can also front MCP servers, so it sees most hops. <Cite ids={['E1']} /> Pass one request ID from your app through the gateway, the agent and each tool, and record which principal each hop saw.
+
+## Before the security review
+
+| Check | Pass when |
+|---|---|
+| No keys | Local authentication is off, and Azure Policy enforces it. |
+| Every identity mapped | The release record lists the principal and its role and scope or other authorization rule at each hop. |
+| Narrow roles | For AzureRbac and BotServiceRbac, prefer Foundry Agent Consumer at agent scope for invocation only. Reserve Foundry User for work beyond invocation. Verify both setup grants for the creator and the project’s managed identity. <Cite ids={['D2', 'D3', 'T11']} /> |
+| Access without a Foundry role | For AgentBlueprint, verify the blueprint audience and validation rules. For app-only calls, verify the application ID is listed. For BotServiceTenant, show that a signed-in tenant user succeeds and an outside user fails. <Cite ids={['T10', 'T11']} /> |
+| Attached data and project files | Every caller may read all attached data. Check inherited access and use separate projects to isolate files for different audiences. Test with a file the caller must not receive. <Cite ids={['T11']} /> |
+| Branch per tool | Record the branch and observed principal for each tool. For branch A, match the Entra user and actor or the OAuth account and client to the connection. <Cite ids={['T9', 'T12']} /> |
+| Conditional Access | Each agent pattern you run has a policy and a tested blocked sign-in. |
+| Two-user test | The app verifies session ownership for each user. Separately, each tool returns only the records that user may read. <Cite ids={['D5', 'D6']} /> |
+
+## Checklist
+
+<ul class="checklist">
+  <li id="check-keyless">API keys are replaced by Microsoft Entra ID and managed identities everywhere, and local authentication is off. <Cite ids={['D1', 'T6']} /></li>
+  <li id="check-identity-map">Each identity in the request and deployment path has a documented role and scope or other access rule. <Cite ids={['D3', 'T11']} /></li>
+  <li id="check-least-privilege">Test each configured access rule. Check inherited grants and limit AzureRbac and BotServiceRbac access to the agents each caller needs. <Cite ids={['D2', 'T10', 'T11']} /></li>
+  <li id="check-user-context">Tools and retrieval act with the user's own permissions where they must, tested with two differently entitled users. <Cite ids={['T9']} /></li>
+</ul>

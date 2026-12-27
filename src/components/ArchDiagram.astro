@@ -5,26 +5,26 @@
 // Clicking a layer in the picture jumps to its section. All SVG text is at least 16 units, so it renders at 11px or more
 // from 900px up.
 const layers = [
-  { id: 'stage-3', name: 'Stage 3: agents', note: 'Agent networking mode chosen at creation; harness with governed enterprise connectors.' },
+  { id: 'stage-3', name: 'Stage 3: agents', note: 'Choose networking at account creation. Only supported agent routes check tool calls and responses. The app authorizes each action and checks the result, including on routes without these guardrails.' },
   { id: 'stage-2', name: 'Stage 2: knowledge', note: 'Foundry IQ knowledge bases and document processing, behind the same front door.' },
   { id: 'central-serving', name: 'Callers', note: 'Applications on any cloud and business-unit agent resources call one endpoint.' },
   { id: 'gateway', name: 'GenAI gateway', note: 'One endpoint for every model: authentication, token limits, routing, failover and usage records.' },
   { id: 'private-endpoints', name: 'Private endpoints, public network access disabled', note: 'Inbound only through a private endpoint, with public network access disabled on the resource.' },
   { id: 'managed-identity', name: 'Managed identity', note: 'The gateway calls models with Entra ID, not keys.' },
-  { id: 'central-serving', name: 'Central model-serving Foundry resource', note: 'Owned by the platform team, separate from business-unit agent resources.' },
-  { id: 'content-safety', name: 'Content safety guardrails', note: 'Checks on input, output and, where supported, tool calls. Several agent guardrails are in preview.' },
-  { id: 'deployment-mix', name: 'Deployment mix and regions', note: 'Provisioned base, standard spillover, Global or Data Zone, two or more regions.' },
+  { id: 'central-serving', name: 'One shared model service', note: 'The gateway routes between two independent backends. Regions A and B each have a Foundry account and private endpoint, separate from business-unit agent resources.' },
+  { id: 'content-safety', name: 'Model guardrails', note: 'Check user input and model output on each deployment. Tool checks belong on supported agents, not on the model.' },
+  { id: 'deployment-mix', name: 'Capacity in each region', note: 'Keep provisioned capacity and its standard spillover in the same account. Test regional failover separately.' },
   { id: 'monitoring', name: 'Monitoring and usage attribution', note: 'Application Insights, Azure Monitor and per-request usage by team and app.' },
   { id: 'environments', name: 'Delivery lane: environment boundaries', note: 'Separate dev, test and prod resources and data; changes reach prod only through the pipeline.' },
-  { id: 'ci-cd', name: 'Delivery lane: CI/CD pipeline', note: 'Infrastructure and agent configuration as code; build a pinned candidate in dev.' },
+  { id: 'ci-cd', name: 'Delivery lane: CI/CD pipeline', note: 'Record the source commit and locked dependencies. Package them separately for each project.' },
   { id: 'evaluation-gates', name: 'Delivery lane: evaluation gates', note: 'Golden set, safety evaluation and red teaming in test; a failed gate stops the release.' },
-  { id: 'ci-cd', name: 'Delivery lane: promote to prod', note: 'Promote the exact version you tested; the runtime controls above then apply to it.' },
+  { id: 'ci-cd', name: 'Delivery lane: production', note: 'Record the stable and candidate version IDs in the production project. Test that candidate, switch on approval and verify the serving pin. Keep the stable ID for rollback.' },
 ];
 ---
 <figure class="arch">
   <svg viewBox="0 0 1200 1016" role="img" aria-labelledby="arch-title arch-desc" class="arch-svg">
     <title id="arch-title">Minimum viable FSI model-serving baseline, with knowledge and agent layers on top and a delivery lane below</title>
-    <desc id="arch-desc">Stacked layers from top to bottom. Two dashed layers that come later: stage 3 agents, then stage 2 knowledge. The stage 1 baseline: callers (applications and business-unit agent resources) send every request to a GenAI gateway; the gateway reaches the models through private endpoints, with public network access disabled on the resource, using a managed identity; a central model-serving Foundry resource applies content safety guardrails and holds a mix of deployments (provisioned for base load, standard for spillover, Global or Data Zone) in two regions. A monitoring and usage attribution column runs beside every baseline layer. Below, a delivery lane inside separate dev, test and prod environments: a CI/CD pipeline builds a pinned candidate, evaluation gates test it, and only the exact tested version is promoted to prod, where the runtime controls above apply.</desc>
+    <desc id="arch-desc">A gateway uses managed identity to route requests between regions A and B. Each has a separate Foundry account, private endpoint, public access disabled, input and output checks, and a provisioned and standard spillover pair. Monitor usage on both routes. Add knowledge, then agents. Only eligible agents check tool calls and responses; the application enforces action permissions and checks results. Package the same tested commit and locked dependencies for each project. Record the production project's stable and candidate IDs, test before switching and verify the serving version.</desc>
     <defs>
       <marker id="arch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="arrow-head" /></marker>
     </defs>
@@ -32,7 +32,7 @@ const layers = [
     <g class="layer later" data-target="stage-3">
       <rect x="20" y="16" width="1160" height="68" rx="12" />
       <text x="44" y="46" class="t-title">Stage 3: agents</text>
-      <text x="44" y="72" class="t-note">Networking mode decided at creation · hosted and prompt agents · harness with governed enterprise connectors</text>
+      <text x="44" y="72" class="t-note">Supported agents check tool calls and responses · the app authorizes actions and validates results on every route</text>
     </g>
     <g class="layer later" data-target="stage-2">
       <rect x="20" y="96" width="1160" height="68" rx="12" />
@@ -72,25 +72,25 @@ const layers = [
 
     <g class="layer serving" data-target="central-serving">
       <rect x="20" y="490" width="910" height="266" rx="12" />
-      <text x="44" y="518" class="t-title">Central model-serving Foundry resource</text>
-      <text x="44" y="542" class="t-note">Owned by the platform team, separate from business-unit agent resources</text>
+      <text x="44" y="518" class="t-title">Shared model service · two independent regional backends</text>
+      <text x="44" y="542" class="t-note">The gateway routes between accounts for failover. Spillover stays inside each account.</text>
     </g>
     <g class="layer guard" data-target="content-safety">
       <rect x="40" y="556" width="870" height="64" rx="10" />
-      <text x="60" y="582" class="t-sub">Content safety guardrails</text>
-      <text x="60" y="606" class="t-note">Input, output and, where supported, tool calls · several agent guardrails in preview</text>
+      <text x="60" y="582" class="t-sub">Model guardrails on each deployment</text>
+      <text x="60" y="606" class="t-note">Check user input before inference and model output before delivery</text>
     </g>
     <g class="layer region" data-target="deployment-mix">
       <rect x="40" y="634" width="425" height="106" rx="10" />
-      <text x="60" y="662" class="t-sub">Region A</text>
-      <text x="60" y="688" class="t-note">Provisioned (base load) · Standard spillover</text>
-      <text x="60" y="712" class="t-note">Global or Data Zone deployments</text>
+      <text x="60" y="662" class="t-sub">Region A · Foundry account A</text>
+      <text x="60" y="688" class="t-note">Private endpoint A · primary capacity</text>
+      <text x="60" y="712" class="t-note">Provisioned base → standard spillover</text>
     </g>
     <g class="layer region" data-target="deployment-mix">
       <rect x="485" y="634" width="425" height="106" rx="10" />
-      <text x="505" y="662" class="t-sub">Region B</text>
-      <text x="505" y="688" class="t-note">Second region for failover and capacity</text>
-      <text x="505" y="712" class="t-note">Same models, its own quota</text>
+      <text x="505" y="662" class="t-sub">Region B · Foundry account B</text>
+      <text x="505" y="688" class="t-note">Private endpoint B · recovery capacity</text>
+      <text x="505" y="712" class="t-note">Provisioned base → standard spillover</text>
     </g>
 
     <g class="layer side" data-target="monitoring">
@@ -111,7 +111,7 @@ const layers = [
     <g class="layer lane" data-target="environments">
       <rect x="20" y="812" width="1160" height="188" rx="12" />
       <text x="44" y="840" class="t-title">Environment boundaries: dev, test and prod</text>
-      <text x="44" y="866" class="t-note">Separate resources and data per environment · changes reach prod only through the pipeline</text>
+      <text x="44" y="866" class="t-note">Separate projects and data · package the tested commit and locked dependencies in each environment</text>
     </g>
     <g class="layer" data-target="ci-cd">
       <rect x="40" y="882" width="340" height="100" rx="10" />
@@ -129,9 +129,9 @@ const layers = [
     <line x1="770" y1="932" x2="814" y2="932" class="flow" marker-end="url(#arch-arrow)" />
     <g class="layer" data-target="ci-cd">
       <rect x="820" y="882" width="340" height="100" rx="10" />
-      <text x="840" y="910" class="t-sub">Promote to prod</text>
-      <text x="840" y="936" class="t-note">The exact version you tested;</text>
-      <text x="840" y="958" class="t-note">runtime controls above apply</text>
+      <text x="840" y="910" class="t-sub">Production project</text>
+      <text x="840" y="936" class="t-note">Record stable and candidate IDs</text>
+      <text x="840" y="958" class="t-note">Test, approve, switch, verify pin</text>
     </g>
   </svg>
   <figcaption>Kapil's synthesis from public guidance, not an official Microsoft reference architecture. Select a layer to read why it is there.</figcaption>

@@ -1,27 +1,48 @@
 ---
-import { getCollection, getEntries, render, type CollectionEntry } from 'astro:content';
-import LearnList from '../../components/LearnList.astro';
+import { getCollection, getEntries, getEntry, render, type CollectionEntry } from 'astro:content';
+import FlowDiagram from '../../components/FlowDiagram.astro';
+import Cite from '../../components/Cite.astro';
 import PageHead from '../../components/PageHead.astro';
+import References from '../../components/References.astro';
+import StartDetails from '../../components/StartDetails.astro';
 import Shell from '../../layouts/Shell.astro';
+import { useCaseFlowIntros, useCaseFlows } from '../../data/flows/usecases';
+import { hardRefs } from '../../data/usecase-hard-refs';
+import { startDetailsRefs } from '../../data/workshop-refs';
+import { firstUse, modelParts } from '../../lib/content';
+import { citeTokenIds, citeTokens } from '../../lib/cite-steps';
+import { flowRefs } from '../../lib/flow';
 import { stageLabel } from '../../data/taxonomy';
-import { url } from '../../lib/routes';
+import { url, movedPillarTitles, movedPillars, pillarUrl } from '../../lib/routes';
 export async function getStaticPaths() {
   return (await getCollection('usecases')).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
 }
 const { entry } = Astro.props as { entry: CollectionEntry<'usecases'> };
 const u = entry.data;
 const [workshops, samples, pillars] = await Promise.all([getEntries(u.workshops), getEntries(u.samples), getCollection('pillars')]);
-const pillarTitle = (id: string) => pillars.find((p) => p.id === id)?.data.title ?? id;
+const pillarTitle = (id: string) => movedPillarTitles[id] ?? pillars.find((p) => p.id === id)?.data.title ?? id;
 const related = (await getCollection('usecases')).filter((x) => x.id !== entry.id && x.data.pattern === u.pattern).slice(0, 3);
-const { Content } = await render(entry);
+await render(entry);
+// The registry's flows win; otherwise the entry's own front-matter flow (a new use case needs only its content file).
+const flows = useCaseFlows[entry.id] ?? (u.flow ? [u.flow] : []);
+// References number the flow steps first, then the implementation sources, in the order the page cites them.
+const hard = hardRefs[entry.id] ?? {};
+const refs = firstUse(...flows.map(flowRefs), ...u.built.map((b) => b.learn), ...u.hard.map((_, i) => hard[i] ?? []), ...workshops.map(startDetailsRefs), ...samples.map(startDetailsRefs), citeTokenIds(entry.body ?? ''), workshops.length > 0 || samples.length > 0 ? ['S2'] : []);
+// A pair sits side by side when each diagram keeps its labels at 12 px or more: FlowDiagram hides a drawing narrower
+// than 473 px for 2 columns or 687 px for 3, so each pair column is at least that wide (30rem or 44rem).
+const pairCols = Math.max(...flows.map((f) => Math.max(...f.nodes.map((n, i) => (n.at ?? [0, i])[0])) + 1));
+const pairMin = pairCols <= 2 ? '30rem' : '44rem';
 const hasBody = Boolean(entry.body?.trim());
+// The body is plain Markdown; [cite:ID] tokens in it become citation groups numbered from the References order.
+const bodyHtml = hasBody ? citeTokens(entry.rendered?.html ?? '', refs) : '';
 // The use-case evidence record describes a production challenge, not a count of teams building this use case,
 // so the badge stays qualitative and any count is attached to the linked challenge itself.
-const challenge = u.evidence ? (await getCollection('patterns')).find((p) => p.data.evidence.source === u.evidence!.source) : undefined;
-const reportedBy = (e: NonNullable<typeof u.evidence>) =>
+const challenge = u.evidence ? await getEntry(u.evidence.challenge) : undefined;
+if (u.evidence && !challenge) throw new Error(`${entry.id}: evidence.challenge does not match a production challenge`);
+const reportedBy = (e: CollectionEntry<'patterns'>['data']['evidence']) =>
   e.basis === 'qualitative' || e.count < 3 ? '' : e.basis === 'customers-at-least' ? `, reported by ${e.count} or more FSI teams` : `, reported by ${e.count} FSI teams`;
 ---
-<Shell title={u.title} section="use-cases" description={u.summary}>
+<Shell referenceIds={refs} title={u.title} section="use-cases" description={u.summary}>
   <PageHead eyebrow={u.pattern} title={u.title} lede={u.summary}>
     <ul class="chips on-ink-chips" style="margin-top:var(--s4)"><li class="chip accent">{stageLabel(u.stages, u.crossStage)}</li>{u.segments.map((s) => <li class="chip">{s}</li>)}</ul>
   </PageHead>
@@ -29,16 +50,25 @@ const reportedBy = (e: NonNullable<typeof u.evidence>) =>
     <section aria-labelledby="job">
       <h2 id="job">The business problem</h2>
       <p class="lede-text">{u.job}</p>
-      {u.evidence && <aside class="callout seen" data-seen><strong>Seen in the field</strong><p>FSI teams we work with are building this pattern. Details are anonymized.</p>{challenge && <p data-related-challenge>Related production challenge: <a href={url(`production/${challenge.data.pillar}/#${challenge.id}`)}>{challenge.data.title}</a>{reportedBy(challenge.data.evidence)}.</p>}</aside>}
+      {u.evidence && <aside class="callout seen" data-seen><strong>Common in FSI</strong><p>FSI teams we work with are building this pattern. Details are anonymized.</p>{challenge && <p data-related-challenge>Related production challenge: <a href={pillarUrl(challenge.data.pillar, challenge.id)}>{challenge.data.title}</a>{reportedBy(challenge.data.evidence)}.</p>}</aside>}
     </section>
 
     <section aria-labelledby="built">
       <h2 id="built">How it is built on Foundry</h2>
-      <ol class="uc-flow" aria-label="Pattern, step by step">
-        {u.built.map((b, i) => <li><span class="step-badge" aria-hidden="true">{i + 1}</span><strong>{b.step}</strong></li>)}
-      </ol>
+      {flows.length > 0 && (
+        <div class:list={['uc-flows', { pair: flows.length > 1 }]} data-how-it-works>
+          <h3 id="how">How it works</h3>
+          {flows.length > 1 && useCaseFlowIntros[entry.id] && <p>{useCaseFlowIntros[entry.id]}</p>}
+          <div class="uc-flow-grid" style={`--pair-min: ${pairMin}`}>{flows.map((f) => <FlowDiagram flow={f} order={refs} heading={flows.length > 1} />)}</div>
+        </div>
+      )}
+      <aside class="callout works">
+        <h3>Example acceptance test</h3>
+        <p>{u.acceptance}</p>
+      </aside>
+      <h3>Implementation decisions</h3>
       <ol class="built">
-        {u.built.map((b) => <li><strong>{b.step}.</strong> {b.detail}<LearnList ids={b.learn} label={`Microsoft Learn sources for ${b.step}`} /></li>)}
+        {u.built.map((b) => <li><strong>{b.step}.</strong> {b.detail}{b.learn.length > 0 && <>{' '}<Cite ids={b.learn} order={refs} /></>}</li>)}
       </ol>
       <h3>Capabilities used</h3>
       <ul class="chips">{u.capabilities.map((c) => <li class="chip">{c}</li>)}</ul>
@@ -47,23 +77,25 @@ const reportedBy = (e: NonNullable<typeof u.evidence>) =>
     <section aria-labelledby="hard">
       <h2 id="hard">What decides whether it reaches production</h2>
       <ul class="grid cols-3 plain">
-        {u.hard.map((h) => <li class="card"><p>{h.text}</p><p class="meta"><a href={url(`production/${h.pillar}/`)}>{pillarTitle(h.pillar)} pillar</a></p></li>)}
+        {u.hard.map((h, i) => <li class="card"><p>{h.text}{hard[i] && <>{' '}<Cite ids={hard[i]} order={refs} /></>}</p><p class="meta"><a href={pillarUrl(h.pillar)}>{pillarTitle(h.pillar)}{h.pillar in movedPillars ? '' : ' pillar'}</a></p></li>)}
       </ul>
     </section>
 
     <section aria-labelledby="start">
       <h2 id="start">Where to start</h2>
       {workshops.length + samples.length === 0 ? (
-        <p>No public workshop or sample covers this pattern end to end yet. Start with <a href={url('start/')}>Start with Microsoft Foundry</a> and the pillars above.</p>
+        <p>No public workshop or sample covers this pattern end to end yet. Open the <a href={url('start/')}>Start here</a> page and review the pillars above.</p>
       ) : (
         <div class="grid cols-2">
-          {workshops.map((w) => <article class="card"><p class="eyebrow">Workshop</p><h3><a class="stretched" href={url(`workshops/${w.id}/`)}>{w.data.title}</a></h3><p>{w.data.tagline}</p></article>)}
-          {samples.map((s) => <article class="card"><p class="eyebrow">{s.data.type}</p><h3><a href={url(`samples/#${s.id}`)}>{s.data.title}</a></h3><p>{s.data.summary}</p></article>)}
+          {workshops.map((w) => <article class="card" data-start-card><p class="eyebrow">Workshop</p><h3><a href={url(`workshops/${w.id}/`)}>{w.data.title}</a></h3><p>{w.data.tagline}</p><StartDetails workshop={w} order={refs} /></article>)}
+          {samples.map((s) => <article class="card" data-start-card><p class="eyebrow">{s.data.type} · Level {s.data.level}</p><h3><a href={url(`use-cases/#sample-${s.id}`)}>{s.data.title}</a></h3><p>{modelParts(s.data.summary).map(({ value, model }) => model ? <span class="model-id">{value}</span> : value)}</p><StartDetails sample={s} order={refs} /></article>)}
         </div>
       )}
-      {hasBody && <div class="prose uc-body" data-usecase-body><Content /></div>}
-      <p class="meta">Workshops and samples use fictional customer, account and transaction data. Some samples also use public reference facts or measure usage in your own tenant. Deploying them creates billable Azure resources in your subscription.</p>
+      {hasBody && <div class="prose uc-body" data-usecase-body set:html={bodyHtml} />}
+      {(workshops.length > 0 || samples.length > 0) && <p class="meta">Workshops and samples use fictional customer, account and transaction data. Some samples also use public reference facts or measure usage in your own tenant. Deploying them creates billable Azure resources in your subscription. <Cite ids={['S2']} order={refs} /></p>}
     </section>
+
+    {refs.length > 0 && <References ids={refs} />}
 
     {related.length > 0 && (
       <section aria-labelledby="related">
@@ -77,8 +109,10 @@ const reportedBy = (e: NonNullable<typeof u.evidence>) =>
 <style>
   .uc section { margin-block-end: var(--s7); }
   .lede-text { font-size: var(--step-1); max-width: 60ch; }
-  .uc-flow { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s3); margin-block: var(--s4); }
-  .uc-flow li { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s4); border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--surface); }
-  .uc-flow li:not(:last-child)::after { content: '\2192'; margin-inline-start: var(--s2); opacity: 0.7; }
-  .plain { list-style: none; padding: 0; }
+  /* Long setting names in step text and the body must wrap at 320 px instead of widening the page. */
+  .built li, .uc-body { overflow-wrap: anywhere; }
+  .uc-flow-grid { display: grid; gap: var(--s5); }
+  /* Side by side only when each diagram keeps its labels at 12 px or more (--pair-min, set from the widest diagram). */
+  .pair .uc-flow-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pair-min, 44rem)), 1fr)); align-items: start; }
+  .uc-flow-grid :global(.flow) { margin: 0; }
 </style>

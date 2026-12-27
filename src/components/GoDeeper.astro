@@ -1,0 +1,41 @@
+---
+// "Go deeper": further reading for a route after its References. The list comes from
+// src/data/godeeper.json, which scripts/sync-data.mjs builds from verified sources, so nothing here is hand-added.
+// Blog entries show their post date; no entry shows a release status.
+// Every content page shows the section (Shell skips only noindex pages: 404 and redirects). A route with no list of its
+// own, such as a new one-file use case or workshop, uses the list of its nearest parent route (use-cases/x/ falls back
+// to use-cases/, then the home page), so it still gets at least 3 verified entries of 2 kinds; validate.mjs checks it.
+import goDeeper from '../data/godeeper.json';
+import { learnLink, learnTitle, publisher } from '../lib/content';
+import { base } from '../lib/routes';
+import { deeperFor } from '../lib/godeeper';
+interface Props { route: string; referenceIds: string[] }
+const route = Astro.props.route.startsWith(base) ? Astro.props.route.slice(base.length) : Astro.props.route.replace(/^\//, '');
+const entries = deeperFor(goDeeper, route, Astro.props.referenceIds, (id) => learnLink(id).url);
+const labels: Record<string, string> = {
+  docs: 'Documentation', blog: 'Blog', architecture: 'Architecture guidance', training: 'Training', sample: 'Sample',
+};
+---
+{entries.length > 0 && (
+  <section aria-labelledby="go-deeper" class="go-deeper wrap section">
+    <h2 id="go-deeper">Go deeper</h2>
+    <p class="meta">Explore related guidance, training and examples from Microsoft.</p>
+    <ul class="deeper-list">
+      {entries.map(({ id, kind }) => {
+        const l = learnLink(id);
+        return (
+          <li data-kind={kind} data-source={id}>
+            <span class="chip">{labels[kind]}</span>{' '}
+            <a href={l.url}>{learnTitle(l)}</a>
+            {/[.?!]$/.test(learnTitle(l)) ? ' ' : '. '}<span class="ref-meta">{publisher(l.url)}{kind === 'blog' && l.date ? <>, posted <time datetime={l.date}>{l.date}</time></> : ''}.</span>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+)}
+<style>
+  .deeper-list { display: grid; gap: var(--s3); padding-left: 0; list-style: none; font-size: 0.95rem; }
+  .deeper-list .ref-meta { font-size: var(--step--1); color: var(--text-muted); }
+  .go-deeper { padding-block-start: 0; }
+</style>

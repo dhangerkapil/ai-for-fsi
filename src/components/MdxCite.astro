@@ -1,0 +1,9 @@
+---
+// <Cite> inside MDX topic pages. The route computes the page's first-use order and puts it in Astro.locals before rendering
+// the body, so an MDX author writes only <Cite ids={['D1']} />.
+import Cite from './Cite.astro';
+interface Props { ids: string[] }
+const order = Astro.locals.citeOrder;
+if (!order) throw new Error('MdxCite needs Astro.locals.citeOrder; render MDX through a topic route');
+---
+<Cite ids={Astro.props.ids} order={order} />

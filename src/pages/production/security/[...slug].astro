@@ -1,0 +1,146 @@
+---
+// Security topic pages: page head, section sub-nav, the running flow diagram, the MDX body,
+// lessons from FSI teams, implementation guides, related lessons, "Try it" repositories and References. Citations are
+// numbered by first use: the diagram's steps first, then the body in source order.
+import { getCollection, getEntries, render, type CollectionEntry } from 'astro:content';
+import Shell from '../../../layouts/Shell.astro';
+import PageHead from '../../../components/PageHead.astro';
+import FlowDiagram from '../../../components/FlowDiagram.astro';
+import MdxTable from '../../../components/MdxTable.astro';
+import MdxCite from '../../../components/MdxCite.astro';
+import References from '../../../components/References.astro';
+import PatternCard from '../../../components/PatternCard.astro';
+import { firstUse, seenLabel } from '../../../lib/content';
+import { flowRefs, type Flow } from '../../../lib/flow';
+import { movedPillars, pillarUrl, url } from '../../../lib/routes';
+import { identityFlow, networkingFlow, dataFlow, guardrailsFlow, toolsFlow, threatsFlow } from '../../../data/flows/security';
+
+const flows: Record<string, Flow> = {
+  identity: identityFlow,
+  networking: networkingFlow,
+  'data-protection': dataFlow,
+  guardrails: guardrailsFlow,
+  'tools-actions': toolsFlow,
+  threats: threatsFlow,
+};
+
+export async function getStaticPaths() {
+  return (await getCollection('security')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props as { entry: CollectionEntry<'security'> };
+const d = entry.data;
+const flow = flows[entry.id];
+// Patterns from the old pillar this page replaces live here now (its old URL redirects to this page).
+const oldPillar = Object.keys(movedPillars).find((k) => movedPillars[k] === `production/security/${entry.id}/`);
+const field = oldPillar ? (await getCollection('patterns', (p) => p.data.pillar === oldPillar)).sort((a, b) => a.id.localeCompare(b.id)) : [];
+const all = (await getCollection('security')).sort((a, b) => a.data.order - b.data.order);
+const [guides, patterns, workshops] = await Promise.all([
+  getEntries(d.guides),
+  getEntries(d.patterns),
+  getCollection('workshops', (w) => d.repos.includes(w.data.repo)),
+]);
+
+// Citations in the body, in source order. Every cited ID must be in the entry's refs and every ref must be cited, so
+// the References list and the schema's source minimum describe the same set.
+const bodyIds = [...(entry.body ?? '').matchAll(/<Cite\s+ids=\{\[([^\]]*)\]\}/g)].map((m) => [...m[1].matchAll(/'([A-Z]+\d+)'/g)].map((x) => x[1]));
+const bodyOrder = firstUse(flow ? flowRefs(flow) : [], ...bodyIds);
+const missing = bodyOrder.filter((id) => !d.refs.includes(id));
+const unused = d.refs.filter((id) => !bodyOrder.includes(id));
+if (missing.length || unused.length) throw new Error(`security/${entry.id}: refs must match citations (not in refs: ${missing.join(', ') || 'none'}; never cited: ${unused.join(', ') || 'none'})`);
+// The lesson cards sit after the body, so their sources follow the body's in References.
+const order = firstUse(bodyOrder, ...field.map((f) => f.data.learn));
+Astro.locals.citeOrder = order;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Shell referenceIds={order} title={d.title} description={d.summary} section="production">
+  <PageHead eyebrow={d.eyebrow} title={d.title} lede={d.summary}>
+    <ul class="chips on-ink-chips" style="margin-top:var(--s4)">
+      <li class="chip">Layer: {d.layer}</li>
+      {d.roles.map((r) => <li class="chip">{r}</li>)}
+    </ul>
+  </PageHead>
+  <div class="wrap section prose topic">
+    <nav class="subnav no-print" aria-label="Security pages">
+      <a href={url('production/security/')}>Overview</a>
+      {all.map((e) => <a href={url(`production/security/${e.id}/`)} aria-current={e.id === entry.id ? 'page' : undefined}>{e.data.title}</a>)}
+    </nav>
+    <nav class="toc no-print" aria-label="On this page">
+      {flow && <a href="#flow">{flow.title}</a>}
+      {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+      {d.lessons.length > 0 && <a href="#lessons">Lessons from FSI teams</a>}
+      {field.length > 0 && <a href="#field">What teams tell us</a>}
+      <a href="#references">References</a>
+    </nav>
+
+    {flow && (
+      <>
+        <h2 id="flow">{flow.title}</h2>
+        <FlowDiagram flow={flow} order={order} />
+      </>
+    )}
+
+    <Content components={{ Cite: MdxCite, table: MdxTable }} />
+
+    {d.lessons.length > 0 && (
+      <section aria-labelledby="lessons">
+        <h2 id="lessons">Lessons from FSI teams</h2>
+        <div class="grid cols-2">
+          {d.lessons.map((l) => <article class="callout seen"><p class="eyebrow"><span class="chip seen">{seenLabel(l.evidence)}</span></p><p>{l.text}</p></article>)}
+        </div>
+        {patterns.length > 0 && (
+          <>
+            <h3>Related lessons</h3>
+            <ul>{patterns.map((p) => <li><a href={pillarUrl(p.data.pillar, p.id)}>{p.data.title}</a></li>)}</ul>
+          </>
+        )}
+      </section>
+    )}
+
+    {field.length > 0 && (
+      <section aria-labelledby="field">
+        <h2 id="field">What teams tell us</h2>
+        <div class="grid cols-2">{field.map((f) => <PatternCard pattern={f} order={order} />)}</div>
+      </section>
+    )}
+
+    {guides.length > 0 && (
+      <section aria-labelledby="guides">
+        <h2 id="guides">Implementation guides</h2>
+        <div class="grid cols-3">
+          {guides.map((g) => <article class="card"><p class="eyebrow">Implementation guide</p><h3><a class="stretched" href={url(`guides/${g.id}/`)}>{g.data.title}</a></h3><p>{g.data.summary}</p></article>)}
+        </div>
+      </section>
+    )}
+
+    {workshops.length > 0 && (
+      <section aria-labelledby="try">
+        <h2 id="try">Try it</h2>
+        <div class="grid cols-3">
+          {workshops.map((w) => <article class="card"><p class="eyebrow">Workshop</p><h3><a class="stretched" href={url(`workshops/${w.id}/`)}>{w.data.title}</a></h3><p>{w.data.tagline}</p></article>)}
+        </div>
+      </section>
+    )}
+
+    <References ids={order} />
+    <p class="meta">Reviewed {d.reviewed}.</p>
+  </div>
+</Shell>
+<style>
+  .subnav { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-block-end: var(--s5); }
+  .subnav a[aria-current='page'] { font-weight: 700; text-decoration: none; }
+  .topic section { margin-block: var(--s7); }
+  /* Body lists, tables and the review matrix skip style and layout until they near the viewport. The lesson and
+     card sections stay out: axe misreads target size and contrast inside content that has not been laid out. The
+     extra paint area accommodates the 3px outline and 3px offset on first and last links. */
+  .topic > :global(:nth-child(n+5):is(ul, ol:not(:has(pre)), .table-wrap, details)) { content-visibility: auto; contain-intrinsic-size: auto 240px; overflow-clip-margin: 8px; }
+  @supports not (overflow-clip-margin: 8px) {
+    .topic > :global(:nth-child(n+5):is(ul, ol:not(:has(pre)), .table-wrap, details)) { content-visibility: visible; }
+  }
+  .topic > :global(details:nth-child(n+5)) { padding-inline: var(--s2); margin-inline: calc(-1 * var(--s2)); }
+  @media (max-width: 40em) {
+    .topic :global(ol ul pre) { margin-inline-start: -2.5rem; padding: var(--s2); }
+  }
+  .topic :global(.network-review table) { table-layout: fixed; min-width: 54rem; overflow-wrap: anywhere; }
+  .topic :global(.network-review th:nth-child(3)) { width: 16%; }
+</style>

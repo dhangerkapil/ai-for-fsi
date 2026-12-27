@@ -17,13 +17,13 @@ doesNot:
   - It is not investment advice, and all data is fictional.
   - It is one agent; for a checkpointed multi-agent version with a compliance review step, see the durable harness sample.
 prerequisites:
-  - Subscription Owner, in a region with Foundry hosted agents (default eastus2).
-  - A Microsoft 365 demo or developer tenant where the advisor user is Global Administrator, a second licensed user as analyst, and Work IQ API usage-based billing. Compliance Administrator is needed only for the optional Purview DLP policy.
-  - 'Models: gpt-5.6-luna for the agent (150K TPM), gpt-5.5 for the optimizer and judges (100K TPM, 300K or more recommended) and text-embedding-3-large (50K TPM), plus Azure AI Search Basic with semantic ranker.'
-  - Optional Fabric capacity (F2 or larger) and an optional Web IQ API key.
-  - Windows with PowerShell 7.4 or later, Azure CLI 2.70 or later, Python 3.12 or later, Node.js 20 or later and Git. Deployment takes about 50 to 80 minutes.
-  - Uses preview Foundry features (hosted agents, durable state store, Web IQ).
-cost: Deploying creates billable Azure resources (model tokens, Azure AI Search, Container Apps, Cosmos DB, Container Registry and Fabric capacity while running) plus Work IQ and Web IQ usage. Pause Fabric when idle and remove everything with scripts/Remove-AdvisorDemo.ps1.
+  - A Microsoft 365 tenant where you are Global Administrator (the advisor), with a second licensed user as the analyst.
+  - An Azure subscription with model quota, Work IQ API usage-based billing and optionally a Web IQ API key.
+  - A Windows machine with PowerShell 7, Azure CLI, Python, Node.js and Git. The deploy script creates the Foundry account with its models and the Fabric capacity, or reuses yours.
+  - For the optional Purview check, Purview's pay-as-you-go billing and a compliance administrator for the DLP policy.
+  - Uses Foundry hosted agents, the durable state store and Web IQ; check each against your approval policy.
+cost: Deployment can create resources or reuse a Foundry account and Fabric capacity. Budget for model calls, Search, Container Apps, Cosmos DB, registry and telemetry usage, Fabric while running, and Work IQ or Web IQ usage. Pause only a dedicated demo capacity after checking no other workload needs it. Before cleanup, confirm the selected tenant, subscription, resource group and Terraform state, then preview scripts/Remove-AdvisorDemo.ps1 with -WhatIf. Verify that shared resources are retained and review the deployment guide for manual cleanup. Proceed only for verified sample-owned additions.
 status: current
 reviewed: "2026-12-19"
+sources: [W78, W79, M1, Y6, I6, X13]
 ---

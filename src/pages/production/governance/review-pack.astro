@@ -1,0 +1,229 @@
+---
+// Review pack: the evidence each reviewer asks for, a status per item kept in local storage, a
+// filter by asker and a Markdown cover sheet built in the browser. Nothing is sent over the network. Without
+// JavaScript every item still shows as a form that can be printed. References are numbered by first use: the diagram's
+// steps, the method, then the items.
+import { getCollection } from 'astro:content';
+import Shell from '../../../layouts/Shell.astro';
+import PageHead from '../../../components/PageHead.astro';
+import FlowDiagram from '../../../components/FlowDiagram.astro';
+import Cite from '../../../components/Cite.astro';
+import References from '../../../components/References.astro';
+import { firstUse, learnLink } from '../../../lib/content';
+import { flowRefs } from '../../../lib/flow';
+import { url } from '../../../lib/routes';
+import { reviewPackFlow } from '../../../data/flows/governance';
+import { askers, methodRefs, packItems, statuses } from '../../../data/review-pack';
+
+const all = (await getCollection('governance')).sort((a, b) => a.data.order - b.data.order);
+const method = methodRefs;
+const refs = firstUse(flowRefs(reviewPackFlow), ...Object.values(method), ...packItems.map((i) => i.refs));
+const model = {
+  askers,
+  statuses,
+  items: packItems.map((i) => ({ ...i, sources: i.refs.map((id) => ({ title: learnLink(id).title, href: learnLink(id).url })) })),
+};
+---
+<Shell referenceIds={refs} title="Review pack" description="The evidence security, model risk, third-party risk, privacy and resilience reviewers ask for before a Microsoft Foundry agent goes live, with a status per item and a Markdown cover sheet." section="production">
+  <PageHead eyebrow="Governance" title="Assemble the review pack" lede="What each reviewer asks before an agent goes live, what to attach and the source that answers it. Track each item, filter by who asks, and export a cover sheet with every link. Your answers stay in this browser." />
+  <div class="wrap section prose topic">
+    <nav class="subnav no-print" aria-label="Governance pages">
+      <a href={url('production/governance/')}>Overview</a>
+      {all.map((e) => <a href={url(`production/governance/${e.id}/`)}>{e.data.title}</a>)}
+      <a href={url('production/governance/review-pack/')} aria-current="page">Review pack</a>
+    </nav>
+    <nav class="toc no-print" aria-label="On this page">
+      <a href="#flow">{reviewPackFlow.title}</a>
+      <a href="#method">Before you fill it in</a>
+      <a href="#pack">The pack</a>
+      <a href="#references">References</a>
+    </nav>
+
+    <h2 id="flow">{reviewPackFlow.title}</h2>
+    <FlowDiagram flow={reviewPackFlow} order={refs} />
+
+    <section aria-labelledby="method">
+      <h2 id="method">Before you fill it in</h2>
+      <ol>
+        <li><strong>Start weeks before the first build.</strong> List the exact capabilities the first use case needs (models and deployment types, projects, agents, evaluations, tools, knowledge stores) and every service they depend on, such as storage, search, monitoring and a container registry. Note which controls each one inherits from shared infrastructure and which team owes the evidence. <Cite ids={method.scope} order={refs} /></li>
+        <li><strong>Approve the platform, not one model.</strong> Ask for approval of the Foundry resource with the deployment types and model providers you expect to use, so each new model isn't a new review. <Cite ids={method.approve} order={refs} /></li>
+        <li><strong>Offer an approved alternative</strong> for any dependency the firm hasn't approved yet, for example a telemetry destination it already runs, rather than waiting for the new one.</li>
+        <li><strong>Write every control the same way,</strong> so reviewers can compare them. The table below shows one control written out. <Cite ids={method.form} order={refs} /></li>
+        <li><strong>Attach evidence a reviewer can repeat.</strong> Keep the dataset and evaluator settings so the assessment can be run again, and schedule it so the results stay current after each change. <Cite ids={method.evidence} order={refs} /></li>
+        <li><strong>Give each open item an owner.</strong> A control left open at the pilot decision needs a named team and a date, not a note that it will be handled later. <Cite ids={method.owners} order={refs} /></li>
+        <li><strong>Reopen the pack on change.</strong> A model migration, or a new prompt, tool or permission, re-runs the evaluation and sends the changed items back to Drafted. <Cite ids={method.refresh} order={refs} /></li>
+      </ol>
+      <div class="table-wrap table-cards" tabindex="0" role="region" aria-label="One control written out">
+        <table>
+          <thead><tr><th scope="col">Requirement</th><th scope="col">Configuration</th><th scope="col">Evidence</th><th scope="col">Owner</th><th scope="col">Decision</th></tr></thead>
+          <tbody>
+            <tr>
+              <td data-label="Requirement">No key-based access to Foundry Tools in production.</td>
+              <td data-label="Configuration">Local authentication turned off on each resource, callers use Microsoft Entra ID.</td>
+              <td data-label="Evidence">The resource setting, the policy compliance result for the scope, and a test call with a key that is refused.</td>
+              <td data-label="Owner">Cloud platform team.</td>
+              <td data-label="Decision">Accepted, re-checked on each release.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>One lesson comes up in almost every third-party review: match each audit report to a named service in the inventory. A certification for one service doesn't cover every component the agent uses.</p>
+    </section>
+
+    <section aria-labelledby="pack" class="pack" data-review-pack>
+      <h2 id="pack">The pack</h2>
+      <p class="no-print" data-js-only hidden><a href="#pack-actions">Jump to progress and export</a></p>
+      <p>{packItems.length} items for {askers.length} reviewers. Set each item to Not started, Drafted or Ready. Your choices are saved in this browser's local storage and nothing is sent anywhere. Export builds the cover sheet in the page.</p>
+      <noscript><p class="callout">JavaScript is off, so every item is shown and nothing is saved. Use your browser's print command to keep a copy.</p></noscript>
+      <form class="pack-form" onsubmit="return false" aria-label="Review pack">
+        <fieldset class="pack-meta">
+          <legend>System under review</legend>
+          <label>Name <input type="text" name="system" autocomplete="off" /></label>
+          <label>Version or release <input type="text" name="version" autocomplete="off" /></label>
+        </fieldset>
+        <fieldset class="pack-filter no-print" data-js-only hidden>
+          <legend>Show items for</legend>
+          <div class="choices">
+            <label><input type="radio" name="asker" value="all" checked /> All reviewers</label>
+            {askers.map((a) => <label><input type="radio" name="asker" value={a.id} /> {a.label}</label>)}
+          </div>
+        </fieldset>
+        {askers.map((a) => (
+          <section class="pack-group" data-asker={a.id} aria-labelledby={`asker-${a.id}`}>
+            <h3 id={`asker-${a.id}`}>{a.label}</h3>
+            <p class="meta">{a.who}</p>
+            {packItems.filter((i) => i.asker === a.id).map((i) => (
+              <article class="pack-item card" data-item={i.id}>
+                <h4>{i.ask}</h4>
+                <p><strong>Attach:</strong> {i.evidence} <Cite ids={i.refs} order={refs} /></p>
+                <fieldset>
+                  <legend class="visually-hidden">Status: {i.ask}</legend>
+                  <div class="choices">{statuses.map((s, n) => <label><input type="radio" name={`item-${i.id}`} value={s} checked={n === 0} /> {s}</label>)}</div>
+                </fieldset>
+              </article>
+            ))}
+          </section>
+        ))}
+      </form>
+      <div id="pack-actions" class="pack-result no-print" data-js-only hidden>
+        <p class="pack-status" role="status" aria-live="polite">0 of {packItems.length} ready.</p>
+        <div class="actions">
+          <button type="button" class="button primary" data-export>Download cover sheet as Markdown</button>
+          <button type="button" class="button secondary" data-print>Print</button>
+          <button type="button" class="button secondary" data-reset>Clear the pack</button>
+          <a href="#pack">Back to the pack</a>
+        </div>
+      </div>
+      <script type="application/json" id="review-pack-model" set:html={JSON.stringify(model)}></script>
+    </section>
+
+    <p><a href={url('production/governance/compliance-evidence/')}>Map each control to its evidence on the compliance evidence page</a></p>
+    <References ids={refs} />
+  </div>
+</Shell>
+<style>
+  .subnav { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-block-end: var(--s5); }
+  .subnav a[aria-current='page'] { font-weight: 700; text-decoration: none; }
+  .topic > section { margin-block: var(--s7); }
+  .pack fieldset { border: 0; padding: 0; margin: 0 0 var(--s3); }
+  .pack legend { font-weight: 700; margin-block-end: var(--s2); }
+  .pack .choices { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); }
+  .pack-meta label { display: block; margin-block-end: var(--s2); }
+  .pack-meta input { display: block; width: min(100%, 28rem); padding: var(--s2) var(--s3); background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-sm); }
+  .pack-group { margin-block: var(--s5); }
+  .pack-item { margin-block: var(--s3); }
+  .pack-item h4 { margin-block-start: 0; }
+  .pack-result { border-top: 1px solid var(--border); padding-block-start: var(--s4); }
+  .pack :is(input, a, button) { scroll-margin-block: var(--s2); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
+</style>
+
+<script>
+  import { downloadMarkdown } from '../../../lib/export-md';
+  type Source = { title: string; href: string };
+  type Item = { id: string; asker: string; ask: string; evidence: string; sources: Source[] };
+  type Model = { askers: { id: string; label: string; who: string }[]; statuses: string[]; items: Item[] };
+  type Saved = { system?: string; version?: string; status?: Record<string, string> };
+  const root = document.querySelector<HTMLElement>('[data-review-pack]');
+  if (root) {
+    const model = JSON.parse(document.getElementById('review-pack-model')!.textContent!) as Model;
+    const form = root.querySelector<HTMLFormElement>('.pack-form')!;
+    const status = root.querySelector<HTMLElement>('.pack-status')!;
+    const key = 'fsi:review-pack:v1';
+    root.querySelectorAll<HTMLElement>('[data-js-only]').forEach((el) => (el.hidden = false));
+
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+    const current = (id: string) => (form.querySelector<HTMLInputElement>(`input[name="item-${id}"]:checked`)?.value ?? model.statuses[0]);
+    const read = (): Saved => {
+      const s: Record<string, string> = {};
+      for (const i of model.items) if (current(i.id) !== model.statuses[0]) s[i.id] = current(i.id);
+      return { system: field('system').value.trim(), version: field('version').value.trim(), status: s };
+    };
+    const persist = () => {
+      const d = read();
+      try { if (d.system || d.version || Object.keys(d.status!).length) localStorage.setItem(key, JSON.stringify(d)); else localStorage.removeItem(key); } catch {}
+    };
+    const summarize = () => {
+      const ready = model.items.filter((i) => current(i.id) === 'Ready').length;
+      const drafted = model.items.filter((i) => current(i.id) === 'Drafted').length;
+      status.textContent = `${ready} of ${model.items.length} ready, ${drafted} drafted.`;
+    };
+    const filter = () => {
+      const pick = (form.querySelector<HTMLInputElement>('input[name="asker"]:checked')?.value) ?? 'all';
+      root.querySelectorAll<HTMLElement>('.pack-group').forEach((g) => (g.hidden = pick !== 'all' && g.dataset.asker !== pick));
+    };
+    const apply = (d: Saved) => {
+      field('system').value = d.system ?? '';
+      field('version').value = d.version ?? '';
+      for (const i of model.items) {
+        const want = d.status?.[i.id] ?? model.statuses[0];
+        const input = form.querySelector<HTMLInputElement>(`input[name="item-${i.id}"][value="${want}"]`);
+        if (input) input.checked = true;
+      }
+    };
+    let saved: Saved = {};
+    try { saved = JSON.parse(localStorage.getItem(key) ?? '{}'); } catch {}
+    apply(saved);
+    summarize();
+    filter();
+
+    form.addEventListener('change', (e) => {
+      if ((e.target as HTMLInputElement).name === 'asker') filter();
+      else { summarize(); persist(); }
+    });
+    form.addEventListener('input', (e) => { if ((e.target as HTMLInputElement).type === 'text') persist(); });
+
+    const sheet = () => {
+      const d = read();
+      const page = new URL(location.pathname, location.origin).href;
+      const pick = (form.querySelector<HTMLInputElement>('input[name="asker"]:checked')?.value) ?? 'all';
+      const groups = model.askers.filter((a) => pick === 'all' || a.id === pick);
+      const items = model.items.filter((i) => groups.some((g) => g.id === i.asker));
+      const count = (s: string) => items.filter((i) => current(i.id) === s).length;
+      const lines = [
+        '# Review pack cover sheet',
+        '',
+        `- System under review: ${d.system || 'not given'}`,
+        `- Version or release: ${d.version || 'not given'}`,
+        `- Exported: ${new Date().toISOString().slice(0, 10)}`,
+        `- Reviewers covered: ${groups.map((g) => g.label).join(', ')}`,
+        `- Status: ${count('Ready')} ready, ${count('Drafted')} drafted, ${count('Not started')} not started, of ${items.length}`,
+        `- Built from: ${page}`,
+        '',
+        'Record the decision, the reviewer and the system version it covers in your firm\'s system of record. A model migration or a new prompt, tool or permission reopens the pack.',
+      ];
+      for (const g of groups) {
+        lines.push('', `## ${g.label}`, '', g.who);
+        for (const i of items.filter((x) => x.asker === g.id)) {
+          const s = current(i.id);
+          lines.push('', `### [${s === 'Ready' ? 'x' : ' '}] ${i.ask}`, '', `- Status: ${s}`, `- Attach: ${i.evidence}`, ...i.sources.map((src) => `- Source: [${src.title}](${src.href})`));
+        }
+      }
+      return lines.join('\n') + '\n';
+    };
+
+    root.querySelector('[data-export]')!.addEventListener('click', () => downloadMarkdown('review-pack.md', sheet()));
+    root.querySelector('[data-print]')!.addEventListener('click', () => window.print());
+    root.querySelector('[data-reset]')!.addEventListener('click', () => { form.reset(); filter(); summarize(); persist(); });
+  }
+</script>

@@ -17,11 +17,13 @@ doesNot:
   - It does not approve or change a contract on its own; a person decides every suggested change.
   - The demo scenario is a managed-services procurement contract, not an FSI-specific document set.
 prerequisites:
-  - None for the local demo beyond Python 3.11, Node.js 20 with npm, PowerShell 7 or Bash, and about 2 GB of disk.
-  - For Azure, an existing Microsoft Foundry project and Azure AI Search service, plus permission to create Container Apps, Azure SQL, Storage, Functions, managed identities, role assignments and Entra app registrations.
-  - 'Checked-in model defaults: gpt-5.6-sol for chat, text-embedding-3-large (3,072 dimensions) for embeddings and gpt-5.4 as the Foundry IQ planner; replace them with your deployment names.'
+  - Python 3.11, Node.js 20 with npm and about 2 GB of free space for the local demo. Use PowerShell 7 or later for Windows setup or Bash for the manual setup on macOS or Linux.
+  - For Azure, an existing Microsoft Foundry project and Azure AI Search service. Bicep also requires an existing Azure Container Registry in the deployment resource group. Step 2 of the Azure quickstart creates the group and registry before the Bicep deployment.
+  - Azure CLI with Bicep, sqlcmd and rights to create the application resources, managed identities, role assignments and Entra app registrations.
+  - Model deployments for chat, embeddings and Foundry IQ query planning; set your own deployment names.
   - The repo does not state quota needs.
-cost: The local demo is free. Deploying to Azure creates billable Azure resources (Container Apps, Azure SQL, Functions, Storage, Azure AI Search and model tokens); the repo states no cost estimate, so delete the resource group when you finish.
+cost: The local demo makes no Azure calls. On Azure, budget for Container Apps, Azure SQL, Functions, Storage and logging, plus use of the existing registry, Foundry models and Azure AI Search. The repo gives no estimate. Before cleanup, identify the resources, identities, role assignments and Search objects this deployment added and check for other users. Retain required evidence. Remove only verified sample-owned additions. Never delete a shared resource group, Foundry project, Search service or registry.
 status: current
 reviewed: "2026-12-19"
+sources: [M1, M2, I1]
 ---

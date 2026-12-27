@@ -15,6 +15,7 @@ traps:
   - Testing only clean, typical documents and none of the scans, handwriting or long tables.
   - Using the same dataset to choose a model and to sign off the end-to-end system.
 learn: [M6, I1, I2, P4, O1]
+stepRefs: [[I1], [I1], [I1], [P4], [M6, O1], [I2], [P4]]
 reviewed: "2026-12-19"
 ---
 ## Steps
@@ -33,6 +34,6 @@ reviewed: "2026-12-19"
 
 3. Measure accuracy, completeness and consistency per field and per document type. Track latency and cost per document alongside them.
 4. Keep model evaluation separate from end-to-end system testing, and use different datasets for the two decisions.
-5. Compare options on the same golden set. For schema-based field extraction, use the generally available 2025-11-01 Content Understanding API for production and evaluate 2026-06-01-preview capabilities separately. Compare model options the same way, and consider fine-tuning only when task examples no longer fit a practical prompt or repeated examples drive up cost.
-6. Where an agent drives the pipeline, measure the workflow steps separately from the final outcome. The Task Completion evaluator is preview.
+5. Compare options on the same golden set. For schema-based field extraction, use the 2025-11-01 Content Understanding API and evaluate the capabilities in API version 2026-06-01-preview separately against your approval policy. Compare model options the same way, and consider fine-tuning only when task examples no longer fit a practical prompt or repeated examples drive up cost.
+6. Where an agent drives the pipeline, measure the workflow steps separately from the final outcome. The Task Completion evaluator scores whether the agent finished the task.
 7. Let the business team run acceptance in their environment with their tooling, against thresholds agreed before the run.

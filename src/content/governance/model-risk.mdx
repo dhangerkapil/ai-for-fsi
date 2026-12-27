@@ -1,0 +1,56 @@
+---
+title: Model risk management
+summary: "Govern the agent, not only the model: inventory it, tier it by risk, validate and approve it with evidence, deploy a pinned version, and send every material change back through review before the model retires."
+order: 1
+eyebrow: Governance · Model risk
+roles: [Risk and compliance, Developer, Platform admin]
+refs: [Y14, K6, I1, V12, P5, L4, I3, L1, L3, L2]
+guides: []
+patterns: []
+repos: []
+lessons:
+  - text: "A test run done by the vendor was not accepted as evidence. The validation team wanted results on the firm's own data, with the evaluation set and thresholds they could rerun."
+    evidence: { basis: customers, count: 2 }
+  - text: "Swapping a model should be a routine change, not a project. Teams that kept a versioned evaluation set and a staged release path could move to the replacement version within the notice period."
+    evidence: { basis: customers, count: 3 }
+reviewed: "2026-12-20"
+---
+
+## What FSI teams run into
+
+- **The model is approved, the agent isn't.** The prompts, tools, permissions and data around a model change its behavior as much as the model version does. The NIST AI RMF frames risk across the whole AI system and its context of use. <Cite ids={['Y14']} />
+- **A vendor's results as evidence.** Validation needs results on your own data and scenarios. Foundry evaluations run on your test data, simulated conversations or production traces. <Cite ids={['I1']} />
+- **A retirement date found too late.** Model versions retire on a published schedule, and a deployment that isn't set to upgrade stops working when its version retires. <Cite ids={['L2', 'L4']} />
+
+## Step 1: Keep one inventory and tier it by risk
+
+List each agent with its model version, deployment, prompts, tools, permissions and data sources. Use the same inventory for the governance view and the risk register. <Cite ids={['K6']} /> In this example the business owner records the most consequential action the agent can take. The model-risk owner confirms the tier and agrees the validation plan before the pilot.
+
+| Example tier | What the agent can do | Evidence for sign-off |
+| --- | --- | --- |
+| 1 · Read | Answer internal policy questions | Test citations, refusals and access boundaries on a fixed evaluation set. Record the red-team results. |
+| 2 · Recommend | Draft a contract assessment for a reviewer | Add independent review of the evaluation cases and sample signed decisions. Prove a draft cannot reach a client without approval. |
+| 3 · Act | Initiate a payment | Require independent validation before each release. Test approval of the exact arguments, duplicate requests and the threshold that pauses processing. |
+
+Use the [SR 11-7 evidence mapping](../compliance-evidence/) to decide which records to retain for your review.
+
+## Step 2: Validate and approve with evidence you can rerun
+
+Run evaluators on your own data, and add the AI Red Teaming Agent's safety assessment before release. <Cite ids={['I1', 'V12']} /> Keep the evaluation set, thresholds and results with the approval, so the next validation compares like with like. The Well-Architected AI workload assessment can serve as one input to the readiness review. <Cite ids={['P5']} />
+
+## Step 3: Deploy a pinned version and monitor it
+
+Choose the version upgrade setting on purpose, and match it to what the approval names. <Cite ids={['L4']} /> Add continuous evaluation on completed responses and scheduled evaluation on a fixed query set, so drift shows up between releases. <Cite ids={['I3']} />
+
+## Step 4: Treat change and retirement as part of the loop
+
+Microsoft publishes a model lifecycle with notice before retirement, and a step-by-step migration process to a replacement model. <Cite ids={['L1', 'L3']} /> Set materiality rules at approval. For example, reopen validation for a new model family, changed retention or processing geography, broader tool permissions, or a regression beyond an agreed threshold. A version update within the approved upgrade policy can follow routine review if all boundaries and thresholds still hold.
+
+Suppose the replacement scores better but permits longer prompt retention. The model owner opens a change record and the privacy owner reopens the terms review. The platform team compares both versions on the same versioned cases and records changes in accuracy, cost and quality. The independent validator records the decision, approver, retirement date and tested fallback in the inventory. If approval misses retirement, use the approved fallback or route work to a person. <Cite ids={['L2']} />
+
+## Prove it
+
+- The inventory lists the model version, prompts, tools, permissions and data for each agent.
+- The approval names the evaluation set, thresholds and results, and they can be rerun.
+- Every deployment's upgrade setting matches its approval, and its retirement date is tracked.
+- A change log shows which changes went back to validation.

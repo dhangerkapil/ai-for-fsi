@@ -15,13 +15,14 @@ traps:
   - Assuming the platform restores agent state. Standard agent deployments have no built-in state replication, backups or point-in-time restore.
   - Keeping PoC shortcuts such as API keys, local logs and portal-created resources.
   - Asking for a launch date before anyone owns evaluation, cost and operations.
-learn: [J5, J6, P2, P3, P5]
+learn: [J5, J6, P2, P3, P7, P5, D1]
+stepRefs: [[P3], [P7], [P3, P2], [P3], [J5], [J6], [P5]]
 reviewed: "2026-12-19"
 ---
 ## Steps
 
 1. Name owners for every part: models, gateway, knowledge, agents, tools, evaluation, operations and cost.
-2. Keep evidence for the seven evidence gates in Part 2 of Kapil's series on multi-agent systems in production. The evidence below is summarized from the post's release evidence pack; the post also gives a "stop when" condition for each gate, listed on the [field practices page](../../production/practices/). An exception is not a pass, and a blank, skipped or "Not run" row is not a green gate.
+2. Keep an evidence pack for the seven gates in [Part 2 of Kapil's series on multi-agent systems in production](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/global-enterprise-multi-agent-systems-in-production-release-and-operations-part-/4564916). The table summarizes the evidence to retain. Review the [stop conditions for each gate](../../production/practices/#gates) before you decide. An exception is not a pass, and a blank, skipped or "Not run" row is not a green gate.
 
    | Evidence gate | Evidence to keep |
    | --- | --- |

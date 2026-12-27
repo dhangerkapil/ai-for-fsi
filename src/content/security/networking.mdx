@@ -1,0 +1,146 @@
+---
+title: Networking
+summary: Model calls need a private endpoint. Agents add a second decision, the agent networking mode, that you make when the Foundry resource is created. Close every public path separately, resolve every name privately, and prove isolation with an identity that has the right role.
+order: 2
+eyebrow: Security · Network
+layer: Network
+roles: [Platform admin, Security]
+refs: [P3, U5, U15, U1, U4, C1, U3, U16, C2, Z12, U10, U2, C3, E1, E3, U6, E5, U12, U7, B5, U8, U13, U14, U9, C5, C4, D3, W2]
+guides: [agent-networking, security-and-architecture-review]
+patterns: [agent-networking-mode, low-code-front-end-private-tools, web-grounding-egress, we-already-have-a-gateway]
+repos: []
+lessons:
+  - text: "Teams that had approved a private endpoint for model calls found that agents and tools brought a second networking decision, made when the resource is created. What worked was choosing the agent networking mode before the first agent build and validating every path (image pull, ingress, egress, models, tools, retrieval, identity endpoints, telemetry) in each region before rollout."
+    evidence: { basis: qualitative }
+  - text: "When the front end is a low-code channel and the tools are private, the hard part is the hop between the two platforms. Planning the private path end to end, from channel to orchestrator, tools and grounding, and validating each hop before the build, avoided late redesigns."
+    evidence: { basis: customers, count: 2 }
+  - text: "Web grounding is an internet call, and security teams asked what leaves. Treating it as an approved egress path, decided per agent, with rules for what data may appear in queries and a log of every call, got it through review."
+    evidence: { basis: customers, count: 2 }
+reviewed: "2026-12-20"
+---
+
+## What FSI teams run into
+
+- **"We added a private endpoint, so it's private."** A private endpoint adds a private path. Public network access is a separate setting, and it covers only inbound access to the Foundry endpoint. <Cite ids={['U1']} /> Storage, Foundry IQ (Azure AI Search) and Cosmos DB each have their own public access setting.
+- **A decision you can't undo.** Choose agent networking when you create the Foundry account. Changing the mode later means a new account. If you bring your own subnet, all projects share it and it can't be resized. <Cite ids={['C1', 'U3']} />
+- **Everything resolves, just to the wrong address.** A missing private DNS zone leaves a name resolving to the public IP, so calls fail once public access is off. <Cite ids={['U5']} />
+
+## Step 1: Choose the agent networking mode before the first agent
+
+| | Managed virtual network | Bring your own subnet (VNet injection) |
+|---|---|---|
+| Who runs the network | Microsoft, in a managed network for the project <Cite ids={['U2']} /> | You, in a delegated subnet in your virtual network <Cite ids={['U3']} /> |
+| Outbound control | Allow internet outbound, or allow only approved outbound; FQDN rules use Azure Firewall on ports 80 and 443 <Cite ids={['U2']} /> | Your hub firewall and route tables <Cite ids={['P3']} /> |
+| Dependencies | Fewer of your own resources to approve and connect | Your own subnet; customer-owned Storage, Foundry IQ and Cosmos DB are optional (standard setup), and each one you bring needs private endpoints and DNS <Cite ids={['C1', 'C2']} /> |
+| Can it change later? | No: decided at creation <Cite ids={['C1']} /> | No: decided at creation, subnet can't be resized <Cite ids={['C1']} /> |
+
+Ask security what it must show an auditor. A Microsoft-managed network does not expose outbound traffic logs. If the firm needs those logs or its own inspection point, bring your own subnet and route ordinary egress through your firewall. Then decide separately who provides the agent data resources. <Cite ids={['U2', 'U3', 'P3', 'C1']} />
+
+- **Path A: your own subnet, platform-managed data.** Agent state stays in multitenant, platform-managed data resources, so you bring and configure no Storage, Foundry IQ or Cosmos DB of your own. It suits many hosted-agent scenarios. You still need private endpoints and DNS for the Foundry account. <Cite ids={['C1']} />
+- **Path B: your own subnet, standard setup.** Conversations and responses are stored in your own Storage, Foundry IQ (Azure AI Search) and Cosmos DB, so agent data stays in resources you control. <Cite ids={['C2']} /> Each resource you bring needs its own approval, private endpoint and private DNS zone. <Cite ids={['C1']} />
+
+Record the networking mode at account creation. For your own subnet, record path A or B and which stores you bring.
+
+## Step 2: Size and place the subnets
+
+**Your own subnet only.** Microsoft handles subnet selection and delegation in a managed network. In that mode, keep the isolation settings and proceed to Step 3 for the private endpoints your team manages. <Cite ids={['U2']} />
+
+1. Delegate the agent subnet to `Microsoft.App/environments`, size it at /27 or larger, and use private address ranges: public IP ranges are excluded. <Cite ids={['U3']} />
+2. Put private endpoints in their own subnet. The agent subnet's addresses are consumed by the service's compute and data proxy, not by your endpoints. <Cite ids={['U4']} />
+3. Size for every project you will ever add, because projects share the subnet and it can't grow. <Cite ids={['C1']} />
+4. Mirror the subnets, connectivity and firewall rules in the recovery region, and keep the rules in sync. <Cite ids={['Z12']} />
+5. Place the AI subscriptions under your existing management group hierarchy and reuse the connectivity you already run (ExpressRoute, or VPN Gateway for encrypted links over the internet), so the baseline policies and hub routes apply from day one instead of being rebuilt for AI. <Cite ids={['U10']} />
+
+## Step 3: Create a private DNS zone for every service
+
+| Service | Private DNS zone <Cite ids={['U5']} /> |
+|---|---|
+| Foundry | `privatelink.cognitiveservices.azure.com`, `privatelink.services.ai.azure.com` |
+| Azure OpenAI endpoints | `privatelink.openai.azure.com` |
+| Foundry IQ (Azure AI Search) | `privatelink.search.windows.net` |
+| API Management (gateway) | `privatelink.azure-api.net` |
+
+Peering alone does not give a spoke access to the hub’s private DNS zones. Choose the resolution path for each client network. <Cite ids={['U15']} />
+
+- **Azure-provided DNS.** Link the same private zones to every virtual network with clients that need them, including each spoke and the network containing your delegated agent subnet. <Cite ids={['U15', 'U3']} />
+- **Centralized DNS.** Link the zones to the hub and configure spokes to resolve through its DNS proxy or Azure DNS Private Resolver. The Agent Service capability does not use the spoke’s custom DNS settings for dependency lookups. Link the DNS Private Resolver forwarding ruleset for those private zones to the workload spoke. <Cite ids={['P3']} />
+- **On-premises DNS.** Configure conditional forwarding to a DNS forwarder in the linked hub that queries Azure DNS. Use the recommended public service domains, such as `openai.azure.com` for Azure OpenAI. <Cite ids={['U15', 'U5']} />
+
+**Check two paths when you bring your own subnet.** Before deploying the capability host, verify that the agent subnet can resolve each dependency to its private endpoint. Check the zone or ruleset links and use `nslookup` from the agent virtual network. <Cite ids={['P3', 'U3']} />
+
+For OpenAPI and MCP tool calls, the data proxy uses the DNS servers configured on that virtual network. Check that the delegated subnet can reach them and that they resolve private tool names to private addresses. Agents may have trouble reaching custom DNS servers in `10.0.0.0/8`. Test a real tool call after deployment. <Cite ids={['U4', 'U3']} />
+
+Before disabling public access, resolve each application hostname through the usual DNS server in every client network. Match each answer to the expected private endpoint IP address and test the connection. <Cite ids={['U15', 'P3']} />
+
+Foundry IQ private endpoints need the Basic tier or higher, and a private endpoint on its own doesn't stop the service calling public sources. <Cite ids={['C3']} />
+
+## Step 4: Close the public paths, in order
+
+Before changing access, inventory the callers and verify a private route for each one. Check the Search exceptions in Step 5 first if you use API Management. <Cite ids={['E5']} />
+
+1. Path B only: give the capability deployment identity its roles on the Storage account and Cosmos DB you brought, before anything else. <Cite ids={['C2']} /> On path A there are no customer-owned stores to configure, so skip to item 2.
+2. Set public network access to Disabled on Foundry. <Cite ids={['U1']} />
+3. Path B only: turn public access off on each store you brought (Storage, Foundry IQ, Cosmos DB), one at a time, testing an agent run after each.
+
+## Step 5: Put the gateway and egress on the approved paths
+
+1. Send application model calls through a private gateway for authentication, token limits, routing and logging. <Cite ids={['E1', 'E3']} /> The API Management private endpoint covers only inbound traffic to the Gateway endpoint. Self-hosted and workspace gateways do not support it. On Standard v2, add outbound virtual network integration for private model backends. <Cite ids={['U6']} />
+   - **Search indexing.** For supported model calls, use a separate plain API on Premium v2 without AI gateway features. Create a shared private link to the gateway and set the indexer's `executionEnvironment` to `private`. Verify private execution for generated indexers too. Test the gateway-to-model connection separately. <Cite ids={['E5']} />
+   - **Search queries.** Query-time vectorization and knowledge base retrieval have no private route from Search to API Management, even with a gateway private endpoint or virtual network integration. For private-only access, keep these calls off API Management and test a supported alternative for each workload before sign-off. <Cite ids={['E5']} />
+   - **Gateway cutover.** Create and test the private endpoint. Disable public network access only after verifying each private route and confirming no workload needs public access. Retest each operation with public access off. <Cite ids={['U6', 'E5']} />
+2. If agents call models you host behind that gateway (bring your own model), the capability host alone doesn't route those calls through the agent subnet. The gateway must be reachable from the managed Agent Service inference plane, so check its private DNS, routes or peering, the HTTPS rules in your network security groups and firewall, and the gateway's own access to the model backend. Enter only the gateway's base path as the connection's base URL. This setup isn't supported with the Microsoft Copilot harness. <Cite ids={['U12']} />
+3. Check each tool's network path before you choose isolation. Tool calls to endpoints outside Foundry over your virtual network need a project-level capability host; an account-level one alone isn't enough, and the calls fail to resolve. Work IQ and Browser automation aren't supported in a network-isolated project, and web search still uses public endpoints. <Cite ids={['U7']} />
+4. Test ordinary egress from the agent in each region. On a managed network, choose **Allow only approved outbound**, export the isolation setting and rules, then record one successful connection and one refusal to an unapproved test destination. These results prove the tested paths, not a history of all traffic. With your own subnet, verify the route to your firewall and match both test requests to its logs. <Cite ids={['U2', 'U3', 'P3']} />
+5. Treat web grounding as a separate, documented exception, not a firewall rule. Web grounding tools don't respect VPN or private endpoints and act as public endpoints, and data might be sent outside the Azure compliance boundary. <Cite ids={['B5']} /> So decide per agent whether web search is allowed and what data may appear in queries, and keep the evidence in the agent configuration and its traces rather than expecting it in your firewall log. Withholding the Bing project connection gates only the Bing grounding tools (`bing_grounding` and Bing Custom Search): the Web Search tool needs no Bing resource, no project connection and no extra roles, so a project without the connection can still search the web. <Cite ids={['U8', 'U13']} /> Put agents that may search the web in their own project, and use the run-time control as the enforcement, with the save-time check in front of it:
+   - **At save time:** assign the approved-tools Azure Policy at the Foundry account, in Audit, then Deny, and exclude or exempt the project that is allowed web search (Deny assignments combine, so one can't override another). It then blocks saving a toolbox, or a prompt agent that uses the Responses API without the Microsoft Copilot harness, that adds web search. It doesn't evaluate Copilot-harness prompt agents or hosted-agent code, and a hosted agent can still be created with a noncompliant toolbox. Give hosted agents web search through a toolbox so the toolbox is checked, and keep the code's own outbound calls on your egress controls (item 4). <Cite ids={['U14', 'U13']} />
+   - **At run time:** set the project's tool controls (`toolControls`) to `defaultAction: Deny` with only the approved tools in `allowedTools`. An agent saved before the policy, or while it was in Audit, is then still refused when it calls web search, and a hosted agent's tool use through its toolbox is restricted the same way. For agents the save-time policy doesn't evaluate, don't assume coverage: test their refused run directly. If `toolControls` is absent, the project adds no run-time tool restriction through this property; other controls, such as the subscription switch below, authentication and network restrictions, still apply, so test the actual call after the settings propagate, which can take several minutes. <Cite ids={['U14']} />
+   - **Subscription-wide switch:** the administrator control for the Web Search tool disables web search for every Foundry account in the subscription, including the agents you allowed, and needs Contributor at subscription scope, activated just in time. Use it only in a subscription where no agent may search the web; if you rely on it, keep allowed projects in another subscription. <Cite ids={['U13']} />
+
+     ```bash
+     az feature register \
+       --name OpenAI.BlockedTools.web_search \
+       --namespace Microsoft.CognitiveServices \
+       --subscription "<subscription-id>"
+     ```
+
+   Verify each route from a project that isn't allowed web search, and record the refusal: the policy denial when you save a toolbox or a non-harness prompt agent that adds web search, the runtime refusal when an existing agent calls it (repeat it for each agent type you run, including hosted agents through their toolbox and any Copilot-harness prompt agents), and "Tool blocked by administrator" where the subscription switch is set. <Cite ids={['U14', 'B5']} /> Create Bing connections only in projects whose agents are allowed Bing grounding. Record in the exception that the Grounding with Bing services are excluded from the Microsoft Data Protection Addendum, so your privacy review covers them under their own terms. <Cite ids={['U9']} />
+6. Where your regions support it, use Azure Policy to audit hosted-agent egress settings, then deny noncompliant changes. This governance applies only to hosted agents and only in the regions listed on the page, so check each deployment region against that list; it doesn't revoke running sessions or replace your network controls. <Cite ids={['C5']} /> In other regions, and for prompt agents, review the egress rules in the release checklist instead.
+7. Associate Foundry with a network security perimeter in Transition mode, review the access logs, then move to Enforced mode once the allowed rules are complete. <Cite ids={['C4']} />
+
+## Prove isolation: the review matrix
+
+Run the applicable rows in each deployment region. For anything that doesn't apply, record why. Bring the evidence to the security review. The suggested owners can share one test record: region, agent, destination, expected result, observed result, timestamp and trace ID.
+
+<details class="network-review">
+<summary>Review matrix: paths, regional dependencies, owners and evidence</summary>
+
+| Check | Regional dependency | Owner | Evidence |
+|---|---|---|---|
+| From the private client, each private endpoint name resolves to a private IP address <Cite ids={['U1']} /> | Before capability host deployment, verify private dependency resolution from the agent subnet when you bring your own. Check each spoke and on-premises resolver before cutover <Cite ids={['P3']} /> | Network team | Dated DNS results by service, network and region, plus the agent subnet’s zone or ruleset links where applicable |
+| An identity with the right role succeeds over the private path, from the hosted agent's own path, not only a laptop | The Foundry resource and its virtual network must be in the same region; other resources can be elsewhere, at cross-region cost <Cite ids={['C1']} /> | Platform admin | Trace ID of a successful agent run that called a model and a tool |
+| The same identity, from outside the network, is refused | Repeat per region; public access is a per-resource setting <Cite ids={['U1']} /> | Security | The captured denied response |
+| A new session after idle time works, not only a warm one | Per region | Developer | Trace of a run started after the idle period |
+| Path B only: public access is off on every store you brought | The stores can sit in another region, at cross-region cost <Cite ids={['C1']} /> | Platform admin | Resource configuration export showing public network access disabled |
+| With public access disabled, verify that the Foundry project's managed identity can pull the hosted agent image over the registry's private endpoint. Check its role at registry scope. Use AcrPull for RBAC Registry Permissions or Container Registry Repository Reader for RBAC Registry + ABAC Repository Permissions. <Cite ids={['D3']} /> | Projects created after June 25, 2026 support a private registry. Projects created before that date require the registry's public endpoint for the pull. <Cite ids={['U3']} /> | Platform admin | For each region and project, match the project identity's role assignment to the registry, its network settings and a successful deployment log. |
+| Search model calls during indexing through API Management | Premium v2 with a shared private link and private indexer execution <Cite ids={['E5']} /> | Data platform team | Link approval, execution settings and model call trace for each indexer, including generated ones |
+| Search query-time vectorization and knowledge base retrieval | Each private-only path must use a supported alternative to API Management <Cite ids={['E5']} /> | Search owner | Separate request traces for each query workload in use with public access off. An indexer run cannot prove either path. |
+| Retrieval: the Foundry IQ (Azure AI Search) name resolves privately and an agent's retrieval call succeeds | Each region's search service needs the Basic tier or higher for a private endpoint, and its own outbound calls are a separate setting <Cite ids={['C3']} /> | Data platform team | Name-resolution output and the trace of a retrieval call, per region |
+| Your own subnet with Azure Firewall: allow `control-{region}.identity.azure.net`, `{region}.login.microsoft.com` and `login.microsoftonline.com` without TLS inspection. Replace `{region}` with the agent’s deployment region. | Also allow all **Managed identity** FQDNs in the application rules, including `*.login.microsoftonline.com`, or use the `AzureActiveDirectory` service tag for this additional rule. Where network security groups apply to the delegated or related subnets, match the required outbound rules, including that tag for authentication. For source code deployments, also allow the deployment endpoints linked in the Agent Service firewall guidance. <Cite ids={['U3', 'U16']} /> | Network and identity teams | Export each region’s firewall and applicable network security group rules. Verify provisioning and a successful agent run after a cold start. |
+| Telemetry: Application Insights ingestion routes through an Azure Monitor Private Link Scope | Each region's virtual network links to the scope's private DNS zones <Cite ids={['U3', 'W2']} /> | Operations | Scope configuration and a test trace that arrived from the private path |
+| Managed network: approved outbound only; one allowed and one denied connection | Check each account's isolation mode and rules. Outbound traffic logs aren't available <Cite ids={['U2']} /> | Platform admin | Isolation mode, rule export and both dated connectivity results per region |
+| Your own subnet: ordinary egress goes through your firewall | Mirror the delegated subnet, routes and rules in the recovery region <Cite ids={['U3', 'P3', 'Z12']} /> | Network team | Delegation and route exports, firewall rules and matching allow and deny log entries per region |
+| Web grounding, which acts as a public endpoint outside your private network, runs only for named agents <Cite ids={['B5']} /> | The same exception in every region; don't expect your firewall log to prove it. Project tool controls are set per project, the approved-tools policy is assigned at the Foundry account with the allowed project excluded or exempted, and the administrator switch is set per subscription <Cite ids={['U14', 'U13']} /> | Security with the agent owner | The allow list of projects and agents, the policy assignment with its exclusions or exemptions, each project's `toolControls` export, the traces of allowed web search calls, and from a project that isn't allowed web search the denied save of a toolbox or non-harness prompt agent and the refused run (or "Tool blocked by administrator" where the subscription switch is set) |
+| Hosted-agent egress policy is assigned in Audit, then Deny, where offered <Cite ids={['C5']} /> | Only in the regions the page lists; elsewhere the release checklist covers it | Security | Azure Policy compliance export per supported region, and the checklist entry for the others |
+| The network security perimeter is in Enforced mode after its access logs were reviewed <Cite ids={['C4']} /> | Associate the Foundry resource in each region | Security | Access-log review notes and the date of the switch to Enforced |
+
+</details>
+
+## Checklist
+
+<ul class="checklist">
+  <li id="check-gateway">Application model calls use a private gateway and Foundry public access is off. For Search, verify each indexer separately and prove a supported private path outside API Management for each query-time model call. <Cite ids={['E1', 'U1', 'E5']} /></li>
+  <li id="check-agent-network-mode">Record the agent networking mode before creating the account. For your own subnet, also record path A or B. <Cite ids={['C1', 'U2']} /></li>
+  <li id="check-dependencies">On path B, every store you bring has a private endpoint and a private DNS zone. <Cite ids={['C1', 'C2']} /></li>
+  <li id="check-path-tests">The applicable checks pass in each region, including a cold start and an allowed and a denied egress test. Attach the managed isolation mode and rules or, for your own subnet, the delegation, routes and firewall logs. <Cite ids={['U2', 'U3', 'P3']} /></li>
+  <li id="check-egress">Web grounding is recorded as an exception to the private network, allowed only for named agents, with query content reviewed and every call traced. <Cite ids={['B5']} /></li>
+</ul>

@@ -1,0 +1,68 @@
+---
+title: Threats
+summary: Agents read content attackers can write. Map threats with a shared taxonomy, stop indirect prompt injection at several points, alert your security operations team, and red-team the agent before release and after every change.
+order: 6
+eyebrow: Security · Threats
+layer: Monitoring and governance
+roles: [Security, Risk and compliance, Developer]
+refs: [Y12, Y13, V2, K3, T1, W72, P1, Y5, V12, J2, Y11, Y1, Y3, Y10, Y21, N7]
+guides: [security-and-architecture-review]
+patterns: [web-grounding-egress, keys-logging-blast-radius]
+repos: []
+lessons:
+  - text: "Web grounding is an internet call, and security teams asked what leaves and what comes back. Treating it as an approved egress path, decided per agent, with rules for what data may appear in queries and a log of every call, got it through review."
+    evidence: { basis: customers, count: 2 }
+  - text: "Long-lived keys, missing diagnostic logs and many workloads in one subscription made it hard to judge what any one credential could reach. Keyless authentication, logging turned on from the first deployment and a subscription per workload reduced the blast radius."
+    evidence: { basis: qualitative }
+reviewed: "2026-12-20"
+---
+
+## What FSI teams run into
+
+- **Testing only what the user types.** An indirect prompt injection arrives inside a document, email or web page the agent reads. OWASP and MITRE ATLAS both describe it. <Cite ids={['Y12', 'Y13']} />
+- **A reading agent with write tools.** If an injection succeeds, the agent can only do what its tools allow. <Cite ids={['T1']} />
+- **No one watching.** Alerts need to reach your security operations team, not stay in a developer's portal. <Cite ids={['Y5']} />
+
+## Step 1: Map threats with a shared taxonomy
+
+Use the OWASP Top 10 for LLM and generative AI applications (2025) as the risk list in reviews, and MITRE ATLAS as the shared reference for attack techniques. <Cite ids={['Y12', 'Y13']} /> Start from this reference table and adjust the owners to your firm's roles. The framework column uses the OWASP 2025 identifiers and ATLAS technique families.
+
+| Threat | Framework mapping <Cite ids={['Y12', 'Y13']} /> | Control | Owner | Evidence |
+|---|---|---|---|---|
+| Tool trust: a retrieved document, web page or tool result carries hidden instructions | LLM01:2025 Prompt Injection; ATLAS LLM Prompt Injection, AI Agent Tool Data Poisoning | Enable Prompt Shields document checks on supported tool responses. Name a replacement control for each unsupported tool. <Cite ids={['V2', 'K3']} /> Allow web grounding only for named agents. | Developer | For each tool, keep a test result showing which control caught a planted instruction and whether it blocked the result. |
+| Excessive agency: the agent can do more than the task needs | LLM06:2025 Excessive Agency; ATLAS AI Agent Tool Invocation | Least-privilege tool permissions <Cite ids={['T1']} />, human approval of the exact arguments for consequential actions <Cite ids={['W72']} />, and a coded re-check <Cite ids={['P1']} /> | Developer with risk | The agent's tool list with each tool's scope, and an approval record for a test action |
+| Data handling: sensitive data leaks through answers, tool calls or traces | LLM02:2025 Sensitive Information Disclosure; ATLAS Exfiltration via AI Agent Tool Invocation | Output checks <Cite ids={['K3']} />, restricted access to sensitive content in traces <Cite ids={['J2']} />, and Purview auditing and data security posture for Foundry interactions <Cite ids={['Y11']} /> | Security with data protection | A trace showing sensitive fields hidden from a reader without access, and the Purview audit entry for a test interaction |
+| Supply chain, models: an unapproved model serves a request | LLM03:2025 Supply Chain and ATLAS supply-chain techniques | Apply the approved-models policy to `model-router` itself and every model in its explicit routing subset. Limit Auto separately per resource or turn it off. <Cite ids={['Y1', 'Y21']} /> | Platform admin | Under Deny, keep a successful router deployment with its approved subset and a rejected update with a disallowed model. Save the Auto settings and send a synthetic `auto` request. Verify refusal because Auto is off or check the response’s `model` against the approved subset. <Cite ids={['N7', 'Y21']} /> |
+| Supply chain, packages and images: a hosted agent runs an unvetted container image | LLM03:2025 Supply Chain; ATLAS supply-chain techniques | Azure Policy on permitted agent kinds and hosted-agent container images <Cite ids={['Y3']} /> | Platform admin | The policy assignment and a refused test deployment from an unapproved image |
+| Supply chain, MCP servers: a tool server changes behavior or isn't the one approved | LLM03:2025 Supply Chain; ATLAS AI Agent Tool Poisoning | Route MCP tools through a gateway, with policies such as IP filtering, and check the gateway telemetry for each tool request <Cite ids={['Y10']} /> | Platform admin with security | Gateway telemetry showing a tool request and its policy result |
+| Activity nobody watches | Applies across the list | AI threat protection alerts routed to security operations <Cite ids={['Y5']} /> | Security operations | A test alert in the operations queue with a named owner |
+
+Add a row for any other OWASP item your design exposes, such as unbounded consumption, and keep each row's evidence current.
+
+## Step 2: Put a control at every step of the attack
+
+**Test each tool path separately.** Tool call and tool response guardrails take effect only for [supported tools](../guardrails/#step-2-choose-controls-for-each-intervention-point). A passing Foundry IQ test says nothing about a separate MCP server. <Cite ids={['K3']} /> For an unsupported tool, name the application checks on arguments and returned content. For example, allow only approved operations and validate returned values against a strict schema before passing them to the agent. If you cannot check the response safely, keep that tool disabled.
+
+| Attack step | Control |
+|---|---|
+| Planted content is retrieved | Prompt Shields document checks for supported tool responses <Cite ids={['V2', 'K3']} /> or the tested replacement for that tool |
+| Agent proposes an action | Tool call check for supported tools <Cite ids={['K3']} /> or application validation of the arguments. Enforce least-privilege tool permissions in either case. <Cite ids={['T1']} /> |
+| Action is consequential | Human approval of the exact arguments <Cite ids={['W72']} /> and a coded re-check <Cite ids={['P1']} /> |
+| Something gets through | Output checks <Cite ids={['K3']} /> and AI threat protection alerts <Cite ids={['Y5']} /> |
+
+No single control is enough. Each one interrupts a different step.
+
+## Step 3: Route alerts to security operations
+
+Turn on AI threat protection in Microsoft Defender for Cloud for supported models, and plan incident handling through Defender XDR. <Cite ids={['Y5']} /> Agree in advance who can disable an agent or revoke its identity during an incident.
+
+## Step 4: Red-team before release and after every change
+
+Run the AI Red Teaming Agent during development. <Cite ids={['V12']} /> Include injected content in retrieved documents and web pages, not only direct prompts, and repeat after every change to the agent's tools, prompts or model.
+
+## Prove it
+
+- For each tool, run a permitted case and a test with a planted instruction in the returned content. Record the tool, the guardrail or replacement control, the observed action and any gap. Verify that a prohibited call never executes.
+- An agent that only needs to read has no write tools assigned.
+- A test alert reaches the security operations queue and has a named owner.
+- The red-team results for the current version are in the review pack, with each finding closed or accepted.

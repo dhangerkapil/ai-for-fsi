@@ -1,0 +1,117 @@
+---
+title: Data protection
+summary: Processing location follows the deployment type, not the resource region. Data at rest follows your geography and your own resources. Partner models have their own terms, and each agent dependency has its own key setting.
+order: 3
+eyebrow: Security · Data
+layer: Data
+roles: [Platform admin, Security, Risk and compliance]
+refs: [F1, F3, F6, N4, X11, X4, X12, C2, X2, X6, X7, X8, X14, X9, X13, C6, X3, X10, Z17, X1, F2, F4, F5, J6, J2, N6, N7, Y21]
+guides: [data-residency-and-deployment-types]
+patterns: [what-does-cmk-cover, retention-is-architecture, new-model-new-terms]
+repos: []
+lessons:
+  - text: "Teams that turned on a customer-managed key for the Foundry resource were asked whether it also covered agent threads, files, vector stores and hosted compute. What worked was a coverage table, feature by feature and store by store, checked against the documentation before the security review rather than during it."
+    evidence: { basis: customers, count: 3 }
+  - text: "A no-retention agreement for model calls doesn't stop the design from storing data. Conversation history, uploaded files, vector indexes, traces and caches all persist somewhere. Listing every store with its retention and deletion owner turned the agreement into architecture."
+    evidence: { basis: qualitative }
+  - text: "A new model can arrive with different data-handling terms from the ones already approved. Teams that treated each new model, and each partner model in particular, as a fresh data-protection review avoided sending data before the terms were accepted."
+    evidence: { basis: qualitative }
+reviewed: "2026-12-20"
+---
+
+## What FSI teams run into
+
+- **"The resource is in our region, so processing is too."** The deployment type decides where prompts and responses are processed. Global deployments may process them in any geography where the model is deployed, while data at rest stays in your geography. <Cite ids={['F1']} />
+- **One set of terms for every model.** The privacy terms for models sold by Azure are separate from the terms for partner models. For Claude, the provider’s terms apply to both hosting options. The choice determines where prompts and outputs are processed. <Cite ids={['F3', 'F6']} />
+- **One key, assumed to cover everything.** Customer-managed key support is checked feature by feature, and agent dependencies each have their own encryption settings. <Cite ids={['C6']} />
+
+## Step 1: Choose the deployment type for the processing boundary you need
+
+| Deployment type | Where prompts and responses are processed <Cite ids={['F1']} /> | Data at rest <Cite ids={['F1']} /> |
+|---|---|---|
+| Standard or regional provisioned | In your geography, possibly moving between regions inside it | Your geography |
+| Data Zone | Inside the chosen data zone, such as the US or the EU | Your geography |
+| Global | Any geography where the model is deployed | Your geography |
+
+Record the deployment type for every model in the review pack. If the processing boundary matters, check that the model is offered as Data Zone or Standard in your region before you build on a Global deployment.
+
+**Check Auto even if the deployment inventory is empty.** Model router’s Auto option always processes data as Global Standard. A regional resource or a deployment policy cannot confine Auto requests to a data zone. If global processing is out of scope, have the platform owner turn off Auto on each resource and verify that a synthetic request with `model` set to `auto` is refused for that reason. For a data zone, check availability of a Data Zone Standard model router deployment and its approved model subset. <Cite ids={['N6', 'N7', 'Y21']} />
+
+For models sold by Azure, prompts and completions are not used to train or improve the base models. <Cite ids={['F3']} />
+
+## Step 2: Review each partner model as its own decision
+
+1. Check the model's catalog entry for its hosting option and the deployment types it supports. <Cite ids={['N4']} />
+2. For both Claude hosting options, the provider sells and operates the model and acts as an independent data processor for prompts and outputs under its own terms. Record the location separately at deployment. Hosted on Azure keeps prompts and outputs on Azure. Provider-hosted processing can take place outside Azure and your selected geography. <Cite ids={['F6']} />
+3. Get the terms approved before any production-like data reaches the model, not after a pilot.
+4. For models sold by Azure, record which terms the approval relied on. The Online Services Terms now sit inside the Product Terms <Cite ids={['X11']} />, and the Data Protection Addendum supplements the Product Terms with the processing and security terms for covered products. <Cite ids={['X4']} /> The then-current terms apply when a subscription renews or a new one is bought, so check the editions again at each renewal. <Cite ids={['X12']} />
+
+## Step 3: List every store the agents write to
+
+In the standard agent setup, the data lives in resources you own; in the basic setup, it lives in Microsoft-managed resources. <Cite ids={['C2']} />
+
+| What the agent keeps | Where it lives in the standard setup <Cite ids={['C2']} /> | What you decide |
+|---|---|---|
+| Conversation history and agent metadata | Your Cosmos DB for NoSQL | Retention, deletion and who can read it |
+| Uploaded files | Your Storage account | Retention and access |
+| Vector stores | Your Foundry IQ (Azure AI Search) resource | Index retention and who can query it |
+
+Add traces, application logs and any caches you build yourself to the same list. Stateful features keep messages and threads until someone deletes them, and you can delete stored data at any time, so give each store a named deletion owner. <Cite ids={['X2']} />
+
+1. Script deletion one object at a time: the conversation, the vector store and the file are separate calls, and each returns HTTP 200 when it succeeds. <Cite ids={['X6', 'X7', 'X8']} />
+2. Before you delete a file, check which agents use it. Deleting the file object removes it from every vector store in your organization that holds it. <Cite ids={['X14']} />
+3. Expect vector stores created through conversation helpers to expire seven days after they were last used; after that, runs on the conversation fail. Recreate the store with the same files and reattach it, and don't rely on that store as a record. <Cite ids={['X9']} />
+4. For a hosted agent’s durable state store, **enable per-user isolation and set the item expiry when you first create the store**. Get-or-create ignores both settings on an existing store. If either must change, create a store under a new name and switch the agent to it. Keep user identifiers out of store names. Before release, have one test user write and read a synthetic item through the deployed agent. Verify that a second user with the same store name and item key cannot read it. Local runs cannot enforce user isolation. <Cite ids={['X13']} />
+
+   The store holds only what your code or framework writes. Writes restart the expiry window. Reads do not. In the standard setup, list the store with the project’s Cosmos DB database. Keep large files in blob storage because each JSON item is limited to 1 MB. <Cite ids={['X13']} />
+
+## Step 4: Check key coverage, resource by resource
+
+1. Configure customer-managed keys for Foundry in Azure Key Vault or Azure Managed HSM. <Cite ids={['X3']} />
+2. Check support by feature and storage configuration, including where capacity limits availability to selected regions. <Cite ids={['C6']} />
+3. Set the key separately on Cosmos DB, Storage and Foundry IQ when they are your own resources in the standard setup. <Cite ids={['C2']} />
+4. **Fully managed hosting.** Each session's `$HOME` volume is backed up by Microsoft-managed storage and kept until the session has been inactive for 30 days unless you delete the session first; agent versions that use memory snapshots store those snapshots on platform-managed storage. Customer-managed keys and bring-your-own storage aren't supported for `$HOME` or snapshots, and `$HOME` can't be turned off for versions without snapshots. <Cite ids={['C6']} /> Persistence depends on the storage mode. In an ordinary volume-backed session, the idle timeout (2 to 240 minutes, 15 by default) only releases compute, and files under `$HOME` stay with the session through idle periods, up to a limit of at most 100 GiB that depends on the image and CPU tier; versions that use memory snapshots don't get a persistent `$HOME` and behave differently. <Cite ids={['X10', 'C6']} /> Compute timing out isn't the session being deleted. Before you record any retention or recovery guarantee, the agent owner tests, for the mode actually deployed, that a session resumes with its files after an idle timeout and that deleting the session removes them. Keep regulated data out of session files, delete sessions when the work ends, or run the agent on your own compute.
+5. **Customer-managed AKS.** The [hosting account](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agent-own-aks-architecture-resources#storage-used-by-the-aks-hosting-integration) stores an archive of the session's `$HOME` directory. It is separate from application storage and the resources you bring for standard agent data. <Cite ids={['Z17']} /> Configure and verify Azure Storage CMK on the hosting account. <Cite ids={['C6']} /> Record its account ID and key. Evidence for the application account alone leaves the session archive unverified.
+
+## Step 5: Decide on abuse monitoring before sensitive data arrives
+
+Models sold by Azure store and process data to monitor for uses that violate the product terms. <Cite ids={['F3']} /> Prompts and completions flagged by content classification, or as part of a potentially abusive pattern, can be sampled for automated review, and where automated review isn't confident enough, for human review by authorized Microsoft employees. <Cite ids={['X1']} />
+
+1. Decide with legal and risk whether that review is acceptable for each workload's data.
+2. If it isn't, check whether your firm meets the Limited Access eligibility criteria and apply for modified abuse monitoring. With an approval, the human review process doesn't take place; some advanced models have stricter criteria. <Cite ids={['X1']} />
+3. Check each model's release date. Modified abuse monitoring continues for models made available before January 15, 2027 for customers with an existing approval. Models first made available on or after that date aren't eligible, even for firms with an existing approval. <Cite ids={['X1']} /> Put that date into the model-change review, because a replacement model can lose an approval the current one has.
+4. Without human review, abuse detection may be less accurate, and Microsoft still notifies you of potential abuse. Name who answers those notices, so the service isn't interrupted. <Cite ids={['X1']} />
+
+## Step 6: Approve the regions and check what exists in them
+
+1. Record where prompts, outputs, retrieved content and telemetry may be processed and stored, get risk sign-off, and pick the deployment type that matches (Step 1). <Cite ids={['F1']} />
+2. Keep a bill of materials per region: every model version, deployment type, Foundry feature, tool and dependency, checked against the availability tables before you commit. <Cite ids={['F2', 'F4', 'F5']} />
+3. Approve at least two regions early, for capacity headroom and recovery. Plan recovery per dependency: standard Agent Service deployments have no built-in state replication or point-in-time restore. <Cite ids={['J6']} />
+
+## Questions for the review
+
+| Question | A good answer names |
+|---|---|
+| Where are prompts processed, and where does data rest? | The deployment type per model and the boundary it implies |
+| Is abuse monitoring acceptable for this data? | The decision, and if modified monitoring is needed, the approval and each model's release date against January 15, 2027 |
+| Which stores does the agent write to, and who deletes from them? | Each store with its retention, deletion owner and key setting |
+| Does any hosted session keep regulated data? | Hosting mode, what lands in `$HOME` or snapshots, the AKS hosting account and key if applicable, and the session deletion rule |
+| Which second region is approved, and what in it was tested? | The region, its bill of materials and the recovery plan per dependency |
+
+## Checklist
+
+<ul class="checklist">
+  <li id="check-residency-decision">Residency for prompts, outputs, retrieved content and telemetry is written down and approved. <Cite ids={['F1']} /></li>
+  <li id="check-deployment-type">The deployment type for each model matches the residency decision. <Cite ids={['F1']} /></li>
+  <li id="check-region-bom">A per-region bill of materials has been checked for every model, feature and dependency. <Cite ids={['F2', 'F4', 'F5']} /></li>
+  <li id="check-second-region">At least two regions are approved for the workload, with recovery planned per dependency. <Cite ids={['J6']} /></li>
+  <li id="check-retention">Every feature that stores content (responses, conversations, files, traces) is listed, with retention and access decided, and stateless options are used where retention isn't allowed. <Cite ids={['F3', 'J2']} /></li>
+  <li id="check-cmk">Record the key for each store. Fully managed hosting excludes session `$HOME` and memory snapshots from CMK coverage. On customer-managed AKS, verify Storage CMK on the hosting account for session `$HOME` archives separately from application storage. <Cite ids={['C6', 'Z17']} /></li>
+</ul>
+
+## Prove it
+
+- For each deployment, the review pack shows the deployment type and the processing boundary it implies.
+- Each partner model has its hosting option recorded and its terms approved before first use.
+- Every store on the list has a retention period, a deletion owner and a key setting, and a test deletion removes the data.
+- Rotating or revoking the key is tested on a non-production resource, and the result is recorded.

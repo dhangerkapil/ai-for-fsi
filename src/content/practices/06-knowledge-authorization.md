@@ -11,5 +11,5 @@ watchFor:
 check: "With test users and non-production documents, test denied users, revocation, injected documents, stale chunks, deletion and rebuilds, checking generated answers as well as search results."
 learn: [M3, M4, M5]
 post: multi-agent-production-part-1
-preview: ["Document-level access features in Azure AI Search", "Spotlighting"]
+features: ["Document-level access features in Azure AI Search", "Spotlighting"]
 ---

@@ -19,14 +19,12 @@ doesNot:
   - It is not a quick demo to stand up. It needs a Microsoft 365 demo tenant with a Global Administrator and manual consent steps.
   - All client names and data are fictional; it does not connect to a real portfolio system.
 prerequisites:
-  - Owner on the Azure subscription, in a region with Foundry hosted agents (default eastus2).
-  - A Microsoft 365 demo or developer tenant with Exchange Online, SharePoint, OneDrive and Teams, two licensed users, and an advisor user who is a Global Administrator.
-  - Work IQ API usage-based billing; optional Microsoft Fabric capacity (F2 or larger, default F8) and an optional Web IQ API key.
-  - 'Models: gpt-5.6-luna for the lead and specialist agents (100K TPM each), gpt-5.5 for the judge (150K TPM) and text-embedding-3-large (50K TPM), plus Azure AI Search Basic with semantic ranker.'
-  - Windows with PowerShell 7.4 or later, Azure CLI, Python 3.12 or later, Node.js 20 or later and Git. Terraform is installed by the deploy script if missing.
-  - For the optional Purview add-on, Microsoft Purview pay-as-you-go billing for AI apps on a subscription in the tenant, and a Compliance Administrator to create the DLP policy.
-  - Depends on preview services (Web IQ, Work IQ features, the Foundry durable state store and the optimizer).
-cost: Deploying creates billable Azure resources (model tokens, Fabric capacity while running, Azure AI Search, Container Apps, Cosmos DB, Container Registry and Application Insights) plus Work IQ and Web IQ usage, and Purview pay-as-you-go charges if you turn on the Purview add-on. Pause Fabric when idle and tear down with scripts/Remove-AdvisorTeam.ps1.
+  - 'A Microsoft 365 tenant (a demo or developer tenant is best) with two licensed users: you, a Global Administrator, as the advisor, and a second user as the analyst.'
+  - Work IQ API usage-based billing, and an Azure subscription where you are Owner with model quota; optionally a Fabric capacity and a Web IQ API key.
+  - A Windows machine with PowerShell 7, Azure CLI, Python 3.12 or later, Node.js and Git.
+  - Depends on Web IQ, Work IQ features, the Foundry durable state store and the optimizer; check each against your approval policy.
+cost: Deployment can create resources or reuse Foundry, Search and Fabric services. Budget for model calls, Fabric while running, Search, Container Apps, Cosmos DB, registry and telemetry usage, plus Work IQ or Web IQ usage. Pause only a dedicated demo capacity after checking no other workload needs it. Before cleanup, confirm the selected tenant, subscription, resource group and Terraform state, then preview scripts/Remove-AdvisorTeam.ps1 with -WhatIf. Verify that shared resources are retained and review the deployment guide for manual cleanup. Proceed only for verified sample-owned additions.
 status: current
 reviewed: "2026-12-19"
+sources: [X13, B2, W78, I3]
 ---

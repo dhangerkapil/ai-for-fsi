@@ -1,6 +1,6 @@
 ---
 title: Claude on Microsoft Foundry for financial services
-tagline: Build banking and insurance AI systems with Anthropic Claude models on Microsoft Foundry, using keyless Entra ID sign-in and synthetic data across 62 notebooks.
+tagline: Build banking and insurance AI systems with Anthropic Claude models on Microsoft Foundry, using keyless Entra ID sign-in and synthetic data.
 repo: foundry-claude-workshop
 startHere: https://github.com/dhangerkapil/foundry-claude-workshop#start-here
 audience: [Developers, Architects, AI leads, Risk and compliance, FinOps]
@@ -69,26 +69,25 @@ tracks:
     modules: 1
     build: One fictional customer taken from onboarding to an examiner evidence pack and a board export, reusing earlier labs.
 prerequisites:
-  subscription: A paid Azure subscription (pay-as-you-go, MCA or EA). Free trial, student, credit-based and CSP subscriptions cannot deploy Claude. The first Claude deployment accepts the Azure Marketplace terms for the Anthropic offer; the repo's setup README lists every eligibility rule.
+  subscription: Before provisioning, check Microsoft’s Claude requirements to confirm that Anthropic offers Claude for purchase in your Azure billing account’s country or region. Use a paid Azure subscription with an active pay-as-you-go billing method. Free trial, student, credit-only and CSP subscriptions are ineligible. Use Lab 00 as your workshop checklist. Accept the Azure Marketplace terms for the Anthropic offer when you first deploy Claude.
   roles:
-    - Learners need a Foundry inference role such as Azure AI User, Cognitive Services User or Foundry User
-    - Facilitators need Contributor or Owner on the resource group plus Marketplace ordering permissions to deploy Claude
-    - Later pillars need resource-scope roles for Azure AI Search, Content Understanding and Application Insights
+    - Learners need at least Cognitive Services User on the Foundry resource
   models:
-    - Two Claude 5.5 deployments (Sonnet, Haiku or Opus 5.5) for the core path
-    - A GPT-5.5 or later control and judge model where Foundry requires GPT (evaluations, IQ and memory)
-    - text-embedding-3-large
+    - Verify that each Claude role in config/models.yaml points to a live deployment on your Foundry resource (the example maps opus to Opus 5.5, sonnet to Sonnet 5.5 and small to Haiku 5.5)
+    - A GPT judge deployment for the evaluation notebooks
+    - An embeddings deployment for the RAG labs
   quota: Claude limits are requests, input tokens and output tokens per minute. Pay-as-you-go default quota is often too small for a class, so run preflight with --class-size before the session.
-  cost: Running the workshop creates billable Azure resources. Folder 09 and later pillars leave persistent resources (for example an Azure AI Search service billed hourly and hosted agent compute), on top of model token charges.
-  cleanup: Follow the repo's delivery cleanup and cost model guides, and delete the persistent resources from later pillars when the session ends.
+  cost: Plan for Azure usage charges throughout the workshop. In Phase 5, notebooks 34 to 36 can leave prompt agents, toolboxes and hosted agents in Foundry. Notebook 35 uses provisioned Azure AI Search capacity, billed hourly per Search Unit even when idle. For hosted agents, you pay for allocated CPU and memory while the sandbox runs, including idle time until it suspends or stops. Include Phase 7 toolboxes and Phase 8 Search objects in the cleanup inventory.
+  cleanup: After the session, the facilitator inventories what the later labs left registered (prompt agents and hosted-agent versions) and follows the repo's cleanup guide, whose policy governs any manual removal; whoever provisioned the environment tears it down, and purges the deleted workshop account as directed in the cleanup guide.
   tools: [Python 3.13 (3.11 to 3.14 supported), uv 0.13.13, Azure CLI 2.60 or later, azd with the Foundry extension for hosted labs, VS Code with Jupyter, Dev container provided]
 getStarted:
-  readiness: 'Run preflight: python -m fsi_workshop.cli preflight. It checks identity, roles, deployments, quota headroom, package versions and that no API-key variable is set, and prints a fix for anything that fails. For a class, add --class-size with the number of learners to check capacity for the cohort.'
+  readiness: Prepare for preflight in the workshop repository. Open the dev container, or install the dependencies locally with uv sync --locked --python 3.13 --all-extras. For local setup, follow Lab 00 to check the environment and activate .venv. Select .venv as the VS Code interpreter and notebook kernel.
   steps:
-    - 'Set up first: open the dev container, or run uv sync --locked --python 3.13 --all-extras, copy .env.example to .env and config/models.example.yaml to config/models.yaml and edit both, then az login.'
-    - Do not start notebook 01 until preflight is green. Notebook 01 also shows whether you are on Claude hosted on Azure or hosted on Anthropic.
-    - Then work through Phase 1 in order, starting with the first Entra-authenticated Claude call.
-  preview: Some Claude and Foundry features used in later phases are in preview, and some Claude features exist only on Anthropic's hosted service. The repo notes these limits where they apply.
+    - In either environment, copy .env.example to .env and config/models.example.yaml to config/models.yaml. Edit both files for your Azure resources and model deployments, then sign in with az login.
+    - Preflight makes a billable Claude smoke call by default. Repeating it can incur another charge. Run python -m fsi_workshop.cli preflight. For a class, append --class-size followed by the number of learners to check quota headroom for the group.
+    - Check identity, roles, deployments, quota and package versions in the report. Follow the suggested fixes. Only when preflight is green should you open notebook 01 to check where Claude is hosted.
+    - Work through Phase 1 in order, starting with the first Entra-authenticated Claude call.
+  access: Some Claude features used in later phases exist only on Anthropic's hosted service, and some Foundry features need access or regions you should confirm first. The repo notes these limits where they apply.
 outcomes:
   - Call Claude on Foundry with keyless Entra ID sign-in and control its output with prompt contracts and validated JSON.
   - Ground Claude answers in documents with citations, Foundry IQ and permission-aware retrieval.
@@ -103,6 +102,8 @@ status: current
 reviewed: "2026-12-19"
 commit: "649e615"
 ---
-A hands-on workshop on Anthropic Claude models in Microsoft Foundry. You start with one Entra-authenticated Claude call and work up to tool-using agents, grounded answers with citations, multi-agent workflows, evaluation, governance and cost control. Scenarios include complaint triage, KYC onboarding, claim document review, card-fraud triage, AML alerts and payment exceptions, all on synthetic data with fictional names.
+In this hands-on workshop, you build with Anthropic Claude models in Microsoft Foundry. After setup, you progress from an Entra-authenticated Claude call to tool-using agents, grounded answers with citations, multi-agent workflows, evaluation, governance and cost control. Scenarios include complaint triage, KYC onboarding, claim document review, card-fraud triage, AML alerts and payment exceptions, all on synthetic data with fictional names.
 
-It is for developers and architects building with Claude, and for AI leads, risk and compliance and FinOps readers who need to know what Claude on Azure supports today. Run it self-paced or as facilitated sessions of 3 to 6 hours each. Run preflight first and start notebook 01 only when it is green.
+It is for developers and architects building with Claude, and for AI leads, risk and compliance and FinOps readers who need to know what Claude on Azure supports today. Run it self-paced or as facilitated sessions of 3 to 6 hours each.
+
+Set up the environment, configure both files and sign in to Azure. The preflight check makes a billable model call by default. Wait for a green report before starting notebook 01.

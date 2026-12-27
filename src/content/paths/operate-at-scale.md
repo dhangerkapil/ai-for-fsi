@@ -21,6 +21,7 @@ steps:
     href: guides/poc-to-production-handover/
     kind: Guide
   - title: Foundry usage metering
-    href: samples/#foundry-usage-metering
+    href: use-cases/#sample-foundry-usage-metering
     kind: Sample
+sources: [S6, S8, L2, J6]
 ---

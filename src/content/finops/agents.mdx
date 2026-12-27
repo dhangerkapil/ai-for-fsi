@@ -1,0 +1,60 @@
+---
+title: What an agent costs
+summary: "An agent bills on several meters at once: model calls, tools, hosted compute and the resources it depends on. Estimate each one, measure cost per successful run, and look past the portal figure before reporting to finance."
+order: 7
+lifecycle: Track
+eyebrow: FinOps · Agents
+roles: [Developer, FinOps and finance, Platform admin]
+refs: [S3, S34, S5, S37, W33, H3, S13, S8, C2, S38, S44, S49, S50]
+guides: []
+patterns: []
+repos: []
+reviewed: "2026-12-20"
+---
+
+## What FSI teams run into
+
+- **A portal number lower than the bill.** The Foundry portal attributes only model calls to an agent. Check Azure Cost Management for hosted compute, Azure-billed tools, dependent resources and provisioned throughput. If a tool provider bills you directly, check its invoice too. <Cite ids={['S34', 'S5']} />
+- **More tool calls, more tokens.** Each tool call adds model turns, and each turn adds tokens, so an agent that loops costs more than its prompt suggests. <Cite ids={['S3']} />
+- **Idle sessions still billing.** Hosted agent compute stays billable after the last request until the idle timeout suspends the session. <Cite ids={['S34']} />
+
+## Where each part of an agent's cost comes from
+
+| What's billed | How it bills | Where to see it |
+|---|---|---|
+| Model calls | The deployment's billing model determines the charge. Provisioned throughput bills by the hour. | Check Cost by agent for attributed calls. Check Azure Cost Management for provisioned throughput and Claude charges. <Cite ids={['S34', 'S5']} /> |
+| Tools such as Code Interpreter, file search and Web Search | Tool charges are separate from model tokens. Toolboxes and MCP servers use their own resources. | Check Azure Cost Management for Azure-billed tools and the provider's invoice for fees it bills directly. <Cite ids={['S3', 'S34']} /> |
+| Runtime: prompt agent on the Responses API | No runtime charge beyond its model calls and tools | Nothing extra to find <Cite ids={['S37']} /> |
+| Runtime: prompt agent on the Microsoft Copilot harness | The harness consumes compute and memory in addition to the model calls and tools listed above. | Azure Cost Management for the runtime <Cite ids={['S37']} /> |
+| Runtime: hosted agent | vCPU hours and memory GiB hours allocated to each session, including idle time; on your own AKS cluster, the AKS infrastructure bills separately at AKS rates | Azure Cost Management <Cite ids={['S34', 'S37']} /> |
+| Dependent resources, such as search, storage, Application Insights and the Cosmos DB account of a standard setup | Each on its own service meters. Dedicated Foundry IQ (Azure AI Search) capacity bills hourly per search unit; serverless bills compute units per hour and indexed storage per GB-month, and suits variable or infrequent use. Size it from index size, indexing throughput and features. <Cite ids={['S38']} /> Blob storage costs the GB stored times the tier's price; reservations come only in 100 TiB and 1 PiB steps, for one or three years. <Cite ids={['S44']} /> | Azure Cost Management <Cite ids={['S3', 'H3', 'C2']} /> |
+
+The runtime is a cost decision: moving a prompt agent onto the Copilot harness adds a compute and memory line that a model-only budget misses. Check current rates on the Foundry Agent Service pricing page. <Cite ids={['S37']} /> For a worked example that adds parallel specialist calls, retries, tools, hosted compute and a dependency into a cost per accepted outcome, see [From tokens to cost per accepted outcome](../plan/#from-tokens-to-cost-per-accepted-outcome).
+
+## Procedure: estimate hosted agent compute
+
+1. Find the hourly cost of one session: the vCPU set on the agent version times the vCPU-hour rate, plus its memory in GiB times the GiB-hour rate. <Cite ids={['S34']} />
+2. Multiply by the hours the session's compute runs: active time plus idle time until it's suspended or stopped. <Cite ids={['S34']} />
+3. Sum the session costs for the period. For a continuously running pool, group sessions by CPU and memory size. Multiply each group's hourly rate per session by its average concurrent session count and the hours in the period, then sum the groups. <Cite ids={['S34']} />
+4. Add model, tool and dependent resource costs separately. After deployment, compare each Azure charge with Azure Cost Management and each direct tool fee with the provider's invoice. <Cite ids={['S34']} />
+
+Allocation is billed, not utilization, so size CPU and memory to what the agent needs rather than leaving the defaults high. <Cite ids={['S34']} />
+
+## What finance asks for, and the evidence to give
+
+| Ask | Evidence |
+|---|---|
+| What does one completed task cost? | Use the workload's share of Azure costs for the period, including Azure-billed tools. For reserved throughput, apply the allocation below. Add its share of direct tool invoices once, using the same period and currency. Divide by the number of distinct completed tasks in application telemetry for the same period. Keep the project's cost per successful agent run separate because a task can involve several runs. <Cite ids={['S5', 'S34', 'H3', 'S49']} /> |
+| What drives the cost? | Token counts by type, tool calls per run, and the agent's share of each meter <Cite ids={['S5', 'W33']} /> |
+| What stops a runaway agent? | Set **Block usage** for covered model calls. Before relying on an **Agent** filter, send a request from that agent through your gateway and verify that the token count rises on that agent's own control. Foundry can count the deployment and miss the agent. If attribution is unconfirmed, verify a shared **Deployment** limit on the resource that hosts the deployment and limit each caller at the gateway. <Cite ids={['S8', 'S13']} /> |
+| Does the total include everything? | In Cost analysis, check every resource the workload uses, including shared deployments. A resource filter alone can miss a prepaid reservation. Match each tool fee to an Azure charge or a direct provider invoice. Count each fee once. If invoices are missing, report the Azure-only subtotal and list all excluded fees. <Cite ids={['S34', 'H3', 'S49']} /> |
+
+**Evidence of a block.** For a nonstreaming call, match HTTP 429, `x-ms-budget-cause: budget_exceeded` and the ID of the intended control. A streamed agent response carries an error event instead. Project controls count chat completions sent to the project without blocking them. Use a resource control to block those calls. Cost controls exclude PTU, Claude, tool charges and hosted compute. Budget for those separately and limit tool calls and session time in the application. <Cite ids={['S8', 'S13', 'S34']} />
+
+**Reserved provisioned throughput units (PTUs).** Use **Actual cost** to reconcile the invoice. An upfront January purchase can leave February's covered usage showing zero cost. <Cite ids={['H3', 'S49']} />
+
+For cost per task, select **Amortized cost** for the period in Cost analysis where supported. Filter by reservation and group by resource. Match the benefit to the provisioned deployments and allocate the workload's share of covered usage. Exclude the purchase itself. Clear the filter and add only uncovered PTU hours and other charges you haven't counted. The unfiltered total already includes the covered usage. <Cite ids={['H3', 'S49', 'S50']} />
+
+Have finance check the full reservation for `UnusedReservation` and report unused cost separately. For an individual pay-as-you-go subscription, check the usage file for reservation details. If you can't verify the allocation, label the subtotal as excluding prepaid usage until finance reconciles it. <Cite ids={['S49', 'S50']} />
+
+**Fictional example.** In February, the workload uses 200 USD of a prepaid reservation and incurs 700 USD in other Azure charges, including Azure-billed tools. Its Azure cost is 900 USD. A tool provider invoices another 100 USD directly for the same month. With 100 distinct completed tasks, the Azure-only cost is 9 USD per task. Including the invoice brings it to 10 USD per task. If no tasks complete, report the spend and leave the unit cost blank.

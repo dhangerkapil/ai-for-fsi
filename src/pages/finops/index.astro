@@ -1,0 +1,196 @@
+---
+// FinOps tab overview. The lifecycle table covers the 14 tasks of the "What you can do" table in the Foundry cost and
+// FinOps overview (H2) as a where-to-act reference. The page leads with lessons and procedures, and H2's reference
+// tables follow them. Each claim
+// renders its sources right after it; references are numbered by first use, and the list holds only sources the page cites.
+import Cite from '../../components/Cite.astro';
+import PageHead from '../../components/PageHead.astro';
+import References from '../../components/References.astro';
+import Shell from '../../layouts/Shell.astro';
+import { firstUse } from '../../lib/content';
+import FlowDiagram from '../../components/FlowDiagram.astro';
+import { flowRefs } from '../../lib/flow';
+import { costFlow } from '../../data/flows/finops';
+import { getCollection } from 'astro:content';
+import { url } from '../../lib/routes';
+import { finopsTasks } from '../../data/finops-tasks';
+
+const topics = (await getCollection('finops')).sort((a, b) => a.data.order - b.data.order);
+
+// Rows come from the task-to-guide map; validate.mjs checks each rendered row against it.
+const lifecycle = finopsTasks;
+const freshness = [
+  { data: 'Usage: tokens, runs, requests, tool calls', when: 'Within minutes', use: 'See what is happening now' },
+  { data: 'Cost at the prices you pay, before credits and taxes', when: '8 to 24 hours after usage', use: 'See what you spend, by project, agent and model deployment' },
+  { data: 'Cost control totals', when: 'In real time', use: 'Act before spending runs over' },
+];
+const differ = [
+  'The Foundry portal and the Azure portal show the same cost data; if the totals differ, compare the scope and filters, such as subscription, resource group, project and date range.',
+  'Breakdowns by project, agent or model deployment include only tagged charges, so they usually add up to less than the total.',
+  'Cost controls use a snapshot of your negotiated prices, or retail prices where there is none, and they aren\u2019t reconciled with your bill.',
+  'The invoice differs: the current month is an estimate, and portal costs exclude credits and taxes.',
+  'An agent that calls a model deployment in another Foundry resource is billed in that other resource.',
+  'Agent usage from before November 2026 isn\u2019t assigned to an agent.',
+];
+const access = [
+  { to: 'See cost and forecasts', foundry: 'None', azure: 'Cost Management Reader or Reader, on the resource group or subscription' },
+  { to: 'See usage, such as tokens and runs', foundry: 'All Foundry roles', azure: 'Monitoring Reader, and Reader' },
+  { to: 'View cost controls', foundry: 'All Foundry roles', azure: 'Reader' },
+  { to: 'Create and manage a Foundry resource\u2019s cost controls', foundry: 'Foundry Account Owner or Foundry Owner', azure: 'Owner or Contributor' },
+  { to: 'Create and manage a project\u2019s cost controls', foundry: 'Foundry Account Owner, Foundry Owner or Foundry Project Manager', azure: 'Owner or Contributor' },
+  { to: 'See usage against each cost control', foundry: 'None', azure: 'Monitoring Reader or Log Analytics Reader, on the Application Insights resource for cost controls' },
+];
+const compare = [
+  { q: 'Answers', foundry: 'What do my projects, agents and models cost, and are we within budget?', acm: 'What did we spend by meter, resource and tag, and who should be charged?' },
+  { q: 'Data', foundry: 'Cost next to Azure Monitor usage', acm: 'Billing data' },
+  { q: 'Level of detail', foundry: 'Subscription, project, agent and model deployment', acm: 'Billing account, subscription, resource group, resource, meter and tag' },
+  { q: 'Spending limits', foundry: 'Cost controls can send alerts or block requests', acm: 'Budgets send alerts only' },
+  { q: 'Best for', foundry: 'Developers and platform administrators', acm: 'Finance and FinOps teams' },
+];
+const firstWeek = [
+  { role: 'Developers', items: [
+    { text: 'Ask for Cost Management Reader on the resource group to see your project\u2019s cost, and on the subscription to see agent and model deployment cost. Every Foundry role already shows usage and the cost controls that apply to your project, but no Foundry role shows cost; Foundry Project Manager can also manage a project\u2019s cost controls, and Foundry Owner or Foundry Account Owner those of the Foundry resource and its projects.', refs: ['S12'] },
+    { text: 'Open Monitor > Cost in your project and note the month-end forecast and the project budget.', refs: ['S5'] },
+    { text: 'Record cost per successful run and token usage split into uncached input, cached input and output, as the baseline to compare against before scaling up.', refs: ['S5'] },
+    { text: 'Check that your agent appears by name in the Cost by agent table; direct calls to a deployment show only as Non-agent requests.', refs: ['S5'] },
+  ] },
+  { role: 'Platform administrators', items: [
+    { text: 'Apply the required tags to every resource in the solution and, on an Enterprise Agreement, Microsoft Customer Agreement, or Microsoft Partner Agreement billing account with Azure plan subscriptions, turn on tag inheritance so usage records carry them; editing the setting on a subscription needs Cost Management Contributor. On other accounts, tag each resource directly.', refs: ['H3', 'S23'] },
+    { text: 'Confirm that partner and community model meters are visible at the resource group scope.', refs: ['H3'] },
+    { text: 'Send diagnostic logs to a workspace you tag, because log ingestion bills outside the Foundry resource.', refs: ['S3'] },
+    { text: 'Emit token metrics per caller at the AI gateway with custom dimensions, such as team and deployment, so shared model cost can be split by use; usage tracked per caller at the gateway is what makes chargeback possible.', refs: ['S22', 'S45'] },
+  ] },
+  { role: 'FinOps and finance teams', items: [
+    { text: 'Agree the basis for splitting each shared resource with the platform team, and ask the EA Enterprise Administrator or MCA billing account owner to create the allocation rules; rules exist only for those agreements and take up to 24 hours to take effect.', refs: ['S42', 'S24'] },
+    { text: 'Before traffic starts, create a provisional budget with alerts at several thresholds and an alert owner who can act, and revise its thresholds after one full billing cycle; a budget alerts and does not stop spending.', refs: ['S48', 'S2', 'H4', 'S28'] },
+    { text: 'Get Cost Management Reader at the scopes you report on, and a scheduled export to storage.', refs: ['S12', 'S25'] },
+    { text: 'Run a trial close on last month\u2019s export, list every line you can\u2019t assign, and show reservations on their own line because allocation rules don\u2019t split them.', refs: ['S25', 'S24'] },
+  ] },
+];
+const glossary = [
+  { term: 'Meter', meaning: 'The billable unit Azure records for a service; Foundry model meters are named model-name-GUID, one set per model per Foundry resource.', refs: ['H3'] },
+  { term: 'Attribution tags', meaning: 'The project, deployment and agent.name tags that Cost Management uses to attribute model cost; other charges need your own tags.', refs: ['H3'] },
+  { term: 'Tag inheritance', meaning: 'Applying subscription and resource group tags to usage records, including for resources you can\u2019t tag directly.', refs: ['S23'] },
+  { term: 'Allocation rule', meaning: 'A Cost Management rule, created by the EA Enterprise Administrator or MCA billing account owner, that moves a shared cost to other subscriptions, resource groups or tags by set percentages.', refs: ['S24'] },
+  { term: 'Showback', meaning: 'Reporting each team\u2019s cost to it without billing it.', refs: ['S42'] },
+  { term: 'Chargeback', meaning: 'Billing each team\u2019s cost to its budget inside your organization.', refs: ['S42'] },
+  { term: 'Unallocated cost', meaning: 'Cost with no owner under your tags or rules, kept visible until someone owns it.', refs: ['S42'] },
+  { term: 'Late-arriving usage', meaning: 'Usage records that reach Cost Management after you first reported the period. Foundry shows cost 8 to 24 hours after usage; in Cost Management that is typical for Enterprise Agreement and Microsoft Customer Agreement subscriptions, and pay-as-you-go can take up to 72 hours. Arrival isn\u2019t close: Azure closes a billing period typically up to 72 hours after it ends.', refs: ['H2', 'S48'] },
+  { term: 'Cost per successful run', meaning: 'The estimated model cost of each successful agent run, shown on a project\u2019s Cost tab; it tells you more than total cost as traffic grows.', refs: ['S5'] },
+  { term: 'Non-agent requests', meaning: 'Model cost with no agent tag, such as direct calls to a deployment.', refs: ['S5'] },
+];
+
+// Claims outside the tables, with their sources, in render order.
+const claims = {
+  lifecycle: { refs: ['H2'] },
+  freshness: { refs: ['H2'] },
+  close: { refs: ['S48'] },
+  quota: { refs: ['G1'] },
+  tokenLimit: { refs: ['H2'] },
+  tokenScope: { refs: ['S10', 'E4'] },
+  tokenPolicy: { refs: ['E2'] },
+  access: { refs: ['H2'] },
+  roles: { refs: ['S26'] },
+  phases: { refs: ['S32', 'S31'] },
+};
+const refs = firstUse(flowRefs(costFlow), claims.lifecycle.refs, ...lifecycle.map((r) => r.guides), claims.phases.refs, claims.freshness.refs, claims.close.refs, claims.quota.refs, claims.tokenLimit.refs, claims.tokenScope.refs, claims.tokenPolicy.refs, claims.access.refs, ['H2'], claims.roles.refs, ...firstWeek.flatMap((g) => g.items.map((i) => i.refs)), ...glossary.map((g) => g.refs));
+---
+<Shell referenceIds={refs} title="FinOps for AI" section="finops" description="Plan, track, control and optimize the cost of AI workloads on Microsoft Foundry, with a source beside every claim.">
+  <PageHead eyebrow="FinOps" title="FinOps for AI" lede="Engineering, finance and business teams share the job of managing AI spending. This page follows the FinOps lifecycle on Microsoft Foundry: plan, track, control and optimize." />
+  <div class="wrap section prose">
+    <p>Start with the <a href={url('finops/self-check/')}>FinOps maturity self-check</a> to find your weakest phase, then read its topic page.</p>
+    <nav class="subnav no-print" aria-label="FinOps pages">{topics.map((t) => <a href={url(`finops/${t.id}/`)}>{t.data.title}</a>)}<a href={url('finops/self-check/')}>Maturity self-check</a></nav>
+    <nav class="toc no-print" aria-label="On this page"><a href="#cost-flow">How cost data flows</a><a href="#lifecycle">Lifecycle</a><a href="#freshness">When numbers arrive</a><a href="#differ">Why the numbers differ</a><a href="#limits">Quota and token limits</a><a href="#access">Who can see cost</a><a href="#first-week">Your first week</a><a href="#cost-terms">Cost terms</a><a href="#references">References</a></nav>
+
+    <section aria-labelledby="lifecycle">
+      <h2 id="cost-flow">How cost data flows</h2>
+    <FlowDiagram flow={costFlow} order={refs} />
+
+    <h2 id="lifecycle">The lifecycle on Foundry</h2>
+      <p>Cost in the Foundry portal comes from the same Azure Cost Management data that finance teams see, so both work from the same numbers. Every row below is from the Foundry cost and FinOps overview. <Cite ids={claims.lifecycle.refs} order={refs} /></p>
+      <div class="table-wrap table-cards" tabindex="0" role="region" aria-label="FinOps lifecycle on Foundry">
+        <table>
+          <thead><tr><th scope="col">Stage</th><th scope="col">Task</th><th scope="col">Where</th><th scope="col">More</th></tr></thead>
+          <tbody>
+            {lifecycle.map((r) => (
+              <tr data-task={r.id}>
+                <th scope="row">{r.stage}</th>
+                <td data-label="Task">{r.task}</td>
+                <td data-label="Where">{r.where}</td>
+                <td data-label="More"><Cite ids={['H2', ...r.guides]} order={refs} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>The FinOps Framework groups the practice into three phases: Inform, Optimize and Operate. On this site, Plan and Track serve Inform, Optimize and Commitments serve Optimize, and Control serves Operate. The self-check's Crawl, Walk and Run levels come from the framework's maturity model. Microsoft's FinOps documentation keeps the same split between understanding usage and cost and optimizing it. <Cite ids={claims.phases.refs} order={refs} /></p>
+      <p>Choose the tool by the question you're answering: <Cite ids={['H2']} order={refs} /></p>
+      <div class="table-wrap table-cards" tabindex="0" role="region" aria-label="Foundry portal or Azure Cost Management">
+        <table>
+          <thead><tr><th scope="col"><span class="visually-hidden">Compare</span></th><th scope="col">Foundry portal</th><th scope="col">Azure Cost Management</th></tr></thead>
+          <tbody>{compare.map((r) => <tr><th scope="row">{r.q}</th><td data-label="Foundry portal">{r.foundry}</td><td data-label="Azure Cost Management">{r.acm}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="freshness">
+      <h2 id="freshness">When the numbers arrive</h2>
+      <p>Each kind of number arrives at a different speed, which is one reason a dashboard and an invoice can disagree during the month. <Cite ids={claims.freshness.refs} order={refs} /></p>
+      <div class="table-wrap table-cards" tabindex="0" role="region" aria-label="Cost data freshness">
+        <table>
+          <thead><tr><th scope="col">Data</th><th scope="col">When it appears</th><th scope="col">Use it to</th></tr></thead>
+          <tbody>{freshness.map((r) => <tr><th scope="row">{r.data}</th><td data-label="When it appears">{r.when}</td><td data-label="Use it to">{r.use}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>The 8 to 24 hours is when Foundry shows cost. In Azure Cost Management, cost and usage data typically arrives within 8 to 24 hours for Enterprise Agreement and Microsoft Customer Agreement subscriptions and can take up to 72 hours for pay-as-you-go. Arrival isn't the end of the period: Azure closes a billing period typically up to 72 hours after it ends, charges can change until the fifth day after it ends, and costs stay estimates until the invoice is issued. So don't mark recent usage missing before its window has passed, and run the month-end close only after the period has closed. <Cite ids={claims.close.refs} order={refs} /></p>
+    </section>
+
+    <section aria-labelledby="differ">
+      <h2 id="differ">Why the numbers can differ</h2>
+      <ul>{differ.map((d) => <li>{d} <Cite ids={['H2']} order={refs} /></li>)}</ul>
+    </section>
+
+    <section aria-labelledby="limits">
+      <h2 id="limits">Quota and token limits are different controls</h2>
+      <p>Quota caps the throughput of a model deployment; you manage it per model and region, and request increases when you need more. <Cite ids={claims.quota.refs} order={refs} /> Set token limits at the gateway to control project usage. <Cite ids={claims.tokenLimit.refs} order={refs} /> If API Management is your AI gateway, Foundry shows existing token limits read-only, and you create or change them in the API Management <code>llm-token-limit</code> policy. Azure AI Gateway is a separate resource with its own management experience. <Cite ids={claims.tokenScope.refs} order={refs} /> In API Management, use a distinct counter key for each project. Each regional or workspace gateway counts that key separately. Divide the project allowance across gateways and test the same key through each. Concurrent calls can briefly exceed a limit. A rate rejection returns HTTP 429 and a period quota rejection returns HTTP 403. <Cite ids={claims.tokenPolicy.refs} order={refs} /></p>
+    </section>
+
+    <section aria-labelledby="access">
+      <h2 id="access">Who can see cost</h2>
+      <p>Cost data is checked on the resource group or subscription, not on the Foundry project: use the resource group scope for a project's cost, and the subscription scope for agent and model deployment costs. A finance analyst with an Azure cost role can read cost without any Foundry role, and a developer with only a Foundry role sees usage but not cost. Roles in the same cell are alternatives, and Owner and Contributor include every row. <Cite ids={claims.access.refs} order={refs} /></p>
+      <div class="table-wrap table-cards" tabindex="0" role="region" aria-label="Permissions for cost data">
+        <table>
+          <thead><tr><th scope="col">To</th><th scope="col">Foundry roles</th><th scope="col">Azure roles</th></tr></thead>
+          <tbody>{access.map((r) => <tr><th scope="row">{r.to}</th><td data-label="Foundry roles">{r.foundry}</td><td data-label="Azure roles">{r.azure}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>Foundry User, Foundry Owner, Foundry Account Owner and Foundry Project Manager were called Azure AI User, Azure AI Owner, Azure AI Account Owner and Azure AI Project Manager; the role IDs didn't change. <Cite ids={['H2']} order={refs} /></p>
+    </section>
+
+    <section aria-labelledby="first-week">
+      <h2 id="first-week">Your first week</h2>
+      <p>Assign a named owner to each handoff. Developers give request and dependency usage to the platform team. The platform owner checks allocation and unmatched requests, then finance reconciles the bill before charging teams. Include hidden dependency costs such as search indexing. <Cite ids={claims.roles.refs} order={refs} /></p>
+      {firstWeek.map((g) => (
+        <>
+          <h3>{g.role}</h3>
+          <ul>{g.items.map((i) => <li>{i.text} <Cite ids={i.refs} order={refs} /></li>)}</ul>
+        </>
+      ))}
+    </section>
+
+    <section aria-labelledby="cost-terms">
+      <h2 id="cost-terms">Cost terms</h2>
+      <div class="table-wrap table-cards" tabindex="0" role="region" aria-label="Cost terms">
+        <table>
+          <thead><tr><th scope="col">Term</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>{glossary.map((g) => <tr><th scope="row">{g.term}</th><td data-label="Meaning">{g.meaning} <Cite ids={g.refs} order={refs} /></td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <References ids={refs} label="FinOps references" />
+  </div>
+</Shell>
+<style>
+  .subnav { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-block: var(--s4); }
+</style>

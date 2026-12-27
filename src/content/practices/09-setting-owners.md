@@ -9,6 +9,6 @@ watchFor:
   - "Confusing an AI guardrail policy with Azure Policy; they are different controls."
   - "Taking a ticked box in an editor as proof of a saved, assigned, active policy."
 check: "Field-level owners on record, a no-change redeploy, and authorized test drift showing required settings survive."
-learn: [J5]
+learn: [J5, K2, Y16]
 post: multi-agent-production-part-2
 ---

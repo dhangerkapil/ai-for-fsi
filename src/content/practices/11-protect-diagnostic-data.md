@@ -11,5 +11,5 @@ watchFor:
 check: "First-write behavior and effective access verified for every intended destination, using non-production test data."
 learn: [J1, J2, F3]
 post: multi-agent-production-part-2
-preview: ["Routing sensitive trace content to a dedicated table", "Protected tables in Azure Monitor Logs", "Microsoft Defender protection for Foundry agents"]
+features: ["Routing sensitive trace content to a dedicated table", "Protected tables in Azure Monitor Logs", "Microsoft Defender protection for Foundry agents"]
 ---

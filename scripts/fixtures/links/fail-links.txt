@@ -1,0 +1,11 @@
+# Self-test: each URL must be rejected by at least one repository link check in scripts/validate.mjs.
+# Unrelated repositories under the same Microsoft organizations.
+https://github.com/Azure-Samples/unrelated-sample-repo
+https://github.com/microsoft/unrelated-repo
+# A deeper path under an allowed sample is not the verified URL.
+https://github.com/Azure-Samples/AI-Gateway/tree/main/labs/some-other-lab
+https://github.com/microsoft/agent-framework
+# A sample name under a different owner.
+https://github.com/someone-else/claude
+# A dhangerkapil repository outside the 12 approved.
+https://github.com/dhangerkapil/not-an-approved-repo

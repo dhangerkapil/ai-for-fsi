@@ -17,12 +17,11 @@ doesNot:
   - It is a reference sample with test payment data; it does not move real money.
   - The business KPIs it shows are simulated.
 prerequisites:
-  - None for offline mode beyond Python 3.11 or later, Node.js and npm.
-  - For live mode, an Azure subscription with an existing Foundry project, a serverless Cosmos DB account, Azure AI Search, Application Insights and a container registry, plus Azure CLI and the Azure Developer CLI.
-  - 'Roles: Foundry User (or Azure AI User) on the project, Cosmos DB Built-in Data Contributor on each solution database, Cognitive Services OpenAI User, and AcrPull for the app identity.'
-  - 'Existing model deployments it reuses: a chat model (reference gpt-5.4), gpt-4.1-mini as judge, gpt-5.4-mini as challenger and text-embedding-3-large; optionally Microsoft-Decision-1 for routing.'
-  - Uses preview hosted agents and beta hosting packages. Use a chat deployment with tokens-per-minute headroom.
-cost: Offline mode costs nothing. Live mode creates billable Azure resources (model tokens, Cosmos DB, Azure AI Search, Container Apps and Application Insights); remove them when you finish.
+  - None for offline mode beyond Python and Node.js with npm.
+  - 'For live mode, existing Azure resources: a Foundry project, an Azure Cosmos DB account, Foundry IQ (Azure AI Search), Application Insights. The deployment creates its own container registry.'
+  - 'Four existing model deployments. Optional: Microsoft-Decision-1 for routing, ranking and action checks, in a configuration that enables it.'
+cost: Offline mode makes no Azure calls. Live mode consumes model tokens and uses shared Foundry, Cosmos DB, Azure AI Search and Application Insights services. It also adds solution-specific resources, including a hosted agent and Container App infrastructure, with compute, registry, storage and telemetry charges. Before cleanup, identify what this deployment added and check its dependencies. Remove only verified sample-owned additions. Never delete shared services, model deployments or a shared resource group.
 status: current
 reviewed: "2026-12-19"
+sources: [J3, B2, W72, V2]
 ---

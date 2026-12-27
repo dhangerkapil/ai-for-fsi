@@ -8,22 +8,22 @@ const teal = '#3fd3dd';
 const blue = '#4ca6ff';
 const boxes = [
   { id: 'gateway', x: 40, y: 122, w: 340, h: 52, label: 'AI gateway', notes: ['Identity · quotas · routing · chargeback'], color: blue },
-  { id: 'agents', x: 40, y: 188, w: 340, h: 60, label: 'Agents', notes: ['Prompt · hosted · Agent Framework workflows'], color: '#7bbdff' },
-  { id: 'knowledge', x: 40, y: 262, w: 163, h: 76, label: 'Knowledge', notes: ['Foundry IQ', 'Content Understanding'], color: blue },
-  { id: 'tools', x: 217, y: 262, w: 163, h: 76, label: 'Tools', notes: ['MCP · Toolbox', 'Web search'], color: blue },
-  { id: 'models', x: 40, y: 352, w: 340, h: 60, label: 'Models', notes: ['OpenAI · Claude · open models'], color: '#7bbdff' },
+  { id: 'agents', x: 40, y: 188, w: 340, h: 76, label: 'Agents', notes: ['Prompt · voice-based prompt · hosted', 'Workflows: Agent Framework code, hosted'], color: '#7bbdff' },
+  { id: 'knowledge', x: 40, y: 276, w: 163, h: 72, label: 'Knowledge', notes: ['Foundry IQ', 'Content Understanding'], color: blue },
+  { id: 'tools', x: 217, y: 276, w: 163, h: 72, label: 'Tools', notes: ['MCP · Toolbox', 'Web search'], color: blue },
+  { id: 'models', x: 40, y: 360, w: 340, h: 52, label: 'Models', notes: ['OpenAI · Claude · open models'], color: '#7bbdff' },
 ];
 const checkpoints = [
   { x: 355, y: 148, label: 'Identity', delay: 0.8 },
   { x: 355, y: 218, label: 'Guardrail', delay: 1.5 },
-  { x: 355, y: 300, label: 'Permission', delay: 2.3 },
-  { x: 446, y: 382, label: 'Trace', delay: 3.3 },
+  { x: 355, y: 312, label: 'Permission', delay: 2.3 },
+  { x: 446, y: 386, label: 'Trace', delay: 3.3 },
 ];
-const request = 'M355 40 V382 H446';
+const request = 'M355 40 V386 H446';
 const list = [
   { label: 'Security and governance', note: 'Entra ID, private networking and guardrails around every layer', color: amber },
   { label: 'AI gateway', note: 'Identity, quotas, routing and chargeback', color: blue },
-  { label: 'Agents', note: 'Prompt agents, hosted agents and Agent Framework workflows', color: '#7bbdff' },
+  { label: 'Agents', note: 'Prompt, voice-based prompt and hosted agents. Agent Framework workflows are orchestration code you deploy as a hosted agent', color: '#7bbdff' },
   { label: 'Knowledge and tools', note: 'Foundry IQ, Content Understanding, MCP, Toolbox and web search', color: blue },
   { label: 'Models', note: 'OpenAI, Claude and open models', color: '#7bbdff' },
   { label: 'Evaluation and observability', note: 'Evaluators, traces and red teaming beside every layer', color: teal },
@@ -54,7 +54,7 @@ const list = [
     <text x="446" y="164" text-anchor="middle" class="s-label" font-size="14">and</text>
     <text x="446" y="182" text-anchor="middle" class="s-label" font-size="14">observability</text>
     {['Evaluators', 'Traces', 'Red teaming'].map((t, i) => <text x="446" y={222 + i * 26} text-anchor="middle" class="s-note" font-size="12.5">{t}</text>)}
-    {[148, 218, 300, 382].map((y) => <line x1="380" y1={y} x2="396" y2={y} stroke={teal} stroke-opacity="0.5" stroke-dasharray="3 3" />)}
+    {[148, 218, 312, 386].map((y) => <line x1="380" y1={y} x2="396" y2={y} stroke={teal} stroke-opacity="0.5" stroke-dasharray="3 3" />)}
     <path class="s-route" d={request} fill="none" stroke={teal} stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="4 5" />
     {checkpoints.map((c, i) => (
       <g class="s-check" style={`--d:${c.delay}s`}>

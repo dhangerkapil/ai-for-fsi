@@ -1,0 +1,81 @@
+---
+title: Policy and protection
+summary: "Use Azure Policy to keep deployments inside the approved models and deployment types, read the findings in one governance view, and route each one to the team that can fix it, with exceptions that expire."
+order: 2
+eyebrow: Governance · Policy
+roles: [Platform admin, Security, Risk and compliance]
+refs: [Y2, F1, Y16, Y4, Y5, Y11, K6, Y15, Y8, Y6, K4, K5, Y20, N6, N7, Y21, Y22, M3]
+guides: []
+patterns: []
+repos: []
+lessons:
+  - text: "Approving Foundry did not approve every feature in it. Teams found that a new agent capability, a partner model or a new tool counted as a separate approval, and listed approved features rather than an approved service."
+    evidence: { basis: customers, count: 4 }
+  - text: "Each service an agent depends on went through its own onboarding review. Teams that listed the dependencies early, such as search, storage and the agent runtime, ran those reviews in parallel instead of finding them one at a time."
+    evidence: { basis: customers-at-least, count: 3 }
+  - text: "A governance integration turned on for every app sent far more telemetry than expected. Scoping it to the apps that needed it, and checking the volume first, kept the signal useful."
+    evidence: { basis: customers, count: 1 }
+reviewed: "2026-12-20"
+---
+
+## What FSI teams run into
+
+- **No guardrail on what gets deployed.** Built-in policies limit model deployments to approved models, and a custom policy on deployment types can limit where prompts are processed. <Cite ids={['Y2', 'F1']} />
+- **Findings nobody owns.** Compliance in Foundry shows violations by policy or by affected asset. Seeing a finding doesn't give permission to fix it, so routing matters. <Cite ids={['Y4']} />
+- **Integrations assumed to cover everything.** Defender and Purview each have their own prerequisites and scope. <Cite ids={['Y5', 'Y6']} />
+
+## Step 1: Assign the deployment policies
+
+1. Have the platform owner assign *Foundry model deployments should only use approved models* for the allowlist and *Foundry model deployments should meet eligibility requirements* for model attributes. Asset IDs match by prefix. End a model ID with a slash so a similarly named model cannot slip through. <Cite ids={['Y2']} />
+2. Where processing location matters, write a custom policy for the deployment SKU. For example, test whether the rule catches `GlobalStandard` while allowing an approved regional deployment. <Cite ids={['F1', 'Y16']} />
+3. Start in Audit. Check the intended scope, then switch to Deny in a test resource group and retain the `RequestDisallowedByPolicy` result and a successful approved deployment. Run `az policy state trigger-scan` to refresh compliance. This tests configuration, not the path of an individual prompt. Compare the [FinOps policy checks](../../../finops/control/) before expanding the assignment. <Cite ids={['Y2', 'Y16']} />
+4. **Approve the router and its subset.** The approved-models policy must allow `model-router` itself and every selected model by asset ID or publisher. Use the router’s catalog asset ID for narrow approval. Allow its publisher, `Microsoft`, only for publisher-wide approval. Allowing OpenAI alone leaves the router blocked even with an all-OpenAI subset. <Cite ids={['Y2', 'Y21']} />
+5. **Verify a router deployment under Deny.** Allow up to 15 minutes for the assignment to propagate. Deploy `model-router` in the test group with an explicit approved subset and retain the successful result and subset. Try adding a disallowed model through the Azure CLI and record the policy rejection of the whole update. Azure Policy checks creation and updates. It does not filter routes at request time. <Cite ids={['Y21']} />
+
+**Check Auto separately.** Auto has no deployment and always uses Global Standard processing. <Cite ids={['Y21', 'N6']} />
+
+| Decision for each Foundry resource | Platform owner’s control | Evidence for risk review |
+|---|---|---|
+| Auto is outside the processing boundary | Turn off Auto. An empty `properties.instant.modelAllowList` disables all instant access. In West US 3, list any instant-access models to keep and omit `model-router`. The list is replaced on update. <Cite ids={['Y21']} /> | Read back the setting and confirm a synthetic request with `model` set to `auto` is refused because Auto is off. |
+| Auto is approved | Set `properties.instant.routing.models` to approved models available in the region and `properties.instant.raiPolicyName` to the approved content filter. Send both settings together on updates to `instant` to avoid resetting either. <Cite ids={['Y21', 'N6']} /> | Allow up to 15 minutes for changes. Retain the configured subset and filter. Compare the response’s `model` with the subset for each synthetic `auto` request. <Cite ids={['N7', 'Y21']} /> |
+
+## Step 2: Turn on threat protection and data security where they apply
+
+Defender for Cloud AI threat protection raises alerts for supported models. <Cite ids={['Y5']} /> Purview protections for Foundry depend on the integration and on how the app calls the model, so check the prerequisites for each app. <Cite ids={['Y6', 'Y11']} /> Review Purview and Defender coverage separately from policy compliance. <Cite ids={['K6']} />
+
+**Check what Purview assessed.** Before go-live, have the data owner open **DSPM → Discover → Data risk assessments** in Microsoft Purview Data Security Posture Management. Use Microsoft 365 for SharePoint and OneDrive, or Fabric for supported workspace items after the one-time setup. The weekly defaults cover the top 100 SharePoint sites and, once configured, the top 100 Fabric workspaces by usage. <Cite ids={['Y22']} />
+
+Match each grounding location to the completed results. Record the site, OneDrive location or workspace, the scan date and any gaps. Request a custom assessment for missing supported locations. Custom item-level scanning and remediation require separate authentication and cover only SharePoint sites, excluding OneDrive. <Cite ids={['Y22']} /> Assign an owner to follow up on oversharing and unusual access in the agent activity reports where available. <Cite ids={['Y15']} />
+
+**Test what the agent retrieves.** An assessment cannot prove runtime access. For every source, including those outside the assessment, have the app owner run the same query in separate sessions through the configured agent. Use a fictional restricted document. Confirm an entitled user retrieves it. For a user without access, verify that no restricted passages appear in retrieval results, the answer or its citations. Stop the rollout if any restricted content reaches the model, even if the model refuses to answer.
+
+For Azure AI Search over ADLS Gen2 or Blob Storage, the DSPM assessment above does not cover the storage source. Test the actual index. Check permission filtering, indexed permission metadata and the delegated user identity on the query. Check for other grants, such as container RBAC that still allows access after an ADLS Gen2 ACL change. If permission evaluation fails, stop the request. <Cite ids={['M3']} />
+
+**Test data loss prevention (DLP) separately.** Choose the action for each location and record the expected and observed result. <Cite ids={['Y8']} />
+
+- **Browser.** On a Windows device onboarded to Purview, test pasting fictional sensitive data into a supported third-party AI site. If the endpoint policy allows an override, check the warning and configure the policy tip to collect a justification for review. For data that must never be shared, test a block without override. <Cite ids={['Y8', 'Y11']} />
+- **Your Foundry app.** For app-level enforcement, register the app in Microsoft Entra, integrate it with the Purview APIs and use PowerShell to scope a prompt-blocking policy to the app. Send a fictional value matching a configured sensitive information type and confirm the app blocks the prompt. The app control supports blocking, without a warning override. <Cite ids={['Y11']} />
+
+## Step 3: Route findings to the owner, with exceptions that expire
+
+1. Use the Asset tab in Foundry to identify the resource. Route the finding by ownership tag and have the owner correct it in the service responsible for the control. <Cite ids={['Y4']} />
+2. If an Azure Policy finding needs an exception, the owner requests approval through your firm's process. An approved ticket alone leaves the assignment in force. Have an authorized administrator create an **Azure Policy exemption** on the affected resource with the full assignment ID in `policyAssignmentId`. The creator needs `Microsoft.Authorization/policyExemptions/write` on the resource and `exempt/Action` on the assignment. <Cite ids={['Y20']} />
+3. Choose `Waiver` for temporarily accepted noncompliance or `Mitigated` when another control meets the policy's intent. Set `expiresOn` in UTC and record the owner, approver and ticket in `metadata`. Re-check Azure Policy for the **Exempt** state on that resource and assignment. Re-check again at expiry. The record remains, but the exemption stops applying. <Cite ids={['Y20']} />
+
+## Step 4: Assign an owner for AI-content provenance
+
+Inventory the AI-generated images, audio, video and text the workload publishes, and check which provenance features cover your model and media type. Supported Microsoft AI systems can attach signed Content Credentials (C2PA) metadata, and watermarks may remain when metadata is removed. <Cite ids={['K4']} /> Provenance detection finds only supported signals from Microsoft AI systems, so a result with no provenance doesn't prove content wasn't AI-generated. <Cite ids={['K5']} /> Name the owner who decides where provenance is required and checks it before release.
+
+## Checklist
+
+<ul class="checklist">
+  <li id="check-provenance">An owner for AI-content provenance is named, with the outputs inventoried and the provenance coverage for each model and media type recorded. <Cite ids={['K4', 'K5']} /></li>
+  <li id="check-governance-integrations">Governance integrations (Azure Policy, Defender for Cloud, Purview) are enabled with a known scope and an owner. <Cite ids={['Y4', 'Y5', 'Y11']} /></li>
+</ul>
+
+## Prove it
+
+- Policy assignments name the approved models and deployment types.
+- Every open finding has an owning team and a due date.
+- Every exception has an approver and an expiry date.
+- Defender and Purview coverage is listed per app, with any gaps named.

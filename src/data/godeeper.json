@@ -1,0 +1,1564 @@
+{
+  "": [
+    {
+      "id": "W32",
+      "kind": "training"
+    },
+    {
+      "id": "P2",
+      "kind": "architecture"
+    },
+    {
+      "id": "A2",
+      "kind": "docs"
+    },
+    {
+      "id": "W54",
+      "kind": "sample"
+    },
+    {
+      "id": "W14",
+      "kind": "blog"
+    }
+  ],
+  "about/": [
+    {
+      "id": "W32",
+      "kind": "training"
+    },
+    {
+      "id": "K1",
+      "kind": "docs"
+    },
+    {
+      "id": "P2",
+      "kind": "architecture"
+    },
+    {
+      "id": "W54",
+      "kind": "sample"
+    },
+    {
+      "id": "W14",
+      "kind": "blog"
+    }
+  ],
+  "finops/": [
+    {
+      "id": "H2",
+      "kind": "docs"
+    },
+    {
+      "id": "W14",
+      "kind": "blog"
+    },
+    {
+      "id": "S8",
+      "kind": "docs"
+    },
+    {
+      "id": "S13",
+      "kind": "docs"
+    },
+    {
+      "id": "W65",
+      "kind": "architecture"
+    }
+  ],
+  "finops/agents/": [
+    {
+      "id": "S34",
+      "kind": "docs"
+    },
+    {
+      "id": "S37",
+      "kind": "docs"
+    },
+    {
+      "id": "W17",
+      "kind": "blog"
+    },
+    {
+      "id": "P1",
+      "kind": "architecture"
+    },
+    {
+      "id": "W31",
+      "kind": "training"
+    }
+  ],
+  "finops/billing/": [
+    {
+      "id": "S3",
+      "kind": "docs"
+    },
+    {
+      "id": "S37",
+      "kind": "docs"
+    },
+    {
+      "id": "H5",
+      "kind": "docs"
+    },
+    {
+      "id": "W65",
+      "kind": "architecture"
+    },
+    {
+      "id": "W33",
+      "kind": "training"
+    }
+  ],
+  "finops/commitments/": [
+    {
+      "id": "S19",
+      "kind": "docs"
+    },
+    {
+      "id": "S18",
+      "kind": "docs"
+    },
+    {
+      "id": "H6",
+      "kind": "docs"
+    },
+    {
+      "id": "W65",
+      "kind": "architecture"
+    },
+    {
+      "id": "W40",
+      "kind": "training"
+    }
+  ],
+  "finops/control/": [
+    {
+      "id": "S10",
+      "kind": "docs"
+    },
+    {
+      "id": "E2",
+      "kind": "docs"
+    },
+    {
+      "id": "S13",
+      "kind": "docs"
+    },
+    {
+      "id": "W56",
+      "kind": "sample"
+    },
+    {
+      "id": "W14",
+      "kind": "blog"
+    }
+  ],
+  "finops/optimize/": [
+    {
+      "id": "W10",
+      "kind": "blog"
+    },
+    {
+      "id": "S20",
+      "kind": "docs"
+    },
+    {
+      "id": "G3",
+      "kind": "docs"
+    },
+    {
+      "id": "G4",
+      "kind": "docs"
+    },
+    {
+      "id": "W61",
+      "kind": "architecture"
+    }
+  ],
+  "finops/plan/": [
+    {
+      "id": "S2",
+      "kind": "docs"
+    },
+    {
+      "id": "S17",
+      "kind": "docs"
+    },
+    {
+      "id": "H1",
+      "kind": "docs"
+    },
+    {
+      "id": "W34",
+      "kind": "training"
+    },
+    {
+      "id": "W59",
+      "kind": "architecture"
+    }
+  ],
+  "finops/self-check/": [
+    {
+      "id": "W16",
+      "kind": "blog"
+    },
+    {
+      "id": "S13",
+      "kind": "docs"
+    },
+    {
+      "id": "S12",
+      "kind": "docs"
+    },
+    {
+      "id": "W65",
+      "kind": "architecture"
+    },
+    {
+      "id": "S27",
+      "kind": "training"
+    }
+  ],
+  "finops/track/": [
+    {
+      "id": "H3",
+      "kind": "docs"
+    },
+    {
+      "id": "S25",
+      "kind": "docs"
+    },
+    {
+      "id": "S22",
+      "kind": "docs"
+    },
+    {
+      "id": "W49",
+      "kind": "sample"
+    },
+    {
+      "id": "W65",
+      "kind": "architecture"
+    }
+  ],
+  "guides/agent-networking/": [
+    {
+      "id": "C1",
+      "kind": "docs"
+    },
+    {
+      "id": "U3",
+      "kind": "docs"
+    },
+    {
+      "id": "W64",
+      "kind": "architecture"
+    },
+    {
+      "id": "W39",
+      "kind": "training"
+    },
+    {
+      "id": "W2",
+      "kind": "blog"
+    }
+  ],
+  "guides/attribute-and-cap-cost/": [
+    {
+      "id": "S10",
+      "kind": "docs"
+    },
+    {
+      "id": "S22",
+      "kind": "docs"
+    },
+    {
+      "id": "W65",
+      "kind": "architecture"
+    },
+    {
+      "id": "W56",
+      "kind": "sample"
+    },
+    {
+      "id": "W14",
+      "kind": "blog"
+    }
+  ],
+  "guides/claude-consumption-units/": [
+    {
+      "id": "H5",
+      "kind": "docs"
+    },
+    {
+      "id": "S21",
+      "kind": "docs"
+    },
+    {
+      "id": "W45",
+      "kind": "sample"
+    },
+    {
+      "id": "W65",
+      "kind": "architecture"
+    },
+    {
+      "id": "W6",
+      "kind": "blog"
+    }
+  ],
+  "guides/data-residency-and-deployment-types/": [
+    {
+      "id": "F3",
+      "kind": "docs"
+    },
+    {
+      "id": "F6",
+      "kind": "docs"
+    },
+    {
+      "id": "F2",
+      "kind": "docs"
+    },
+    {
+      "id": "W69",
+      "kind": "architecture"
+    },
+    {
+      "id": "W54",
+      "kind": "sample"
+    }
+  ],
+  "guides/evaluate-document-pipelines/": [
+    {
+      "id": "W81",
+      "kind": "docs"
+    },
+    {
+      "id": "W3",
+      "kind": "blog"
+    },
+    {
+      "id": "W47",
+      "kind": "sample"
+    },
+    {
+      "id": "W27",
+      "kind": "training"
+    },
+    {
+      "id": "W58",
+      "kind": "architecture"
+    }
+  ],
+  "guides/genai-gateway/": [
+    {
+      "id": "W86",
+      "kind": "docs"
+    },
+    {
+      "id": "E4",
+      "kind": "docs"
+    },
+    {
+      "id": "E3",
+      "kind": "architecture"
+    },
+    {
+      "id": "W67",
+      "kind": "architecture"
+    },
+    {
+      "id": "W43",
+      "kind": "sample"
+    }
+  ],
+  "guides/hosted-agents-in-production/": [
+    {
+      "id": "Z4",
+      "kind": "docs"
+    },
+    {
+      "id": "X13",
+      "kind": "docs"
+    },
+    {
+      "id": "X10",
+      "kind": "docs"
+    },
+    {
+      "id": "W44",
+      "kind": "sample"
+    },
+    {
+      "id": "W5",
+      "kind": "blog"
+    }
+  ],
+  "guides/layer-controls-for-agents/": [
+    {
+      "id": "K3",
+      "kind": "docs"
+    },
+    {
+      "id": "W66",
+      "kind": "architecture"
+    },
+    {
+      "id": "W72",
+      "kind": "docs"
+    },
+    {
+      "id": "W8",
+      "kind": "blog"
+    },
+    {
+      "id": "W29",
+      "kind": "training"
+    }
+  ],
+  "guides/model-change-and-retirement/": [
+    {
+      "id": "L1",
+      "kind": "docs"
+    },
+    {
+      "id": "L2",
+      "kind": "docs"
+    },
+    {
+      "id": "W27",
+      "kind": "training"
+    },
+    {
+      "id": "W50",
+      "kind": "sample"
+    },
+    {
+      "id": "W10",
+      "kind": "blog"
+    }
+  ],
+  "guides/poc-to-production-handover/": [
+    {
+      "id": "P3",
+      "kind": "architecture"
+    },
+    {
+      "id": "Z4",
+      "kind": "docs"
+    },
+    {
+      "id": "W44",
+      "kind": "sample"
+    },
+    {
+      "id": "W29",
+      "kind": "training"
+    },
+    {
+      "id": "W1",
+      "kind": "blog"
+    }
+  ],
+  "guides/security-and-architecture-review/": [
+    {
+      "id": "W69",
+      "kind": "architecture"
+    },
+    {
+      "id": "D4",
+      "kind": "docs"
+    },
+    {
+      "id": "W44",
+      "kind": "sample"
+    },
+    {
+      "id": "W37",
+      "kind": "training"
+    },
+    {
+      "id": "W5",
+      "kind": "blog"
+    }
+  ],
+  "guides/throughput-and-429s/": [
+    {
+      "id": "G1",
+      "kind": "docs"
+    },
+    {
+      "id": "E2",
+      "kind": "docs"
+    },
+    {
+      "id": "G3",
+      "kind": "docs"
+    },
+    {
+      "id": "W60",
+      "kind": "architecture"
+    },
+    {
+      "id": "W43",
+      "kind": "sample"
+    }
+  ],
+  "production/": [
+    {
+      "id": "P3",
+      "kind": "architecture"
+    },
+    {
+      "id": "W44",
+      "kind": "sample"
+    },
+    {
+      "id": "Z4",
+      "kind": "docs"
+    },
+    {
+      "id": "W29",
+      "kind": "training"
+    },
+    {
+      "id": "W12",
+      "kind": "blog"
+    }
+  ],
+  "production/agent-design/": [
+    {
+      "id": "P1",
+      "kind": "architecture"
+    },
+    {
+      "id": "W26",
+      "kind": "training"
+    },
+    {
+      "id": "W87",
+      "kind": "docs"
+    },
+    {
+      "id": "W89",
+      "kind": "docs"
+    },
+    {
+      "id": "W72",
+      "kind": "docs"
+    }
+  ],
+  "production/architecture/": [
+    {
+      "id": "P2",
+      "kind": "architecture"
+    },
+    {
+      "id": "P3",
+      "kind": "architecture"
+    },
+    {
+      "id": "W44",
+      "kind": "sample"
+    },
+    {
+      "id": "U3",
+      "kind": "docs"
+    },
+    {
+      "id": "W39",
+      "kind": "training"
+    }
+  ],
+  "production/capacity-throughput/": [
+    {
+      "id": "S17",
+      "kind": "docs"
+    },
+    {
+      "id": "G1",
+      "kind": "docs"
+    },
+    {
+      "id": "W60",
+      "kind": "architecture"
+    },
+    {
+      "id": "W43",
+      "kind": "sample"
+    },
+    {
+      "id": "W30",
+      "kind": "training"
+    }
+  ],
+  "production/cost-billing/": [
+    {
+      "id": "S3",
+      "kind": "docs"
+    },
+    {
+      "id": "W65",
+      "kind": "architecture"
+    },
+    {
+      "id": "W49",
+      "kind": "sample"
+    },
+    {
+      "id": "S27",
+      "kind": "training"
+    },
+    {
+      "id": "W14",
+      "kind": "blog"
+    }
+  ],
+  "production/evaluation-quality/": [
+    {
+      "id": "I1",
+      "kind": "docs"
+    },
+    {
+      "id": "W27",
+      "kind": "training"
+    },
+    {
+      "id": "W53",
+      "kind": "sample"
+    },
+    {
+      "id": "W12",
+      "kind": "blog"
+    },
+    {
+      "id": "W58",
+      "kind": "architecture"
+    }
+  ],
+  "production/governance/": [
+    {
+      "id": "Y4",
+      "kind": "docs"
+    },
+    {
+      "id": "W36",
+      "kind": "training"
+    },
+    {
+      "id": "W69",
+      "kind": "architecture"
+    },
+    {
+      "id": "W55",
+      "kind": "sample"
+    },
+    {
+      "id": "W22",
+      "kind": "blog"
+    }
+  ],
+  "production/governance/compliance-evidence/": [
+    {
+      "id": "Q3",
+      "kind": "docs"
+    },
+    {
+      "id": "W73",
+      "kind": "docs"
+    },
+    {
+      "id": "W74",
+      "kind": "docs"
+    },
+    {
+      "id": "W37",
+      "kind": "training"
+    },
+    {
+      "id": "W69",
+      "kind": "architecture"
+    }
+  ],
+  "production/governance/model-risk/": [
+    {
+      "id": "Y19",
+      "kind": "docs"
+    },
+    {
+      "id": "Y9",
+      "kind": "docs"
+    },
+    {
+      "id": "W27",
+      "kind": "training"
+    },
+    {
+      "id": "W53",
+      "kind": "sample"
+    },
+    {
+      "id": "W12",
+      "kind": "blog"
+    }
+  ],
+  "production/governance/policy-and-protection/": [
+    {
+      "id": "Y3",
+      "kind": "docs"
+    },
+    {
+      "id": "W55",
+      "kind": "sample"
+    },
+    {
+      "id": "W42",
+      "kind": "training"
+    },
+    {
+      "id": "W22",
+      "kind": "blog"
+    },
+    {
+      "id": "Y11",
+      "kind": "docs"
+    }
+  ],
+  "production/governance/review-pack/": [
+    {
+      "id": "W69",
+      "kind": "architecture"
+    },
+    {
+      "id": "Q3",
+      "kind": "docs"
+    },
+    {
+      "id": "Y9",
+      "kind": "docs"
+    },
+    {
+      "id": "W36",
+      "kind": "training"
+    },
+    {
+      "id": "W53",
+      "kind": "sample"
+    }
+  ],
+  "production/knowledge-retrieval/": [
+    {
+      "id": "W58",
+      "kind": "architecture"
+    },
+    {
+      "id": "M3",
+      "kind": "docs"
+    },
+    {
+      "id": "W24",
+      "kind": "training"
+    },
+    {
+      "id": "W9",
+      "kind": "blog"
+    },
+    {
+      "id": "W57",
+      "kind": "sample"
+    }
+  ],
+  "production/model-lifecycle/": [
+    {
+      "id": "L2",
+      "kind": "docs"
+    },
+    {
+      "id": "L4",
+      "kind": "docs"
+    },
+    {
+      "id": "L3",
+      "kind": "docs"
+    },
+    {
+      "id": "W29",
+      "kind": "training"
+    },
+    {
+      "id": "W50",
+      "kind": "sample"
+    }
+  ],
+  "production/multi-model/": [
+    {
+      "id": "W10",
+      "kind": "blog"
+    },
+    {
+      "id": "N6",
+      "kind": "docs"
+    },
+    {
+      "id": "E3",
+      "kind": "architecture"
+    },
+    {
+      "id": "W43",
+      "kind": "sample"
+    },
+    {
+      "id": "W27",
+      "kind": "training"
+    }
+  ],
+  "production/observability-operations/": [
+    {
+      "id": "W68",
+      "kind": "architecture"
+    },
+    {
+      "id": "J6",
+      "kind": "docs"
+    },
+    {
+      "id": "Z12",
+      "kind": "docs"
+    },
+    {
+      "id": "W31",
+      "kind": "training"
+    },
+    {
+      "id": "W48",
+      "kind": "sample"
+    }
+  ],
+  "production/poc-to-production/": [
+    {
+      "id": "P3",
+      "kind": "architecture"
+    },
+    {
+      "id": "Z4",
+      "kind": "docs"
+    },
+    {
+      "id": "W44",
+      "kind": "sample"
+    },
+    {
+      "id": "W29",
+      "kind": "training"
+    },
+    {
+      "id": "W1",
+      "kind": "blog"
+    }
+  ],
+  "production/practices/": [
+    {
+      "id": "W48",
+      "kind": "sample"
+    },
+    {
+      "id": "X13",
+      "kind": "docs"
+    },
+    {
+      "id": "W89",
+      "kind": "docs"
+    },
+    {
+      "id": "W88",
+      "kind": "docs"
+    },
+    {
+      "id": "P1",
+      "kind": "architecture"
+    }
+  ],
+  "production/security/": [
+    {
+      "id": "T1",
+      "kind": "docs"
+    },
+    {
+      "id": "P2",
+      "kind": "architecture"
+    },
+    {
+      "id": "W44",
+      "kind": "sample"
+    },
+    {
+      "id": "W38",
+      "kind": "training"
+    },
+    {
+      "id": "W5",
+      "kind": "blog"
+    }
+  ],
+  "production/security/data-protection/": [
+    {
+      "id": "F3",
+      "kind": "docs"
+    },
+    {
+      "id": "X2",
+      "kind": "docs"
+    },
+    {
+      "id": "J2",
+      "kind": "docs"
+    },
+    {
+      "id": "W69",
+      "kind": "architecture"
+    },
+    {
+      "id": "W22",
+      "kind": "blog"
+    }
+  ],
+  "production/security/guardrails/": [
+    {
+      "id": "K3",
+      "kind": "docs"
+    },
+    {
+      "id": "W83",
+      "kind": "docs"
+    },
+    {
+      "id": "W91",
+      "kind": "docs"
+    },
+    {
+      "id": "W8",
+      "kind": "blog"
+    },
+    {
+      "id": "W29",
+      "kind": "training"
+    }
+  ],
+  "production/security/identity/": [
+    {
+      "id": "D4",
+      "kind": "docs"
+    },
+    {
+      "id": "D2",
+      "kind": "docs"
+    },
+    {
+      "id": "T9",
+      "kind": "docs"
+    },
+    {
+      "id": "W19",
+      "kind": "blog"
+    },
+    {
+      "id": "W38",
+      "kind": "training"
+    }
+  ],
+  "production/security/networking/": [
+    {
+      "id": "C1",
+      "kind": "docs"
+    },
+    {
+      "id": "U4",
+      "kind": "docs"
+    },
+    {
+      "id": "W64",
+      "kind": "architecture"
+    },
+    {
+      "id": "W39",
+      "kind": "training"
+    },
+    {
+      "id": "W2",
+      "kind": "blog"
+    }
+  ],
+  "production/security/threats/": [
+    {
+      "id": "V2",
+      "kind": "docs"
+    },
+    {
+      "id": "W66",
+      "kind": "architecture"
+    },
+    {
+      "id": "W5",
+      "kind": "blog"
+    },
+    {
+      "id": "K3",
+      "kind": "docs"
+    },
+    {
+      "id": "W36",
+      "kind": "training"
+    }
+  ],
+  "production/security/tools-actions/": [
+    {
+      "id": "W72",
+      "kind": "docs"
+    },
+    {
+      "id": "W90",
+      "kind": "docs"
+    },
+    {
+      "id": "T2",
+      "kind": "docs"
+    },
+    {
+      "id": "W19",
+      "kind": "blog"
+    },
+    {
+      "id": "W63",
+      "kind": "architecture"
+    }
+  ],
+  "production/skills-enablement/": [
+    {
+      "id": "W23",
+      "kind": "training"
+    },
+    {
+      "id": "A2",
+      "kind": "docs"
+    },
+    {
+      "id": "W54",
+      "kind": "sample"
+    },
+    {
+      "id": "P3",
+      "kind": "architecture"
+    },
+    {
+      "id": "W11",
+      "kind": "blog"
+    }
+  ],
+  "resources/": [
+    {
+      "id": "W37",
+      "kind": "training"
+    },
+    {
+      "id": "A4",
+      "kind": "docs"
+    },
+    {
+      "id": "W48",
+      "kind": "sample"
+    },
+    {
+      "id": "P1",
+      "kind": "architecture"
+    },
+    {
+      "id": "W10",
+      "kind": "blog"
+    }
+  ],
+  "start/": [
+    {
+      "id": "W32",
+      "kind": "training"
+    },
+    {
+      "id": "A2",
+      "kind": "docs"
+    },
+    {
+      "id": "W23",
+      "kind": "training"
+    },
+    {
+      "id": "W54",
+      "kind": "sample"
+    },
+    {
+      "id": "P3",
+      "kind": "architecture"
+    }
+  ],
+  "use-cases/": [
+    {
+      "id": "W32",
+      "kind": "training"
+    },
+    {
+      "id": "P1",
+      "kind": "architecture"
+    },
+    {
+      "id": "K1",
+      "kind": "docs"
+    },
+    {
+      "id": "W48",
+      "kind": "sample"
+    },
+    {
+      "id": "W13",
+      "kind": "blog"
+    }
+  ],
+  "use-cases/advisor-assistant/": [
+    {
+      "id": "W78",
+      "kind": "docs"
+    },
+    {
+      "id": "W13",
+      "kind": "blog"
+    },
+    {
+      "id": "P1",
+      "kind": "architecture"
+    },
+    {
+      "id": "W26",
+      "kind": "training"
+    },
+    {
+      "id": "W48",
+      "kind": "sample"
+    }
+  ],
+  "use-cases/agent-assisted-payments/": [
+    {
+      "id": "W72",
+      "kind": "docs"
+    },
+    {
+      "id": "W48",
+      "kind": "sample"
+    },
+    {
+      "id": "W88",
+      "kind": "docs"
+    },
+    {
+      "id": "W63",
+      "kind": "architecture"
+    },
+    {
+      "id": "T9",
+      "kind": "docs"
+    }
+  ],
+  "use-cases/benefits-benchmarking/": [
+    {
+      "id": "W76",
+      "kind": "docs"
+    },
+    {
+      "id": "W47",
+      "kind": "sample"
+    },
+    {
+      "id": "W3",
+      "kind": "blog"
+    },
+    {
+      "id": "W58",
+      "kind": "architecture"
+    },
+    {
+      "id": "W27",
+      "kind": "training"
+    }
+  ],
+  "use-cases/claims-intake/": [
+    {
+      "id": "W77",
+      "kind": "docs"
+    },
+    {
+      "id": "W47",
+      "kind": "sample"
+    },
+    {
+      "id": "W81",
+      "kind": "docs"
+    },
+    {
+      "id": "W4",
+      "kind": "blog"
+    },
+    {
+      "id": "W61",
+      "kind": "architecture"
+    }
+  ],
+  "use-cases/claude-in-foundry/": [
+    {
+      "id": "N4",
+      "kind": "docs"
+    },
+    {
+      "id": "F6",
+      "kind": "docs"
+    },
+    {
+      "id": "W45",
+      "kind": "sample"
+    },
+    {
+      "id": "W6",
+      "kind": "blog"
+    },
+    {
+      "id": "W59",
+      "kind": "architecture"
+    }
+  ],
+  "use-cases/contract-review/": [
+    {
+      "id": "W81",
+      "kind": "docs"
+    },
+    {
+      "id": "W58",
+      "kind": "architecture"
+    },
+    {
+      "id": "M3",
+      "kind": "docs"
+    },
+    {
+      "id": "W46",
+      "kind": "sample"
+    },
+    {
+      "id": "W3",
+      "kind": "blog"
+    }
+  ],
+  "use-cases/document-translation/": [
+    {
+      "id": "W71",
+      "kind": "docs"
+    },
+    {
+      "id": "W51",
+      "kind": "sample"
+    },
+    {
+      "id": "W70",
+      "kind": "docs"
+    },
+    {
+      "id": "W7",
+      "kind": "blog"
+    },
+    {
+      "id": "W61",
+      "kind": "architecture"
+    }
+  ],
+  "use-cases/employee-assistant/": [
+    {
+      "id": "M3",
+      "kind": "docs"
+    },
+    {
+      "id": "W46",
+      "kind": "sample"
+    },
+    {
+      "id": "W58",
+      "kind": "architecture"
+    },
+    {
+      "id": "W24",
+      "kind": "training"
+    },
+    {
+      "id": "W19",
+      "kind": "blog"
+    }
+  ],
+  "use-cases/fine-tuned-small-models/": [
+    {
+      "id": "W28",
+      "kind": "training"
+    },
+    {
+      "id": "W52",
+      "kind": "sample"
+    },
+    {
+      "id": "O4",
+      "kind": "docs"
+    },
+    {
+      "id": "W11",
+      "kind": "blog"
+    },
+    {
+      "id": "W61",
+      "kind": "architecture"
+    }
+  ],
+  "use-cases/hands-on-enablement/": [
+    {
+      "id": "W23",
+      "kind": "training"
+    },
+    {
+      "id": "A2",
+      "kind": "docs"
+    },
+    {
+      "id": "W54",
+      "kind": "sample"
+    },
+    {
+      "id": "P3",
+      "kind": "architecture"
+    },
+    {
+      "id": "W1",
+      "kind": "blog"
+    }
+  ],
+  "use-cases/market-intelligence-briefs/": [
+    {
+      "id": "B5",
+      "kind": "docs"
+    },
+    {
+      "id": "W13",
+      "kind": "blog"
+    },
+    {
+      "id": "W25",
+      "kind": "training"
+    },
+    {
+      "id": "W58",
+      "kind": "architecture"
+    },
+    {
+      "id": "W46",
+      "kind": "sample"
+    }
+  ],
+  "use-cases/merchant-data-enrichment/": [
+    {
+      "id": "G4",
+      "kind": "docs"
+    },
+    {
+      "id": "W75",
+      "kind": "docs"
+    },
+    {
+      "id": "W25",
+      "kind": "training"
+    },
+    {
+      "id": "W61",
+      "kind": "architecture"
+    },
+    {
+      "id": "W10",
+      "kind": "blog"
+    }
+  ],
+  "use-cases/model-serving-foundation/": [
+    {
+      "id": "W65",
+      "kind": "architecture"
+    },
+    {
+      "id": "S10",
+      "kind": "docs"
+    },
+    {
+      "id": "W43",
+      "kind": "sample"
+    },
+    {
+      "id": "W14",
+      "kind": "blog"
+    },
+    {
+      "id": "S8",
+      "kind": "docs"
+    }
+  ],
+  "use-cases/regulatory-reporting/": [
+    {
+      "id": "W79",
+      "kind": "docs"
+    },
+    {
+      "id": "W18",
+      "kind": "blog"
+    },
+    {
+      "id": "W85",
+      "kind": "docs"
+    },
+    {
+      "id": "W58",
+      "kind": "architecture"
+    },
+    {
+      "id": "W53",
+      "kind": "sample"
+    }
+  ],
+  "use-cases/underwriting-intake/": [
+    {
+      "id": "W77",
+      "kind": "docs"
+    },
+    {
+      "id": "W76",
+      "kind": "docs"
+    },
+    {
+      "id": "W4",
+      "kind": "blog"
+    },
+    {
+      "id": "W47",
+      "kind": "sample"
+    },
+    {
+      "id": "W61",
+      "kind": "architecture"
+    }
+  ],
+  "workshops/": [
+    {
+      "id": "W23",
+      "kind": "training"
+    },
+    {
+      "id": "W28",
+      "kind": "training"
+    },
+    {
+      "id": "N5",
+      "kind": "docs"
+    },
+    {
+      "id": "P1",
+      "kind": "architecture"
+    },
+    {
+      "id": "W45",
+      "kind": "sample"
+    }
+  ],
+  "workshops/agentic-ai-immersion/": [
+    {
+      "id": "W48",
+      "kind": "sample"
+    },
+    {
+      "id": "B3",
+      "kind": "docs"
+    },
+    {
+      "id": "P1",
+      "kind": "architecture"
+    },
+    {
+      "id": "W29",
+      "kind": "training"
+    },
+    {
+      "id": "W1",
+      "kind": "blog"
+    }
+  ],
+  "workshops/foundry-claude-workshop/": [
+    {
+      "id": "W45",
+      "kind": "sample"
+    },
+    {
+      "id": "N4",
+      "kind": "docs"
+    },
+    {
+      "id": "F6",
+      "kind": "docs"
+    },
+    {
+      "id": "W6",
+      "kind": "blog"
+    },
+    {
+      "id": "W27",
+      "kind": "training"
+    }
+  ],
+  "workshops/foundry-compute-finetuning/": [
+    {
+      "id": "W28",
+      "kind": "training"
+    },
+    {
+      "id": "O2",
+      "kind": "docs"
+    },
+    {
+      "id": "W52",
+      "kind": "sample"
+    },
+    {
+      "id": "S33",
+      "kind": "docs"
+    },
+    {
+      "id": "W11",
+      "kind": "blog"
+    }
+  ],
+  "writing/": [
+    {
+      "id": "W26",
+      "kind": "training"
+    },
+    {
+      "id": "P1",
+      "kind": "architecture"
+    },
+    {
+      "id": "W19",
+      "kind": "blog"
+    },
+    {
+      "id": "W48",
+      "kind": "sample"
+    },
+    {
+      "id": "Z4",
+      "kind": "docs"
+    }
+  ]
+}

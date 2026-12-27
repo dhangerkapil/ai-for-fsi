@@ -1,13 +1,15 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
-import LearnList from '../../components/LearnList.astro';
+import Cite from '../../components/Cite.astro';
+import References from '../../components/References.astro';
+import { firstUse } from '../../lib/content';
 import PageHead from '../../components/PageHead.astro';
 import Shell from '../../layouts/Shell.astro';
-import { url } from '../../lib/routes';
+import { url, movedPillarTitles, pillarUrl } from '../../lib/routes';
 import learn from '../../data/learn.json';
 const practices = (await getCollection('practices')).sort((a, b) => a.data.number - b.data.number);
 const pillars = await getCollection('pillars');
-const pillarTitle = (id: string) => pillars.find((p) => p.id === id)?.data.title ?? id;
+const pillarTitle = (id: string) => movedPillarTitles[id] ?? pillars.find((p) => p.id === id)?.data.title ?? id;
 const parts = ['Design and security', 'Release and operations'] as const;
 const posts = Object.fromEntries(await Promise.all(practices.map(async (p) => [p.data.post.id, await getEntry(p.data.post)] as const)));
 const checks = [
@@ -29,11 +31,12 @@ const gates = [
 ];
 const part2 = Object.values(posts).find((p) => /Part 2/.test(p!.data.title));
 const learnUrl = (id: keyof typeof learn) => learn[id].url;
+const refs = firstUse(...practices.map((p) => p.data.learn), ['V12']);
 ---
-<Shell title="The production playbook" section="production" description="Fourteen production practices, five release checks and the evidence gates for multi-agent systems on Microsoft Foundry, from Kapil's posts on the Microsoft Foundry blog.">
+<Shell referenceIds={refs} title="The production playbook" section="production" description="Fourteen production practices, five release checks and the evidence gates for multi-agent systems on Microsoft Foundry, from Kapil's posts on the Microsoft Foundry blog.">
   <PageHead eyebrow="Production playbook" title="The production playbook" lede="Fourteen practices, five release checks and seven evidence gates. A convincing response is where the engineering starts, not where it ends." />
   <div class="wrap section playbook">
-    <aside class="callout works"><strong>From Kapil's posts on the Microsoft Foundry blog</strong><p>Each practice below is a short summary. Read the full practice, with its Learn links and release check, in the post: {Object.values(posts).map((p, i) => <>{i > 0 && ' and '}<a href={p!.data.url}>{p!.data.title}</a></>)}.</p></aside>
+    <aside class="callout works"><strong>From Kapil's posts on the Microsoft Foundry blog</strong><p>Each practice below is a short summary. Read the full practice, with its Learn links, in the post: {Object.values(posts).map((p, i) => <>{i > 0 && ' and '}<a href={p!.data.url}>{p!.data.title}</a></>)}.</p></aside>
 
     {parts.map((part) => (
       <section aria-labelledby={`part-${part === parts[0] ? 1 : 2}`}>
@@ -41,15 +44,15 @@ const learnUrl = (id: keyof typeof learn) => learn[id].url;
         <div class="practice-list">
           {practices.filter((p) => p.data.part === part).map((p) => (
             <article class="card practice" id={`practice-${p.data.number}`}>
-              <p class="eyebrow"><span class="step-badge" aria-hidden="true">{p.data.number}</span> <a href={url(`production/${p.data.pillar}/`)}>{pillarTitle(p.data.pillar)}</a></p>
+              <p class="eyebrow"><span class="step-badge" aria-hidden="true">{p.data.number}</span> <a href={p.data.number === 7 ? url('production/security/guardrails/') : pillarUrl(p.data.pillar)}>{p.data.number === 7 ? 'Agent guardrails' : pillarTitle(p.data.pillar)}</a></p>
               <h3>{p.data.title}</h3>
               <p>{p.data.summary}</p>
               <div class="grid cols-2">
                 <div><h4>Watch for</h4><ul>{p.data.watchFor.map((x) => <li>{x}</li>)}</ul></div>
                 <div><h4>Release check</h4><p>{p.data.check}</p></div>
               </div>
-              {p.data.preview.length > 0 && <p class="meta"><span class="chip preview">Preview</span> {p.data.preview.join(', ')} (as the post labels them; re-check status on Learn before you build).</p>}
-              <LearnList ids={p.data.learn} label={`Microsoft Learn sources for practice ${p.data.number}`} />
+              {p.data.features.length > 0 && <p class="meta"><strong>Builds on</strong> {p.data.features.join(', ')}.</p>}
+              <Cite ids={p.data.learn} order={refs} />
               <p><a href={posts[p.data.post.id]!.data.url}>Read the full practice in the post</a></p>
             </article>
           ))}
@@ -77,7 +80,7 @@ const learnUrl = (id: keyof typeof learn) => learn[id].url;
                 {['Not run', 'Pass', 'Fail', 'Exception'].map((v) => <label><input type="radio" name={`check-${c.id}`} value={v} checked={v === 'Not run'} /> {v}</label>)}
               </div>
               <label class="note-label" for={`note-${c.id}`}>Observed behavior and evidence</label>
-              <textarea id={`note-${c.id}`} name={`note-${c.id}`} rows="2" placeholder="What happened, and where the evidence is kept (trace ID, test run, ticket)"></textarea>
+              <textarea id={`note-${c.id}`} name={`note-${c.id}`} rows="2" placeholder="Outcome and evidence link"></textarea>
             </fieldset>
           </li>
         ))}
@@ -109,28 +112,29 @@ const learnUrl = (id: keyof typeof learn) => learn[id].url;
 
     <section aria-labelledby="loop">
       <h2 id="loop">The improvement loop</h2>
-      <p>Part 2 closes with a loop that keeps quality rising after release. The tools suggest, test and measure; a person approves each release. Release labels below show what the post said and what Microsoft Learn lists now.</p>
+      <p>Part 2 closes with a loop that keeps quality rising after release. The tools suggest, test and measure; a person approves each release.</p>
       <ol class="loop">
         <li>
           <strong>Find recurring behavior</strong> in production traces with Insights in Foundry.
-          <span class="status-note"><span class="chip preview">Preview in the post</span> Microsoft Learn now lists Insights in the Foundry portal as generally available (<a href={learnUrl('I4')}>portal general availability overview</a>). Sending an insight to Agent Optimizer for a candidate fix is in preview (<a href={learnUrl('I5')}>find recurring issues with insights</a>).</span>
+          <span class="status-note">Insights groups recurring issues across traces, and you can send an insight to Agent Optimizer to propose a candidate fix (<a href={learnUrl('I5')}>find recurring issues with insights</a>).</span>
         </li>
         <li>
           <strong>Make domain quality explicit</strong> with rubric evaluators, calibrated against human judgment.
-          <span class="status-note">Rubric evaluators are generally available in evaluation rules (<a href={learnUrl('I3')}>continuous and scheduled evaluation</a>); other evaluators carry their own labels.</span>
+          <span class="status-note">Rubric evaluators can run in continuous and scheduled evaluation rules (<a href={learnUrl('I3')}>continuous and scheduled evaluation</a>).</span>
         </li>
         <li>
           <strong>Compare candidate configurations</strong> against a baseline with Agent Optimizer, using test endpoints and non-production data, because it calls the agent's real tools.
-          <span class="status-note"><span class="chip preview">Limited preview</span> Microsoft Learn lists Agent Optimizer as limited preview in the portal (<a href={learnUrl('I4')}>portal general availability overview</a>). The post notes that optimizing a hosted agent requires an allow-listed subscription, so confirm access before you plan on it (<a href={learnUrl('I6')}>what is the agent optimizer?</a>).</span>
+          <span class="status-note">To optimize a hosted agent today, it must use the Responses protocol and have optimizer-ready code (the optimization package and a baseline configuration, which Foundry Toolkit can scaffold), and its region must be on the optimizer's list, so check the region list before you plan on it (<a href={learnUrl('I6')}>what is the agent optimizer?</a>).</span>
         </li>
         <li>
           <strong>Challenge the selected candidate</strong> with cloud red teaming.
-          <span class="status-note">Microsoft Learn lists Red teaming in the Foundry portal as generally available (<a href={learnUrl('I4')}>portal general availability overview</a>).</span>
+          <span class="status-note">Use the AI Red Teaming Agent to assess the application and record which cases need a regression test. <Cite ids={['V12']} order={refs} /></span>
         </li>
         <li><strong>A person approves each release.</strong> Record the confirmed finding, the test cases added, the candidates compared, the gates passed and who approved the exact release.</li>
       </ol>
     </section>
   </div>
+  <div class="wrap section"><References ids={refs} /></div>
 </Shell>
 
 <style>
@@ -158,10 +162,9 @@ const learnUrl = (id: keyof typeof learn) => learn[id].url;
   .gates thead th { font-size: var(--step--1); color: var(--text-muted); background: var(--surface-2); }
   .loop { display: grid; gap: var(--s3); }
   .status-note { display: block; font-size: var(--step--1); color: var(--text-muted); margin-block-start: var(--s1); }
-  .status-note .chip { margin-inline-end: var(--s2); }
   @media (max-width: 699px) {
     .gates thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    .gates, .gates tbody, .gates tr, .gates th, .gates td { display: block; width: 100%; }
+    .gates, .gates caption, .gates tbody, .gates tr, .gates th, .gates td { display: block; width: 100%; }
     .gates tr { border-top: 1px solid var(--border); padding-block: var(--s2); }
     .gates th, .gates td { border-top: 0; padding-block: var(--s1); }
     .gates td::before { content: attr(data-label); display: block; font-size: var(--step--1); font-weight: 600; color: var(--text-muted); }

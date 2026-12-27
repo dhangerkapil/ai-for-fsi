@@ -1,8 +1,15 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Cite from '../../components/Cite.astro';
+import FlowDiagram from '../../components/FlowDiagram.astro';
 import PageHead from '../../components/PageHead.astro';
+import References from '../../components/References.astro';
 import Shell from '../../layouts/Shell.astro';
-import { url } from '../../lib/routes';
+import { url, pillarUrl } from '../../lib/routes';
+import { workshopFlows } from '../../data/flows/usecases';
+import { firstUse } from '../../lib/content';
+import { flowRefs } from '../../lib/flow';
+import { roleRefs, workshopRefs } from '../../data/workshop-refs';
 export async function getStaticPaths() {
   return (await getCollection('workshops')).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
 }
@@ -10,7 +17,15 @@ const { entry } = Astro.props as { entry: CollectionEntry<'workshops'> };
 const w = entry.data;
 const pre = w.prerequisites;
 const start = w.getStarted;
+// Keep each setup command intact, including its arguments. Also mark standalone flags.
+const commandParts = (text: string) => text.split(/(python -m fsi_(?:workshop\.cli preflight|ft cleanup)|uv sync --locked --python 3\.13 --all-extras|pwsh -File scripts\/Test-WorkshopReadiness\.ps1(?: -Modules)?|az login|setup\/check_env\.py|--\w+(?:-\w+)*|-Offline|-Demo)/g);
 const { Content } = await render(entry);
+// The registry's flow wins; otherwise the entry's own front-matter flow (a new workshop needs only its content file).
+const flow = workshopFlows[entry.id] ?? w.flow;
+// Prerequisite roles that need a source of their own: reading quota at subscription scope.
+// Microsoft documentation for each section sits on its own line after the section, so the repository's setup text stays as stated (O5).
+const docs = workshopRefs[entry.id] ?? { about: [], outcomes: [], agenda: [], prereq: [], start: [] };
+const refs = firstUse(docs.about, flow ? flowRefs(flow) : [], docs.outcomes, docs.agenda, pre.roles.flatMap(roleRefs), docs.prereq, docs.start);
 // Stable track anchors: "T1 · Build agents" becomes track-t1; other titles become slugs.
 const trackId = (title: string) => {
   const code = title.match(/^(T\d+)\b/);
@@ -21,13 +36,13 @@ const [usecases, pillars] = await Promise.all([
   getCollection('pillars', (p) => w.pillars.includes(p.id as never)),
 ]);
 ---
-<Shell title={w.title} section="workshops" description={w.tagline}>
+<Shell referenceIds={refs} title={w.title} section="workshops" description={w.tagline}>
   <PageHead eyebrow="Workshop" title={w.title} lede={w.tagline}>
     <ul class="chips on-ink-chips" style="margin-top:var(--s4)">
       <li class="chip">{w.duration}</li><li class="chip">{w.moduleCount} modules</li>
       <li class="chip">{w.level === 'Mixed' ? 'Mixed levels' : `Level ${w.level}`}</li>
       {w.format.map((f) => <li class="chip">{f}</li>)}
-      {w.status === 'being-updated' && <li class="chip preview">Being updated</li>}
+      {w.status === 'being-updated' && <li class="chip updating">Being updated</li>}
     </ul>
   </PageHead>
   <div class="wrap section ws">
@@ -36,11 +51,14 @@ const [usecases, pillars] = await Promise.all([
     <section aria-labelledby="about" class="prose">
       <h2 id="about">About this workshop</h2>
       <Content />
+      {docs.about.length > 0 && <p class="meta" data-cited>Microsoft documentation: <Cite ids={docs.about} order={refs} /></p>}
     </section>
 
     <section aria-labelledby="outcomes">
       <h2 id="outcomes">What you build</h2>
+      {flow && <FlowDiagram flow={flow} order={refs} />}
       <ul class="grid cols-2 plain">{w.outcomes.map((o) => <li class="card">{o}</li>)}</ul>
+      {docs.outcomes.length > 0 && <p class="meta" data-cited>Microsoft documentation for these services: <Cite ids={docs.outcomes} order={refs} /></p>}
       <p><strong>Who it is for:</strong> {w.audience.join(', ')}.</p>
     </section>
 
@@ -49,32 +67,35 @@ const [usecases, pillars] = await Promise.all([
       <div class="table-scroll" tabindex="0" role="region" aria-labelledby="tracks">
         <table>
           <thead><tr><th scope="col">Track</th><th scope="col">Time</th><th scope="col">Modules</th><th scope="col">What you build</th></tr></thead>
-          <tbody>{w.tracks.map((t) => <tr id={trackId(t.title)}><th scope="row">{t.url ? <a href={t.url}>{t.title}</a> : t.title}</th><td>{t.duration}</td><td>{t.modules ?? ''}</td><td>{t.build}</td></tr>)}</tbody>
+          <tbody>{w.tracks.map((t) => <tr id={trackId(t.title)}><th scope="row">{t.url ? <a href={t.url}>{t.title}</a> : t.title}</th><td class="duration">{t.duration}</td><td>{t.modules ?? ''}</td><td>{t.build}</td></tr>)}</tbody>
         </table>
       </div>
+      {docs.agenda.length > 0 && <p class="meta" data-cited>Microsoft documentation for the services in this agenda: <Cite ids={docs.agenda} order={refs} /></p>}
     </section>
 
     <section aria-labelledby="prereq">
       <h2 id="prereq">Prerequisites checklist</h2>
       <dl class="prereq">
         <dt>Subscription</dt><dd>{pre.subscription}</dd>
-        <dt>Roles</dt><dd><ul>{pre.roles.map((r) => <li>{r}</li>)}</ul></dd>
+        <dt>Roles</dt><dd><ul>{pre.roles.map((r) => <li>{r}{roleRefs(r).length > 0 && <> <Cite ids={roleRefs(r)} order={refs} /></>}</li>)}</ul></dd>
         <dt>Model deployments</dt><dd><ul>{pre.models.map((m) => <li>{m}</li>)}</ul></dd>
-        <dt>Quota</dt><dd>{pre.quota}</dd>
+        <dt>Quota</dt><dd>{commandParts(pre.quota).map((part, i) => i % 2 ? <code>{part}</code> : part)}</dd>
         <dt>Cost</dt><dd>{pre.cost}</dd>
-        <dt>Cleanup</dt><dd>{pre.cleanup}</dd>
+        <dt>Cleanup</dt><dd>{commandParts(pre.cleanup).map((part, i) => i % 2 ? <code>{part}</code> : part)}</dd>
         {pre.tools.length > 0 && <><dt>Tools</dt><dd>{pre.tools.join(', ')}</dd></>}
       </dl>
+      {docs.prereq.length > 0 && <p class="meta" data-cited>Microsoft guidance on these requirements: <Cite ids={docs.prereq} order={refs} /></p>}
     </section>
 
     <section aria-labelledby="setup">
       <h2 id="setup">Get started</h2>
       <ol data-get-started>
-        <li><strong>Readiness check.</strong> {start.readiness}</li>
-        {start.steps.map((s) => <li>{s}</li>)}
+        <li><strong>Readiness check.</strong> {commandParts(start.readiness).map((part, i) => i % 2 ? <code>{part}</code> : part)}</li>
+        {start.steps.map((s) => <li>{commandParts(s).map((part, i) => i % 2 ? <code>{part}</code> : part)}</li>)}
         <li>Full setup steps are on the <a href={w.startHere}>workshop start page</a>. After the workshop, follow the cleanup guidance above.</li>
       </ol>
-      {start.preview && <p class="callout" data-preview-note><strong>Preview features.</strong> {start.preview}</p>}
+      {docs.start.length > 0 && <p class="meta" data-cited>Microsoft documentation: <Cite ids={docs.start} order={refs} /></p>}
+      {start.access && <p class="callout" data-access-note><strong>Before you plan a session.</strong> {start.access}</p>}
     </section>
 
     <section aria-labelledby="bring">
@@ -85,17 +106,18 @@ const [usecases, pillars] = await Promise.all([
     <section aria-labelledby="related">
       <h2 id="related">Related</h2>
       <ul class="chips">{w.capabilities.map((c) => <li class="chip">{c}</li>)}</ul>
-      {pillars.length > 0 && <p><strong>Production pillars:</strong> {pillars.map((p, i) => <>{i > 0 && ', '}<a href={url(`production/${p.id}/`)}>{p.data.title}</a></>)}</p>}
+      {pillars.length > 0 && <p><strong>Production pillars:</strong> {pillars.map((p, i) => <>{i > 0 && ', '}<a href={pillarUrl(p.id)}>{p.data.title}</a></>)}</p>}
       {usecases.length > 0 && <p><strong>Use cases:</strong> {usecases.map((u, i) => <>{i > 0 && ', '}<a href={url(`use-cases/${u.id}/`)}>{u.data.title}</a></>)}</p>}
       <p class="meta">Last reviewed <time datetime={w.reviewed}>{w.reviewed}</time>{w.commit && <> at commit <code>{w.commit}</code></>}.</p>
     </section>
+    {refs.length > 0 && <References ids={refs} />}
   </div>
 </Shell>
 
 <style>
   .ws section { margin-block-end: var(--s7); }
-  .plain { list-style: none; padding: 0; }
   .table-scroll { overflow-x: auto; }
+  .duration { min-width: 7rem; }
   table { border-collapse: collapse; width: 100%; min-width: 36rem; }
   th, td { text-align: start; vertical-align: top; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--border); }
   thead th { font-size: var(--step--1); color: var(--text-muted); }

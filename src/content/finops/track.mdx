@@ -1,0 +1,100 @@
+---
+title: Track AI cost and charge it back
+summary: "Know which view answers which question, open cost analysis at the scope that holds the charge, tag and allocate so each team gets its own line, and export the data finance reconciles to the invoice."
+order: 3
+lifecycle: Track
+eyebrow: FinOps · Track
+roles: [FinOps and finance, Platform admin, Developer]
+refs: [H2, S5, H3, S4, S48, S23, S24, S25, S12, S6, S7, S42, S3, S29, S30, S47, N6]
+guides: [attribute-and-cap-cost, claude-consumption-units]
+patterns: []
+repos: [foundry-usage-metering]
+reviewed: "2026-12-21"
+---
+
+## What FSI teams run into
+
+- **Two numbers that disagree.** Token counts and runs arrive from Azure Monitor within minutes, while the Foundry portal shows cost from Cost Management 8 to 24 hours after usage, so a dashboard and the cost view differ during the day. <Cite ids={['S5', 'H3']} />
+- **A missing partner model charge.** Meters for partner and community models appear under the resource group, not the Foundry resource, so cost analysis opened on the resource misses them. <Cite ids={['H3']} />
+- **A developer who can't see cost.** Foundry roles don't include Cost Management read access; assign Cost Management Reader on the resource group for project cost, and on the subscription to see agent and model deployment cost. <Cite ids={['S5', 'S12']} />
+
+## Choose the view by the question
+
+| Question | Where to look |
+|---|---|
+| What does this project cost, and what is the month-end forecast? | Monitor > Cost in the project <Cite ids={['S5']} /> |
+| Which agent drives the project's cost, and on which deployments? | The Cost by agent table on the same tab; select the agent to see its Deployment cost breakdown by deployment, agent version and model. Direct calls to a deployment appear only as one combined Non-agent requests row <Cite ids={['S5']} /> |
+| What does one model deployment cost, and who calls it? | Models > select the deployment > Monitor > Cost: model cost, requests and average cost per request, with Top consumers listing each agent version and direct calls as Non-agent requests <Cite ids={['S5']} /> |
+| What are we spending across the subscription? | Manage > Cost in the Foundry portal <Cite ids={['S4']} /> |
+| Which meter, resource or tag drives the bill, and who should pay? | Cost analysis in Azure Cost Management <Cite ids={['H3']} /> |
+| Did cost move with activity across the subscription? | Manage > Fleet, which puts cost next to runs and health; its Consumption card counts agent tokens only, not direct model calls <Cite ids={['S6']} /> |
+| Which runs, requests, tool calls and tokens sit behind a cost change? | Manage > Operations, which shows usage for agents and direct model calls but no cost <Cite ids={['S7']} /> |
+
+If an agent calls a deployment in another Foundry resource, those calls bill to that resource and aren't in the agent's cost; check them in that deployment's cost view. <Cite ids={['S5']} /> Both the Foundry portal and Cost Management show the same Cost Management data; use Cost Management when you need meters, tags, budgets, exports or scopes beyond one subscription. <Cite ids={['H3', 'H2']} />
+
+When reporting must span several billing accounts or tenants, a FinOps hub from the open-source FinOps toolkit can report across them in Microsoft Fabric or Azure Data Explorer. Budget for the hub's own storage and processing as well as the analytics capacity. <Cite ids={['S29', 'S30']} />
+
+## Open cost analysis at the right scope
+
+| Scope | Shows |
+|---|---|
+| Foundry resource | Azure OpenAI and Microsoft model meters, and Claude consumption; filter by the `project` tag here |
+| Resource group | Everything in the group, including partner and community model meters |
+| Subscription | Resources across resource groups; add filters to focus on Foundry |
+
+Sources for the table: <Cite ids={['H3']} />
+
+## Procedure: give each team its own line
+
+1. Agree a small set of required tags, such as cost center and application, and apply them to every resource in the solution. <Cite ids={['H3']} />
+2. On an Enterprise Agreement, Microsoft Customer Agreement, or Microsoft Partner Agreement billing account with Azure plan subscriptions, turn on tag inheritance so subscription and resource group tags apply to usage records, including resources that can't be tagged directly. Editing it on a subscription needs Cost Management Contributor (Enterprise Administrator on an EA billing account, billing profile contributor on an MCA billing profile), and usage records update in about 8 to 24 hours. On other account types, tag each resource directly. <Cite ids={['S23']} />
+3. For shared resources, such as one gateway or one search service used by several teams, have the EA Enterprise Administrator or MCA billing account owner create cost allocation rules with finance, split by a basis you can defend. Rules exist only for Enterprise Agreement and Microsoft Customer Agreement accounts, take up to 24 hours to take effect, and don't allocate purchases such as reservations and savings plans, so a provisioned throughput reservation needs its own showback line. <Cite ids={['S24']} />
+4. Schedule a Cost Management export to storage so finance works from a file, not a screenshot. <Cite ids={['S25']} />
+5. Reconcile monthly against the invoice after the billing period closes, not when the data first arrives. Cost Management data typically arrives within 8 to 24 hours for Enterprise Agreement and Microsoft Customer Agreement subscriptions and up to 72 hours for pay-as-you-go; Azure closes the period typically up to 72 hours after it ends, charges can change until the fifth day after it ends, and they are final when the invoice is issued. <Cite ids={['S48']} />
+
+**Test the allocation before charging a team.** Send one direct Azure OpenAI call and one through Model Router. In the [Foundry usage metering sample](../../use-cases/#sample-foundry-usage-metering), the direct call's `apim-request-id` matched `CorrelationId` in the diagnostic logs. The routed call had a different log ID. Repeat the test on your deployment. Use the routed response's token counts and model, account for the routing fee separately and count each call once. Keep unmatched errors on an exception report. <Cite ids={['S47', 'N6']} />
+
+Use the [attribute and cap cost guide](../../guides/attribute-and-cap-cost/) to set up gateway records and the [Claude Consumption Units guide](../../guides/claude-consumption-units/) to reconcile Claude lines billed in CCU.
+
+## Worked path: from one request record to the export line
+
+All numbers in this section and the next are fictional and only show the arithmetic; they are not prices or real costs. The rates used are 2.00 USD per million uncached input tokens, 0.50 USD per million cached input tokens and 8.00 USD per million output tokens.
+
+**1. One request record.** The gateway logs request `r-7f3a` from the payments team's KYC agent to deployment `payments-chat`, with 1,200 uncached input tokens, 600 cached input tokens and 400 output tokens. At the fictional rates it costs (1,200 × 2.00 + 600 × 0.50 + 400 × 8.00) ÷ 1,000,000 = 0.0059 USD. The same deployment, agent and token types are available as Azure Monitor metrics on the project, split by ModelDeploymentName and AgentName, to cross-check the gateway log. <Cite ids={['S5']} />
+
+**2. Sum the month by deployment and meter.** Cost Management bills model usage on meters named model-name-GUID, one set per model per Foundry resource, and tags each line with the `deployment` and, for agent calls, `agent.name`. <Cite ids={['H3']} /> Sum the gateway records for `payments-chat` the same way:
+
+| Meter for `payments-chat` | Gateway tokens for the month | Computed from the log (USD) | Export line, filtered on tag `deployment = payments-chat` (USD) | Difference (USD) |
+|---|---|---|---|---|
+| Input, uncached | 2,100 million | 2,100 × 2.00 = 4,200 | 4,200 | 0 |
+| Input, cached | 1,600 million | 1,600 × 0.50 = 800 | 800 | 0 |
+| Output | 525 million | 525 × 8.00 = 4,200 | 4,236 | 36 |
+| **Total** | | **9,200** | **9,236** | **36** |
+
+**3. Explain every difference.** The 36 USD is 4.5 million output tokens (36 ÷ 8.00) that reached the deployment without passing the gateway, such as a test script calling the endpoint directly; they appear in the deployment's Top consumers as Non-agent requests. <Cite ids={['S5']} /> Either route those callers through the gateway or carry the gap on the payments line with a note. Requests blocked by a cost control aren't billed, and failed requests bill only if they did billable processing, so count failed records with tokens and drop blocked ones. <Cite ids={['S3']} />
+
+**4. Roll up to the team line.** The export's 9,236 USD for `payments-chat` is part of the payments team's 12,400 USD in the example below; the other 3,164 USD is the team's search, storage and monitoring, attributed by resource tags. Read the export file, not cost analysis on screen, so finance and the platform team reconcile the same rows. <Cite ids={['S25']} />
+
+## Worked example: from team lines to the invoice
+
+One subscription runs three teams' agents for a month.
+
+| Line | Cost (USD) | How it was assigned |
+|---|---|---|
+| Payments team, resources tagged `costcenter=payments` | 12,400 | Tag on the resources, inherited onto usage records |
+| Onboarding team, tagged `costcenter=onboarding` | 6,150 | Tag |
+| Fraud team, tagged `costcenter=fraud` | 3,900 | Tag |
+| Shared gateway and search service | 1,800 | Allocation rule by this month's request share from the gateway log: 55% payments (990), 30% onboarding (540), 15% fraud (270); a rule's percentages stay fixed until someone edits it, so the billing account admin updates them each period |
+| Untagged test resources | 620 | Unallocated: carried on a platform line until an owner tags them |
+| Usage from the last two days of the month, arriving after the first close | 310 | Late-arriving: added to the same tags when the data refreshes |
+| **Total before credits and taxes** | **25,180** | Must equal the invoice subtotal before credits and taxes |
+
+The chargeback lines are payments 13,390, onboarding 6,690, fraud 4,170 and platform 620, plus the 310 of late usage split by tag at the final close. Allocation moves cost between lines in cost analysis but never changes the invoice, so the lines must still add up to the invoice subtotal. Close the month only after the billing period closes, not when the last data arrives: the Foundry portal shows cost 8 to 24 hours after usage, Cost Management data can take up to 72 hours on pay-as-you-go subscriptions, Azure closes the billing period typically up to 72 hours after it ends, a new or changed allocation rule can take up to 24 hours to take effect, and the month stays an estimate until the invoice is issued. A provisioned throughput reservation isn't split by an allocation rule, so show it on its own line. A gap between the total and the invoice is usually late usage, credits and taxes, or a charge at a scope you didn't open. <Cite ids={['H3', 'S24', 'S48', 'S42']} />
+
+Each role's first-week tasks and the cost terms used here are on the [FinOps overview](../#first-week).
+
+## What the developer should check before scaling up
+
+- The project's latest billed cost and month-end forecast. <Cite ids={['S5']} />
+- Total token usage, split into uncached input, output and cached tokens, to see whether caching is working. <Cite ids={['S5']} />
+- Cost per successful run, which tells you more than total cost when traffic grows. <Cite ids={['S5']} />

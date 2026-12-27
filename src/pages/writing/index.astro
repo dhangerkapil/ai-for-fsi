@@ -1,12 +1,19 @@
 ---
 import { getCollection } from 'astro:content';
+import Cite from '../../components/Cite.astro';
+import References from '../../components/References.astro';
 import PageHead from '../../components/PageHead.astro';
 import Shell from '../../layouts/Shell.astro';
+import { firstUse } from '../../lib/content';
 const posts = (await getCollection('writing')).sort((a, b) => b.data.date.localeCompare(a.data.date));
+// References follow first use: the intro, then each post card's documentation in page order.
+const refs = firstUse(['A1', 'I1'], ...posts.map((p) => p.data.sources));
 ---
-<Shell title="Writing" section="writing" description="Kapil's published posts on taking AI agents to production on Microsoft Foundry.">
+<Shell referenceIds={refs} title="Writing" section="writing" description="Kapil's published posts on taking AI agents to production on Microsoft Foundry.">
   <PageHead eyebrow="Writing" title="Published posts" lede="Kapil's posts on the Microsoft Foundry blog." />
+  <div class="wrap section"><p>The posts cover building, evaluating and running agents on Microsoft Foundry, which groups agents, models and tools with tracing and evaluation.{' '}<Cite ids={['A1', 'I1']} order={refs} /></p></div>
   <div class="wrap section grid cols-2">
-    {posts.map((p) => <article class="card" id={p.id}><h2 style="font-size:var(--step-1)"><a class="stretched" href={p.data.url}>{p.data.title}</a></h2><p>{p.data.summary}</p><p class="meta"><span>{p.data.venue}</span><time datetime={p.data.date}>{p.data.date}</time></p></article>)}
+    {posts.map((p) => <article class="card" id={p.id}><h2 style="font-size:var(--step-1)"><a class="stretched" href={p.data.url}>{p.data.title}</a></h2><p>{p.data.summary}</p><p class="meta">Microsoft documentation:{' '}<Cite ids={p.data.sources} order={refs} /></p><p class="meta"><span>{p.data.venue}</span><time datetime={p.data.date}>{p.data.date}</time></p></article>)}
   </div>
+  <div class="wrap section"><References ids={refs} /></div>
 </Shell>

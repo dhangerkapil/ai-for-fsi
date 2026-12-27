@@ -1,10 +1,16 @@
 ---
 import { getCollection } from 'astro:content';
 import PageHead from '../../components/PageHead.astro';
+import FlowDiagram from '../../components/FlowDiagram.astro';
 import Radar from '../../components/Radar.astro';
+import Cite from '../../components/Cite.astro';
+import References from '../../components/References.astro';
 import Shell from '../../layouts/Shell.astro';
-import { pillarFamilies } from '../../data/taxonomy';
-import { url } from '../../lib/routes';
+import { activePillarIds, pillarFamilies, selfCheckSections } from '../../data/taxonomy';
+import { url, pillarUrl } from '../../lib/routes';
+import { firstUse } from '../../lib/content';
+import { flowRefs } from '../../lib/flow';
+import { productionFlow } from '../../data/flows/production';
 const [pillars, paths, patterns, guides, workshops] = await Promise.all([getCollection('pillars'), getCollection('paths'), getCollection('patterns'), getCollection('guides'), getCollection('workshops')]);
 pillars.sort((a, b) => a.data.order - b.data.order);
 const order = ['1', '2', '3', 'scale'];
@@ -13,30 +19,105 @@ const hrefFor = (href: string) => (/^https?:/.test(href) ? href : url(href));
 const axes = pillarFamilies.map((f) => ({ label: f.label, value: 0 }));
 const countFor = (id: string) => patterns.filter((p) => p.data.pillar === id).length;
 const guideTitle = Object.fromEntries(guides.map((g) => [g.id, g.data.title]));
-const model = pillars.map((p) => ({
-  id: p.id, title: p.data.title,
-  family: pillarFamilies.findIndex((f) => (f.pillars as readonly string[]).includes(p.id)),
-  questions: p.data.selfCheck.map((q) => ({ id: `${p.id}.${q.id}`, question: q.question, fix: q.fix })),
-  guides: p.data.guides.map((g) => ({ title: guideTitle[g.id] ?? g.id, href: url(`guides/${g.id}/`) })),
-  workshops: workshops.filter((w) => (w.data.pillars as readonly string[]).includes(p.id)).map((w) => ({ title: w.data.title, href: url(`workshops/${w.id}/`) })),
-  href: url(`production/${p.id}/`),
-}));
+const active = pillars.filter((p) => (activePillarIds as readonly string[]).includes(p.id));
+const familyOf = (id: string) => pillarFamilies.findIndex((f) => (f.pillars as readonly string[]).includes(id));
+const uniq = <T extends { href: string }>(xs: T[]) => xs.filter((x, i) => xs.findIndex((y) => y.href === x.href) === i);
+const guideLinks = (ps: typeof pillars) => uniq(ps.flatMap((p) => p.data.guides.map((g) => ({ title: guideTitle[g.id] ?? g.id, href: url(`guides/${g.id}/`) }))));
+const workshopLinks = (ids: string[]) => workshops.filter((w) => (w.data.pillars as readonly string[]).some((x) => ids.includes(x))).map((w) => ({ title: w.data.title, href: url(`workshops/${w.id}/`) }));
+// Link each action to the relevant checklist or implementation steps.
+const movedCheck: Record<string, { page: string; anchor: string; title: string }> = {
+  'capacity-throughput.spillover': { page: 'guides/throughput-and-429s/', anchor: 'steps', title: 'Throughput guide, step 4' },
+  'security-networking.gateway': { page: 'production/security/networking/', anchor: 'check-gateway', title: 'Networking' },
+  'security-networking.agent-network-mode': { page: 'production/security/networking/', anchor: 'check-agent-network-mode', title: 'Networking' },
+  'security-networking.dependencies': { page: 'production/security/networking/', anchor: 'check-dependencies', title: 'Networking' },
+  'security-networking.path-tests': { page: 'production/security/networking/', anchor: 'check-path-tests', title: 'Networking' },
+  'security-networking.egress': { page: 'production/security/networking/', anchor: 'check-egress', title: 'Networking' },
+  'identity-access.keyless': { page: 'production/security/identity/', anchor: 'check-keyless', title: 'Identity and access' },
+  'identity-access.identity-map': { page: 'production/security/identity/', anchor: 'check-identity-map', title: 'Identity and access' },
+  'identity-access.least-privilege': { page: 'production/security/identity/', anchor: 'check-least-privilege', title: 'Identity and access' },
+  'identity-access.user-context': { page: 'production/security/identity/', anchor: 'check-user-context', title: 'Identity and access' },
+  'data-residency.residency-decision': { page: 'production/security/data-protection/', anchor: 'check-residency-decision', title: 'Data protection' },
+  'data-residency.deployment-type': { page: 'production/security/data-protection/', anchor: 'check-deployment-type', title: 'Data protection' },
+  'data-residency.region-bom': { page: 'production/security/data-protection/', anchor: 'check-region-bom', title: 'Data protection' },
+  'data-residency.second-region': { page: 'production/security/data-protection/', anchor: 'check-second-region', title: 'Data protection' },
+  'governance-risk.retention': { page: 'production/security/data-protection/', anchor: 'check-retention', title: 'Data protection' },
+  'governance-risk.cmk': { page: 'production/security/data-protection/', anchor: 'check-cmk', title: 'Data protection' },
+  'governance-risk.guardrail-latency': { page: 'production/security/guardrails/', anchor: 'check-guardrail-latency', title: 'Guardrails' },
+  'governance-risk.coverage-matrix': { page: 'production/governance/compliance-evidence/', anchor: 'check-coverage-matrix', title: 'Compliance evidence' },
+  'governance-risk.provenance': { page: 'production/governance/policy-and-protection/', anchor: 'check-provenance', title: 'Policy and protection' },
+};
+const question = (p: (typeof pillars)[number], q: (typeof pillars)[number]['data']['selfCheck'][number]) => {
+  const id = `${p.id}.${q.id}`;
+  const to = movedCheck[id];
+  return { id, question: q.question, fix: q.fix, ...(to ? { link: { title: to.title, href: url(`${to.page}#${to.anchor}`) } } : {}) };
+};
+const subgroup: Record<string, string | undefined> = { 'identity-access': 'Identity', 'security-networking': 'Network', 'data-residency': 'Data protection' };
+const sections = selfCheckSections.map((s) => {
+  const from = s.pillars.map((id) => pillars.find((p) => p.id === id)!);
+  return {
+    id: s.id, title: s.title, family: pillarFamilies.findIndex((f) => f.id === s.id),
+    questions: from.flatMap((p) => p.data.selfCheck.map((q) => ({ ...question(p, q), group: subgroup[p.id] }))),
+    guides: guideLinks(from), workshops: workshopLinks([...s.pillars]), href: url(s.href),
+  };
+});
+const model = [
+  ...sections,
+  ...active.map((p) => ({
+    id: p.id, title: p.data.title, family: familyOf(p.id),
+    questions: p.data.selfCheck.map((q) => question(p, q)),
+    guides: guideLinks([p]), workshops: workshopLinks([p.id]), href: pillarUrl(p.id),
+  })),
+];
+const topic = (title: string, href: string) => ({ title, href: url(href) });
+const [securityPages, governancePages, finopsPages] = await Promise.all([getCollection('security'), getCollection('governance'), getCollection('finops')]);
+const byOrder = <T extends { data: { order: number } }>(xs: T[]) => [...xs].sort((a, b) => a.data.order - b.data.order);
+const summaryOf = (id: string) => pillars.find((p) => p.id === id)!.data.summary;
+const pillarTopics = (id: string) => [topic('What works', `production/${id}/#works`), topic('Checklist', `production/${id}/#checklist`), topic('Hands-on', `production/${id}/#hands-on`)];
+// The six Production readiness destinations, in order.
+const destinations = [
+  { eyebrow: 'Security', title: 'Security', href: url('production/security/'), summary: 'Review a Microsoft Foundry agent layer by layer, from identity to monitoring, with the controls, the evidence to keep and a source for each claim.', topics: byOrder(securityPages).map((e) => topic(e.data.title, `production/security/${e.id}/`)) },
+  { eyebrow: 'Governance', title: 'Governance, risk and compliance', href: url('production/governance/'), summary: 'Model risk, policy and threat protection, and compliance evidence, for the risk, compliance, model-risk and audit teams who sign off.', topics: [...byOrder(governancePages).map((e) => topic(e.data.title, `production/governance/${e.id}/`)), topic('Review pack', 'production/governance/review-pack/')] },
+  { eyebrow: 'FinOps', title: 'FinOps', href: url('finops/'), summary: 'Who can see cost, where each number comes from, and the controls that cap spend, in its own tab.', topics: [...byOrder(finopsPages).map((e) => topic(e.data.title, `finops/${e.id}/`)), topic('FinOps maturity self-check', 'finops/self-check/')] },
+  { eyebrow: 'Pillar', title: 'Evaluation and quality', href: pillarUrl('evaluation-quality'), summary: summaryOf('evaluation-quality'), topics: pillarTopics('evaluation-quality') },
+  { eyebrow: 'Pillar', title: 'Operations and resilience', href: pillarUrl('observability-operations'), summary: summaryOf('observability-operations'), topics: pillarTopics('observability-operations') },
+  { eyebrow: 'Pillar', title: 'Model lifecycle', href: pillarUrl('model-lifecycle'), summary: summaryOf('model-lifecycle'), topics: pillarTopics('model-lifecycle') },
+];
+// References follow first use: each maturity path card's documentation, then the path-to-production diagram.
+const launchRefs = [['E1', 'D1', 'C1'], ['G1', 'G3', 'E3'], ['H3', 'H2'], ['I1', 'P4'], [], ['J1', 'J6'], ['L4', 'L1', 'L2'], ['K1', 'P5']];
+// Sources for the one-line pillar summaries that make a product claim; the pillar page cites the rest.
+const summaryRefs: Record<string, string[]> = { 'agent-design': ['P1', 'K1'], 'capacity-throughput': ['E3', 'G3'], 'evaluation-quality': ['P4'], 'model-lifecycle': ['L1'], 'multi-model': ['E3'] };
+const refs = firstUse(...paths.map((p) => p.data.sources), ...launchRefs, flowRefs(productionFlow), ...active.map((p) => summaryRefs[p.id] ?? []));
 const totalQuestions = model.reduce((n, p) => n + p.questions.length, 0);
 ---
-<Shell title="From pilot to production" section="production" description="The maturity path, production pillars, readiness self-check, playbook and reference architecture for FSI teams on Microsoft Foundry.">
-  <PageHead eyebrow="Production" title="From pilot to production" lede="What stops FSI pilots reaching production, and what works: the maturity path, fourteen pillars, a readiness self-check, the playbook and a reference architecture." />
+<Shell referenceIds={refs} title="From pilot to production" section="production" description="The maturity path, production pillars, readiness self-check, playbook and reference architecture for FSI teams on Microsoft Foundry.">
+  <PageHead eyebrow="Production" title="From pilot to production" lede="What stops FSI pilots reaching production, and what works: Security, Governance, risk and compliance, FinOps, the maturity path, ten pillars, a readiness self-check, the playbook and a reference architecture." />
   <div class="wrap section prod">
-    <nav class="toc no-print" aria-label="On this page"><a href="#path">Maturity path</a><a href="#pillars">Pillars</a><a href="#self-check">Readiness self-check</a><a href="#launch">Launch checklist</a><a href="#more">Playbook and architecture</a></nav>
+    <nav class="toc no-print" aria-label="On this page"><a href="#first">Production readiness areas</a><a href="#path">Maturity path</a><a href="#self-check">Readiness self-check</a><a href="#launch">Launch checklist</a><a href="#flow">Path to production</a><a href="#more">Playbook and architecture</a><a href="#pillars">Pillars</a><a href="#references">References</a></nav>
+
+    <section aria-labelledby="first" class="no-print">
+      <h2 id="first">Production readiness areas</h2>
+      <p>Start with security, then governance, risk and compliance, then cost. Each area opens on an overview with its own pages.</p>
+      <ol class="grid cols-3 plain destinations">
+        {destinations.map((d) => (
+          <li class="card destination">
+            <p class="eyebrow">{d.eyebrow}</p>
+            <h3><a href={d.href}>{d.title}</a></h3>
+            <p>{d.summary}</p>
+            <ul class="topic-links">{d.topics.map((t) => <li><a href={t.href}>{t.title}</a></li>)}</ul>
+          </li>
+        ))}
+      </ol>
+    </section>
 
     <section aria-labelledby="path" class="no-print">
       <h2 id="path">The maturity path</h2>
-      <p>FSI teams that reach production tend to follow the same order. Don't start stage 3 until stage 1 holds.</p>
+      <p>Use the gates below to check whether the evidence is ready for the next stage. Keep model access and document grounding in place when adding agent actions.</p>
       <div class="grid cols-2">
         {paths.map((p) => (
           <section id={p.id} class={`card path${p.data.stage === '3' ? ' gated' : ''}`} aria-labelledby={`${p.id}-h`}>
             <p class="eyebrow">{p.data.label}</p>
             <h3 id={`${p.id}-h`}>{p.data.title}</h3>
-            <p>{p.data.summary}</p>
+            <p>{p.data.summary}{' '}<Cite ids={p.data.sources} order={refs} /></p>
             <ol class="path-steps">{p.data.steps.map((s) => <li><span class="chip">{s.kind}</span> <a href={hrefFor(s.href)}>{s.title}</a></li>)}</ol>
             <p class="gate-marker">{p.data.gate}</p>
           </section>
@@ -44,39 +125,27 @@ const totalQuestions = model.reduce((n, p) => n + p.questions.length, 0);
       </div>
     </section>
 
-    <section aria-labelledby="pillars" class="no-print">
-      <h2 id="pillars">Production pillars</h2>
-      <p>Each pillar collects anonymized field patterns, what works, a checklist, hands-on links and verified Microsoft Learn sources.</p>
-      <ul class="grid cols-3 plain">
-        {pillars.map((p) => (
-          <li class="card">
-            <h3 style="font-size:var(--step-1)"><a class="stretched" href={url(`production/${p.id}/`)}>{p.data.title}</a></h3>
-            <p>{p.data.summary}</p>
-            <p class="meta"><span>{countFor(p.id)} field {countFor(p.id) === 1 ? 'pattern' : 'patterns'}</span><span>{p.data.checklist.length} checks</span></p>
-          </li>
-        ))}
-      </ul>
-    </section>
-
     <section aria-labelledby="self-check" class="self-check" data-self-check>
       <h2 id="self-check">Readiness self-check</h2>
-      <p>{totalQuestions} questions across {pillars.length} pillars. Answer yes, partly or no. Your answers stay in this browser, saved in local storage. When you change an answer the page address records it too, and Copy share link gives you a link to these answers. Opening this page or another link to it never adds your saved answers to the address. Nothing is sent anywhere.</p>
+      <p>{totalQuestions} questions across the Security and Governance, risk and compliance sections and ten pillars. Answer yes, partly or no. Your answers stay in this browser, saved in local storage. When you change an answer the page address records it too, and Copy share link gives you a link to these answers. Opening this page or another link to it never adds your saved answers to the address. Nothing is sent anywhere.</p>
       <div class="sc-layout">
         <form class="sc-form" onsubmit="return false" aria-label="Readiness questions">
           {model.map((p) => (
             <details class="sc-pillar" data-pillar={p.id}>
               <summary><span>{p.title}</span> <span class="sc-score" data-score-for={p.id}>Not answered</span></summary>
-              {p.questions.map((q) => (
+              {p.questions.map((q, i) => (
+                <>{'group' in q && q.group && q.group !== (p.questions[i - 1] as { group?: string } | undefined)?.group && <p class="sc-sub">{q.group}</p>}
                 <fieldset>
                   <legend>{q.question}</legend>
                   <div class="choices">{['yes', 'partly', 'no'].map((v) => <label><input type="radio" name={q.id} value={v} /> {v[0].toUpperCase() + v.slice(1)}</label>)}</div>
                 </fieldset>
+                </>
               ))}
             </details>
           ))}
         </form>
         <div class="sc-result">
-          <Radar axes={axes} title="Your readiness across seven pillar families"><figcaption>Scores: yes counts 1, partly 0.5, no or unanswered 0.</figcaption></Radar>
+          <Radar axes={axes} title="Your readiness across seven families"><figcaption>Scores: yes counts 1, partly 0.5, no or unanswered 0.</figcaption></Radar>
           <p class="sc-status" role="status" aria-live="polite">0 of {totalQuestions} answered.</p>
           <div class="sc-plan"></div>
           <div class="actions">
@@ -90,18 +159,23 @@ const totalQuestions = model.reduce((n, p) => n + p.questions.length, 0);
       <script type="application/json" id="self-check-model" set:html={JSON.stringify({ model, families: pillarFamilies.map((f) => f.label) })}></script>
     </section>
 
-    <section aria-labelledby="launch" class="no-print">
+    <section aria-labelledby="launch" class="no-print defer-render">
       <h2 id="launch">Launch checklist</h2>
       <ul class="checklist">
-        <li>Model calls go through a gateway with managed identity and private endpoints (<a href={url('production/security-networking/')}>security and networking</a>).</li>
-        <li>Load and forced-429 tests prove spillover, failover and retries (<a href={url('guides/throughput-and-429s/')}>throughput guide</a>).</li>
-        <li>Cost is attributed per app or team and reconciled against the bill (<a href={url('production/cost-billing/')}>cost and billing</a>).</li>
-        <li>A golden set, evaluators and thresholds are agreed with risk and pass on the candidate (<a href={url('production/evaluation-quality/')}>evaluation and quality</a>).</li>
+        <li>Model calls go through a gateway with managed identity and private endpoints (<a href={url('production/security/networking/')}>network isolation</a>). <Cite ids={launchRefs[0]} order={refs} /></li>
+        <li>Load and forced-429 tests prove spillover, failover and retries (<a href={url('guides/throughput-and-429s/')}>throughput guide</a>). <Cite ids={launchRefs[1]} order={refs} /></li>
+        <li>Cost is attributed per app or team and reconciled against the bill (<a href={url('production/cost-billing/')}>cost and billing</a>). <Cite ids={launchRefs[2]} order={refs} /></li>
+        <li>A golden set, evaluators and thresholds are agreed with risk and pass on the candidate (<a href={url('production/evaluation-quality/')}>evaluation and quality</a>). <Cite ids={launchRefs[3]} order={refs} /></li>
         <li>The five release checks pass on the candidate, with evidence retained (<a href={url('production/practices/#release-checks')}>release checks</a>).</li>
-        <li>Traces, dashboards and alerts exist, with an owner and a runbook (<a href={url('production/observability-operations/')}>observability and operations</a>).</li>
-        <li>Model versions are pinned and a retirement plan exists (<a href={url('production/model-lifecycle/')}>model and API lifecycle</a>).</li>
-        <li>A named owner signs the go-live decision, with residual risks accepted in writing (<a href={url('production/governance-risk/')}>governance, risk and compliance</a>).</li>
+        <li>Traces, dashboards and alerts exist, with an owner and a runbook (<a href={url('production/observability-operations/')}>observability and operations</a>). <Cite ids={launchRefs[5]} order={refs} /></li>
+        <li>Model versions are pinned and a retirement plan exists (<a href={url('production/model-lifecycle/')}>model and API lifecycle</a>). <Cite ids={launchRefs[6]} order={refs} /></li>
+        <li>A named owner signs the go-live decision, with residual risks accepted in writing (<a href={url('production/governance/')}>governance</a>). <Cite ids={launchRefs[7]} order={refs} /></li>
       </ul>
+    </section>
+
+    <section aria-labelledby="flow" class="no-print defer-render">
+      <h2 id="flow">{productionFlow.title}</h2>
+      <FlowDiagram flow={productionFlow} order={refs} />
     </section>
 
     <section aria-labelledby="more" class="no-print">
@@ -111,19 +185,36 @@ const totalQuestions = model.reduce((n, p) => n + p.questions.length, 0);
         <article class="card"><p class="eyebrow">Kapil's synthesis from public guidance</p><h3><a class="stretched" href={url('production/architecture/')}>Reference architecture</a></h3><p>The minimum viable FSI model-serving baseline, how knowledge and agents layer on top, and four platform patterns.</p></article>
       </div>
     </section>
+
+    <section aria-labelledby="pillars" class="no-print">
+      <h2 id="pillars">Production pillars</h2>
+      <p>Ten pillars, alongside the Security and Governance, risk and compliance sections above. Each pillar collects anonymized lessons from FSI teams, what works, a checklist, hands-on links and verified Microsoft Learn sources.</p>
+      <ul class="grid cols-3 plain">
+        {active.map((p) => (
+          <li class="card">
+            <h3 style="font-size:var(--step-1)"><a class="stretched" href={pillarUrl(p.id)}>{p.data.title}</a></h3>
+            <p>{p.data.summary}{summaryRefs[p.id] && <>{' '}<Cite ids={summaryRefs[p.id]} order={refs} /></>}</p>
+            <p class="meta"><span>{countFor(p.id)} {countFor(p.id) === 1 ? 'lesson' : 'lessons'}</span><span>{p.data.checklist.length} checks</span></p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="no-print"><References ids={refs} /></div>
   </div>
 </Shell>
 
 <style>
   .prod > section { margin-block-end: var(--s8, 4rem); }
-  .toc { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-block-end: var(--s6); font-size: var(--step--1); }
-  .plain { list-style: none; padding: 0; }
   .path.gated { border-top: 4px solid var(--amber); }
   .sc-layout { display: grid; gap: var(--s6); grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 1000px) { .sc-layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .sc-result { position: sticky; top: var(--s6); align-self: start; } }
   .sc-pillar { border: 1px solid var(--border); border-radius: var(--r-md); margin-block-end: var(--s3); background: var(--surface); }
   .sc-pillar summary { cursor: pointer; padding: var(--s3) var(--s4); display: flex; justify-content: space-between; gap: var(--s3); font-weight: 600; min-height: 44px; align-items: center; }
   .sc-pillar fieldset { border: 0; border-top: 1px solid var(--border); margin: 0; padding: var(--s3) var(--s4); }
+  .sc-sub { border-top: 1px solid var(--border); margin: 0; padding: var(--s3) var(--s4) 0; font-weight: 700; font-size: var(--step--1); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .destination h3 { font-size: var(--step-1); margin-block: var(--s1) var(--s2); }
+  .topic-links { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); list-style: none; padding: 0; margin-block-start: var(--s3); font-size: var(--step--1); }
   .sc-score { font-weight: 400; color: var(--text-muted); font-size: var(--step--1); white-space: nowrap; }
   .choices { display: flex; flex-wrap: wrap; gap: var(--s4); }
   .choices label { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; }
@@ -143,7 +234,8 @@ const totalQuestions = model.reduce((n, p) => n + p.questions.length, 0);
 </style>
 
 <script>
-  type Q = { id: string; question: string; fix: string };
+  import { downloadMarkdown } from '../../lib/export-md';
+  type Q = { id: string; question: string; fix: string; link?: { title: string; href: string } };
   type Link = { title: string; href: string };
   type P = { id: string; title: string; family: number; questions: Q[]; guides: Link[]; workshops: Link[]; href: string };
   const root = document.querySelector<HTMLElement>('[data-self-check]');
@@ -207,10 +299,14 @@ const totalQuestions = model.reduce((n, p) => n + p.questions.length, 0);
           const sec = el('div');
           const h = el('h4'); const link = el('a', g.p.title); link.href = g.p.href; h.append(link);
           sec.append(h, Object.assign(el('p', gapLabel(g)), { className: 'sc-meta' }));
-          lines.push('', `### ${g.p.title}`, '', `${gapLabel(g)}. Pillar: ${abs(g.p.href)}`, '');
+          lines.push('', `### ${g.p.title}`, '', `${gapLabel(g)}. Read more: ${abs(g.p.href)}`, '');
           const ul = el('ul');
-          for (const q of g.p.questions.filter((q) => a[q.id] === 'no' || a[q.id] === 'partly')) { ul.append(el('li', q.fix)); lines.push(`- ${q.fix}`); }
-          for (const gd of g.p.guides) { ul.append(linkItem('Field guide', gd)); lines.push(`- Field guide: ${gd.title} (${abs(gd.href)})`); }
+          for (const q of g.p.questions.filter((q) => a[q.id] === 'no' || a[q.id] === 'partly')) {
+            const li = el('li', q.fix);
+            if (q.link) { const l = el('a', q.link.title); l.href = q.link.href; li.append(' See ', l, '.'); }
+            ul.append(li); lines.push(`- ${q.fix}${q.link ? ` See ${q.link.title} (${abs(q.link.href)}).` : ''}`);
+          }
+          for (const gd of g.p.guides) { ul.append(linkItem('Implementation guide', gd)); lines.push(`- Implementation guide: ${gd.title} (${abs(gd.href)})`); }
           for (const w of g.p.workshops) { ul.append(linkItem('Workshop', w)); lines.push(`- Workshop: ${w.title} (${abs(w.href)})`); }
           sec.append(ul); box.append(sec);
         }
@@ -266,10 +362,7 @@ const totalQuestions = model.reduce((n, p) => n + p.questions.length, 0);
       try { await navigator.clipboard.writeText(location.href); status.textContent = `${status.textContent?.replace(/ Link copied\.$/, '')} Link copied.`; } catch { status.textContent = `${status.textContent} Copy the link from the address bar.`; }
     });
     download.addEventListener('click', () => {
-      if (!plan) return;
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([plan], { type: 'text/markdown' }));
-      a.download = 'readiness-plan.md'; a.click(); URL.revokeObjectURL(a.href);
+      if (plan) downloadMarkdown('readiness-plan.md', plan);
     });
   }
 </script>

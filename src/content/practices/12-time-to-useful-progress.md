@@ -9,6 +9,6 @@ watchFor:
   - "Treating the first token, or a status message, as a completed task."
   - "Moving initialization after readiness, which may just shift the wait to the first request."
 check: "Defined clocks and matched-request traces comparing representative workloads without giving up quality, controls or cost."
-learn: [J4]
+learn: [J4, Z2]
 post: multi-agent-production-part-2
 ---

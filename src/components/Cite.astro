@@ -1,0 +1,13 @@
+---
+// One bracketed citation group placed right after the claim it supports: "[2, 5]". Numbers come from the page's
+// References order (first use), are sorted and comma separated, and each link is a 24 px target (WCAG 2.5.8).
+// A long group may wrap after a comma so it never widens a phone screen.
+interface Props { ids: string[]; order: string[] }
+const { ids, order } = Astro.props;
+const nums = [...new Set(ids)].map((id) => {
+  const n = order.indexOf(id) + 1;
+  if (!n) throw new Error(`${id} is cited but missing from the page's References list`);
+  return { id, n };
+}).sort((a, b) => a.n - b.n);
+---
+<span class={nums.length > 4 ? 'cite long' : 'cite'}>{nums.map((c, i) => <><span class="cite-unit">{i === 0 && '['}<a href={`#ref-${c.id}`} aria-label={`Reference ${c.n}`}>{c.n}</a>{i === nums.length - 1 ? ']' : ','}</span>{i < nums.length - 1 && ' '}</>)}</span>
