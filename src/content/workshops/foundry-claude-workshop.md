@@ -1,6 +1,6 @@
 ---
-title: Claude on Microsoft Foundry for financial services
-tagline: Build banking and insurance AI systems with Anthropic Claude models on Microsoft Foundry, using keyless Entra ID sign-in and synthetic data.
+title: Claude on Microsoft Foundry
+tagline: Build and evaluate Claude agents with keyless Entra ID sign-in. The banking and insurance examples use synthetic data and can be adapted to any industry.
 repo: foundry-claude-workshop
 startHere: https://github.com/dhangerkapil/foundry-claude-workshop#start-here
 audience: [Developers, Architects, AI leads, Risk and compliance, FinOps]

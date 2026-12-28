@@ -12,6 +12,7 @@ const allPages = [
   'start/',
   'workshops/',
   'workshops/agentic-ai-immersion/',
+  'workshops/foundry-operations-deep-dives/',
   'use-cases/',
   'production/',
   'production/security/',
@@ -37,13 +38,15 @@ const results = [];
 let chrome;
 const launch = () => chromeLauncher.launch({
   chromePath: process.env.CHROME_PATH || chromium.executablePath(),
+  // Allow slow browser startup on shared runners without changing audit timing.
+  maxConnectionRetries: 240,
   chromeFlags: ['--headless=new', '--no-first-run'],
 });
-// One audit in a fresh Chrome. A renderer crash (TARGET_CRASHED) on a shared machine is retried once in a new browser,
-// so one crash does not end the pass; a second crash on the same audit still fails the run.
+// Lighthouse opens a new tab and resets storage and cache for each navigation.
+// Restart Chrome only on a failed measurement, never to improve a completed score.
 const audit = async (target) => {
   for (let attempt = 0; ; attempt++) {
-    chrome = await launch();
+    chrome ??= await launch();
     try {
       const { lhr } = await lighthouse(target, { port: chrome.port, output: 'json', logLevel: 'error', formFactor: 'mobile', onlyCategories: Object.keys(targets) });
       if (lhr.runtimeError) throw Object.assign(new Error(lhr.runtimeError.message), { code: lhr.runtimeError.code });
@@ -51,7 +54,6 @@ const audit = async (target) => {
     } catch (err) {
       if (attempt >= 1 || !/TARGET_CRASHED|PROTOCOL_TIMEOUT|NO_FCP/.test(String(err?.code ?? err?.message ?? err))) throw err;
       console.log(`retry ${target} after ${err?.code ?? err?.message}`);
-    } finally {
       await chrome.kill();
       chrome = undefined;
     }
@@ -78,7 +80,7 @@ try {
       ...(lcp >= maxLcpMs ? [`LCP ${Math.round(lcp)} ms`] : []),
       ...(cls >= maxCls ? [`CLS ${cls.toFixed(3)}`] : []),
     ];
-    results.push({ page: `/${path}`, ...scores, lcpMs: Math.round(lcp), cls: Number(cls.toFixed(3)), tbtMs: Math.round(tbt), pass: fails.length === 0, fails });
+    results.push({ page: `/${path}`, url: best.finalDisplayedUrl, ...scores, lcpMs: Math.round(lcp), cls: Number(cls.toFixed(3)), tbtMs: Math.round(tbt), pass: fails.length === 0, fails });
     console.log(`${fails.length ? 'FAIL' : 'ok  '} /${path} perf ${scores.performance} a11y ${scores.accessibility} bp ${scores['best-practices']} seo ${scores.seo} LCP ${Math.round(lcp)} ms CLS ${cls.toFixed(3)} TBT ${Math.round(tbt)} ms${fails.length ? ` (${fails.join('; ')})` : ''}`);
   }
 } finally {

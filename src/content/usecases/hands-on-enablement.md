@@ -28,7 +28,7 @@ hard:
     pillar: skills-enablement
   - text: Workshop modules use features that change often; check each against the linked documentation and your approval policy before you build on it.
     pillar: model-lifecycle
-workshops: [agentic-ai-immersion, foundry-claude-workshop, foundry-compute-finetuning]
+workshops: [agentic-ai-immersion, foundry-claude-workshop, foundry-compute-finetuning, foundry-operations-deep-dives]
 samples: []
 evidence:
   challenge: hands-on-not-slides

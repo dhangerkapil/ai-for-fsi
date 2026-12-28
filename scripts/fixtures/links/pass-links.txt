@@ -4,5 +4,8 @@ https://github.com/Azure-Samples/claude
 https://github.com/microsoft/agent-framework/tree/main/python/samples/03-workflows
 https://github.com/Azure-Samples/AI-Gateway/tree/main/labs/finops-framework
 https://github.com/Azure/azure-policy
+https://dhangerkapil.github.io/foundry-operations-deep-dives/
+https://dhangerkapil.github.io/foundry-operations-deep-dives/#case/margin
+https://github.com/dhangerkapil/foundry-operations-deep-dives
 # An approved dhangerkapil repository still passes.
 https://github.com/dhangerkapil/foundry-claude-workshop

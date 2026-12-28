@@ -14,12 +14,13 @@ const write = (path, data) => {
   if (!existsSync(path) || readFileSync(path, 'utf8').replace(/\r\n/g, '\n') !== text(data)) drift.push(path);
 };
 
-// The 12 repositories the site links. Any other repository link fails validation.
+// The repositories the site links. Any other repository link fails validation.
 const approved = [
   'agentic-ai-immersion', 'foundry-compute-finetuning', 'agentic-commerce', 'foundry-usage-metering',
   'batch-web-iq-search-optimization', 'microsoft-iq-durable-harness-foundry', 'decision-model-multi-agent-payments',
   'foundry-claude-workshop', 'ai-agents-contract-review-evidence-grounded', 'benefits-intelligence-agents',
   'fsi-agentic-reporting-copilot', 'investment-advisor-agent-microsoft-iq',
+  'foundry-operations-deep-dives',
 ];
 
 if (existsSync('brief/catalog.json')) {
@@ -98,7 +99,7 @@ if (sourceFile) {
   if (missing.length) throw new Error(`${sourceFile} drops v2 IDs: ${missing.join(', ')}`);
   write('src/data/learn.json', learn);
   // "Go deeper" lists: the per-route ranking, verified records only. GitHub links stay inside
-  // the 12 approved repositories plus the exact verified Microsoft samples (scripts/microsoft-samples.mjs);
+  // the approved repositories plus the exact verified Microsoft samples (scripts/microsoft-samples.mjs);
   // any other GitHub URL is left out. GoDeeper.astro renders at most 5.
   const kinds = ['docs', 'blog', 'architecture', 'training', 'sample'];
   const approvedRepo = (u) => {

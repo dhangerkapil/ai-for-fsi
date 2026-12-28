@@ -11,10 +11,10 @@ An independent community resource maintained by Kapil Dhanger. It is not officia
 | Section | What it gives you |
 | --- | --- |
 | Start here | The building blocks of Microsoft Foundry, five ordered steps from kickoff to pilot in two lanes (builders; platform and risk), the decisions with long lead times with who owns each and the milestone it must be made by, and a chooser that suggests a starting workshop or sample for your role, goal and format. |
-| Workshops | Agendas, prerequisites, setup steps, what you will build and outcomes for each hands-on workshop. Running them creates billable Azure resources. |
+| Workshops | Agendas, prerequisites and outcomes. [Foundry Operations Deep Dives](https://dhangerkapil.github.io/foundry-operations-deep-dives/) offers browser cases and [offline replay](https://github.com/dhangerkapil/foundry-operations-deep-dives). Live Azure labs can incur charges. |
 | Use cases | Filter by line of business, pattern, capability, maturity stage or working sample. Jump to a sample to compare scope, prerequisites and cost before you start. Direct links open the chosen sample, including old `/samples/` links. |
 | Production readiness | Security (identity, networking, data protection, guardrails, tools and actions, threats), governance, risk and compliance (model risk, policy and protection, compliance evidence and a review pack), then the remaining production pillars built from anonymized lessons from FSI teams, a readiness self-check, practices with release checks, and a reference architecture. |
-| FinOps | Plan, track, control and optimize the cost of AI workloads: billing, commitments, cost of agents, attribution per team, a lifecycle table of where to act and a FinOps self-check. |
+| FinOps | [Calculate cost per accepted case](https://dhangerkapil.github.io/ai-for-fsi/finops/#unit-cost), compare model savings with human review costs and split a shared bill. Includes billing, commitments, cost controls and a maturity self-check. |
 | Resources | Microsoft Learn paths for six roles (architects, developers, data scientists, risk and compliance, FinOps and leaders), current certification guidance, a glossary and an FAQ. |
 
 Pages show running flow diagrams for the main designs, with each numbered step cited, and every content page ends with References and a Go deeper list drawn from official Microsoft documentation, Architecture Center pages, training, blogs and samples.

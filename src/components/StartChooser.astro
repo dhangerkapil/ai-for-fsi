@@ -38,7 +38,7 @@ const trackId = (title: string) => {
 type Step = { kind: 'track' | 'workshop' | 'sample'; title: string; href: string; format: string; note?: string };
 // Refs: "imm:T1" or "claude:Phase 5" is a track whose title starts with that prefix; "ft" alone is the whole workshop;
 // "s:<id>" is a sample. A second element overrides the note shown under the step.
-const short: Record<string, string> = { imm: 'agentic-ai-immersion', claude: 'foundry-claude-workshop', ft: 'foundry-compute-finetuning' };
+const short: Record<string, string> = { imm: 'agentic-ai-immersion', claude: 'foundry-claude-workshop', ft: 'foundry-compute-finetuning', ops: 'foundry-operations-deep-dives' };
 function step(ref: string, note?: string): Step {
   const [head, prefix] = ref.split(':');
   if (head === 's') {
@@ -100,6 +100,7 @@ const roleFit: Record<string, Record<string, Record<string, Plan>>> = {
     },
   },
   evaluate: {
+    workshop: { risk: plan('Rehearse an access denial and a release decision offline.', step('ops')) },
     session: {
       risk: plan('Secure and govern agents in one short session.', step('claude:Phase 12')),
       lead: plan('Measure a base model against a tuned one and price the choice; the workshop documents an executive briefing.', step('ft', 'Ask for the executive briefing documented on the workshop page.')),

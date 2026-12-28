@@ -11,7 +11,8 @@ async function axe(page: Page) {
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }
 
-for (const path of pages) {
+const operations = 'workshops/foundry-operations-deep-dives/';
+for (const path of [...pages, operations]) {
   for (const theme of ['light', 'dark'] as const) {
     test(`/${path} has no axe violations in ${theme}`, async ({ page }) => {
       test.setTimeout(60_000);
@@ -19,6 +20,7 @@ for (const path of pages) {
       await page.goto(path);
       await expect(page.locator('main h1')).toHaveCount(1);
       await axe(page);
+      if (path === operations) console.log(`axe ${theme} passed: ${page.url()}`);
     });
   }
 }
@@ -487,6 +489,44 @@ test('search reveals same-page results, including the same fragment twice', asyn
   }
 });
 
+test('Operations practice and source are reachable from the catalog, chooser and search', async ({ page }) => {
+  const detail = `a[href="/ai-for-fsi/${operations}"]`;
+  for (const route of ['', 'workshops/', 'use-cases/', 'use-cases/hands-on-enablement/']) {
+    await page.goto(route);
+    await expect(page.locator(`main ${detail}`).first()).toBeVisible();
+  }
+  await page.goto('start/#role=risk&goal=evaluate&format=workshop');
+  await page.locator(`#chooser-result ${detail}`).first().press('Enter');
+  await expect(page.locator('h1')).toHaveText('Foundry Operations Deep Dives');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(page.locator('.meta code')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator('[data-start-here]')).toHaveAttribute('href', 'https://dhangerkapil.github.io/foundry-operations-deep-dives/');
+  await expect(page.getByRole('link', { name: 'collateral case', exact: true })).toHaveAttribute('href', 'https://dhangerkapil.github.io/foundry-operations-deep-dives/#case/margin');
+  await expect(page.getByRole('link', { name: 'workshop source and notebooks on GitHub' })).toHaveAttribute('href', 'https://github.com/dhangerkapil/foundry-operations-deep-dives');
+  await expect(page.locator('#track-quality-and-reliability')).toBeVisible();
+  await page.goto('');
+  await page.getByRole('button', { name: 'Search', exact: true }).press('Enter');
+  await page.getByRole('searchbox', { name: 'Search terms' }).fill('Foundry Operations Deep Dives');
+  await page.locator(`.search-results ${detail}`).first().press('Enter');
+  await expect(page.locator('[data-flow]')).toBeVisible();
+});
+
+test('workshops welcome all industries and FinOps counts accepted cases only', async ({ page }) => {
+  await page.goto('workshops/');
+  await expect(page.locator('main')).toContainText('any industry');
+  await expect(page.locator('#foundry-claude-workshop h2')).toHaveText('Claude on Microsoft Foundry');
+  await expect(page.getByRole('link', { name: 'Open the browser workshop' })).toHaveAttribute('href', 'https://dhangerkapil.github.io/foundry-operations-deep-dives/');
+  await page.goto('finops/');
+  const result = page.locator('#unit-inputs output');
+  await page.getByLabel('Accepted cases', { exact: true }).fill('0');
+  await expect(result).toContainText('at least one');
+  await page.getByLabel('Accepted cases', { exact: true }).fill('1000');
+  await page.getByLabel('Human review ($)').fill('500');
+  await expect(result).toContainText('$2.10 per accepted case');
+});
+
 test('workshop page links its repository', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('workshops/agentic-ai-immersion/');
@@ -627,11 +667,11 @@ test('self-check scores answers, keeps them in the address and exports a plan', 
   await expect(page.locator('.sc-status')).toHaveText(/^0 of \d+ answered\.$/);
 });
 
-test('production hub opens with the six readiness areas in order and ends with the ten pillars after the playbook', async ({ page }) => {
+test('production hub opens with the five readiness areas in order and ends with the ten pillars after the playbook', async ({ page }) => {
   await page.goto('production/');
   const tiles = page.locator('.destination h3 a');
-  await expect(tiles).toHaveText(['Security', 'Governance, risk and compliance', 'FinOps', 'Evaluation and quality', 'Operations and resilience', 'Model lifecycle']);
-  expect(await tiles.evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).pathname.replace(/^.*?\/(production|finops)\//, '$1/')))).toEqual(['production/security/', 'production/governance/', 'finops/', 'production/evaluation-quality/', 'production/observability-operations/', 'production/model-lifecycle/']);
+  await expect(tiles).toHaveText(['Security', 'Governance, risk and compliance', 'Evaluation and quality', 'Operations and resilience', 'Model lifecycle']);
+  expect(await tiles.evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).pathname.replace(/^.*?\/(production|finops)\//, '$1/')))).toEqual(['production/security/', 'production/governance/', 'production/evaluation-quality/', 'production/observability-operations/', 'production/model-lifecycle/']);
   for (const d of await page.locator('.destination').all()) expect(await d.locator('.topic-links a').count()).toBeGreaterThanOrEqual(3);
   // The readiness order: areas, maturity path, self-check, launch checklist, the flow, the playbook and
   // reference architecture, then the remaining pillars. The contents links follow the same order.

@@ -9,21 +9,24 @@ import { url } from '../../lib/routes';
 const workshops = (await getCollection('workshops')).sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || a.data.title.localeCompare(b.data.title));
 const refs = ['A1', 'S2', 'N5', ...claudeCostRefs];
 const outcomes: Record<string, string> = {
+  'foundry-operations-deep-dives': 'Try a 20-minute browser case. Decide when an agent can give an answer and when it must escalate. Then explore cost, quality and reliability in offline labs.',
   'agentic-ai-immersion': 'Choose this for a cross-role path from a first agent through retrieval, evaluation and operating controls. Leave with a readiness report and a use-case plan.',
   'foundry-claude-workshop': 'Choose this for Claude application development with keyless identity and a regulated-workflow capstone. Leave with an examiner evidence pack.',
   'foundry-compute-finetuning': 'Choose this when a repeatable task has a measured quality or cost gap. Leave with a base-versus-tuned comparison and a documented deployment decision.',
 };
 ---
-<Shell referenceIds={refs} title="Workshops" section="workshops" description="Hands-on Microsoft Foundry workshops for financial services teams, with prerequisites, modules and what you build.">
-  <PageHead eyebrow="Workshops" title="Hands-on workshops" lede="Build, evaluate and secure agents on Microsoft Foundry with fictional financial services data. Running them creates billable Azure resources in your subscription." />
+<Shell referenceIds={refs} title="Workshops" section="workshops" description="Hands-on Microsoft Foundry workshops for teams in any industry, with prerequisites, modules and what you build.">
+  <PageHead eyebrow="Workshops" title="Hands-on workshops" lede="These workshops are for any industry. Practice with fictional financial services examples, then apply the same techniques to your own workflows. Start with a browser case or choose a hands-on lab. Live Azure exercises can incur charges." />
   <div class="wrap section">
     <p>Not sure which one fits? Answer three questions in the <a href={url('start/#chooser')}>workshop chooser</a>. Each workshop builds on Microsoft Foundry, which groups agents, models and tools with tracing and evaluation.{' '}<Cite ids={['A1']} order={refs} /> Estimate the cost of each Azure service before you deploy.{' '}<Cite ids={['S2']} order={refs} /></p>
+    <p><strong>Have 20 minutes and no Azure subscription?</strong> <a href={url('workshops/foundry-operations-deep-dives/')}>Try Foundry Operations Deep Dives</a> in your browser.</p>
     <div class="grid cols-2">
       {workshops.map((w) => (
         <article class="card" id={w.id}>
           {w.data.featured && <p class="eyebrow">Featured</p>}
           <h2 style="font-size:var(--step-2)"><a href={url(`workshops/${w.id}/`)}>{w.data.title}</a></h2>
           <p>{outcomes[w.id]}</p>
+          {w.id === 'foundry-operations-deep-dives' && <p><a href={w.data.startHere}>Open the browser workshop</a> | <a href="https://github.com/dhangerkapil/foundry-operations-deep-dives">Get the labs on GitHub</a></p>}
           <p><strong>Prepare for the lab.</strong> {w.data.prerequisites.subscription}{w.id === 'foundry-claude-workshop' && <> <Cite ids={['N5']} order={refs} /></>}</p>
           <p><strong>Cost.</strong> {w.data.prerequisites.cost}{w.id === 'foundry-claude-workshop' && <> <Cite ids={claudeCostRefs} order={refs} /></>}</p>
           <p><a href={url(`workshops/${w.id}/#prereq`)}>Check roles, models, tools and billable resources</a></p>

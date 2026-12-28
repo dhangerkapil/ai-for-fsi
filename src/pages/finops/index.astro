@@ -14,6 +14,7 @@ import { costFlow } from '../../data/flows/finops';
 import { getCollection } from 'astro:content';
 import { url } from '../../lib/routes';
 import { finopsTasks } from '../../data/finops-tasks';
+import CostWorkbench from '../../components/CostWorkbench.astro';
 
 const topics = (await getCollection('finops')).sort((a, b) => a.data.order - b.data.order);
 
@@ -96,7 +97,8 @@ const claims = {
 const refs = firstUse(flowRefs(costFlow), claims.lifecycle.refs, ...lifecycle.map((r) => r.guides), claims.phases.refs, claims.freshness.refs, claims.close.refs, claims.quota.refs, claims.tokenLimit.refs, claims.tokenScope.refs, claims.tokenPolicy.refs, claims.access.refs, ['H2'], claims.roles.refs, ...firstWeek.flatMap((g) => g.items.map((i) => i.refs)), ...glossary.map((g) => g.refs));
 ---
 <Shell referenceIds={refs} title="FinOps for AI" section="finops" description="Plan, track, control and optimize the cost of AI workloads on Microsoft Foundry, with a source beside every claim.">
-  <PageHead eyebrow="FinOps" title="FinOps for AI" lede="Engineering, finance and business teams share the job of managing AI spending. This page follows the FinOps lifecycle on Microsoft Foundry: plan, track, control and optimize." />
+  <PageHead eyebrow="FinOps" title="FinOps for AI" lede="What does it cost to resolve a dispute, review a claim or reconcile a trade? Compare spend with outcomes your team accepts, then decide what to change." />
+  <CostWorkbench />
   <div class="wrap section prose">
     <p>Start with the <a href={url('finops/self-check/')}>FinOps maturity self-check</a> to find your weakest phase, then read its topic page.</p>
     <nav class="subnav no-print" aria-label="FinOps pages">{topics.map((t) => <a href={url(`finops/${t.id}/`)}>{t.data.title}</a>)}<a href={url('finops/self-check/')}>Maturity self-check</a></nav>

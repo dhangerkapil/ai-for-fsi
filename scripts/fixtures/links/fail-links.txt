@@ -7,5 +7,9 @@ https://github.com/Azure-Samples/AI-Gateway/tree/main/labs/some-other-lab
 https://github.com/microsoft/agent-framework
 # A sample name under a different owner.
 https://github.com/someone-else/claude
-# A dhangerkapil repository outside the 12 approved.
+https://dhangerkapil.github.io/foundry-operations-deep-dives/other/
+https://dhangerkapil.github.io/foundry-operations-deep-dives/#missing
+https://dhangerkapil.github.io.example.org/foundry-operations-deep-dives/
+https://github.com/dhangerkapil/foundry-operations-deep-dives-copy
+# A dhangerkapil repository outside the approved list.
 https://github.com/dhangerkapil/not-an-approved-repo

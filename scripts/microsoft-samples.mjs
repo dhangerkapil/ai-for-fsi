@@ -1,5 +1,5 @@
 // The official Microsoft GitHub samples that were verified (brief/learn-sources-v3.json, source_type "sample", W43 to
-// W57). Beyond the 12 approved dhangerkapil repositories, these exact URLs (origin + path, no deeper path) are the only
+// W57). Beyond the approved dhangerkapil repositories, these exact URLs (origin + path, no deeper path) are the only
 // GitHub links the site may carry. scripts/sync-data.mjs keeps them in the Go deeper lists and scripts/validate.mjs
 // allows them in both link checks.
 export const microsoftSamples = new Set([

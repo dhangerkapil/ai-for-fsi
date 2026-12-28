@@ -67,11 +67,16 @@ function allowedExternal(url) {
   if (learnByUrl.get(url.origin + url.pathname)?.kind === 'framework') return true;
   const [, owner, repo] = url.pathname.split('/');
   if (url.hostname === 'github.com') return isMicrosoftSample(url.href) || (owner === 'dhangerkapil' && (!repo || linkable.has(repo)));
-  if (url.hostname === 'dhangerkapil.github.io') return linkable.has(owner);
+  if (url.hostname === 'dhangerkapil.github.io') {
+    if (owner === 'foundry-operations-deep-dives') {
+      return linkable.has(owner) && url.href === `${origin}/${owner}/${url.hash}` && ['', '#case/margin'].includes(url.hash);
+    }
+    return linkable.has(owner);
+  }
   return false;
 }
 
-// Repository allowlist for links in page content: the 12 approved repositories, or an exact verified Microsoft
+// Repository allowlist for links in page content: the approved repositories, or an exact verified Microsoft
 // sample URL (scripts/microsoft-samples.mjs). A deeper path under an allowed sample, or any other repository, fails.
 function repoIssue(url) {
   if (isMicrosoftSample(url.href)) return undefined;

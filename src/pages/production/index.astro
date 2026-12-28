@@ -69,15 +69,14 @@ const model = [
   })),
 ];
 const topic = (title: string, href: string) => ({ title, href: url(href) });
-const [securityPages, governancePages, finopsPages] = await Promise.all([getCollection('security'), getCollection('governance'), getCollection('finops')]);
+const [securityPages, governancePages] = await Promise.all([getCollection('security'), getCollection('governance')]);
 const byOrder = <T extends { data: { order: number } }>(xs: T[]) => [...xs].sort((a, b) => a.data.order - b.data.order);
 const summaryOf = (id: string) => pillars.find((p) => p.id === id)!.data.summary;
 const pillarTopics = (id: string) => [topic('What works', `production/${id}/#works`), topic('Checklist', `production/${id}/#checklist`), topic('Hands-on', `production/${id}/#hands-on`)];
-// The six Production readiness destinations, in order.
+// The five Production readiness destinations, in order.
 const destinations = [
   { eyebrow: 'Security', title: 'Security', href: url('production/security/'), summary: 'Review a Microsoft Foundry agent layer by layer, from identity to monitoring, with the controls, the evidence to keep and a source for each claim.', topics: byOrder(securityPages).map((e) => topic(e.data.title, `production/security/${e.id}/`)) },
   { eyebrow: 'Governance', title: 'Governance, risk and compliance', href: url('production/governance/'), summary: 'Model risk, policy and threat protection, and compliance evidence, for the risk, compliance, model-risk and audit teams who sign off.', topics: [...byOrder(governancePages).map((e) => topic(e.data.title, `production/governance/${e.id}/`)), topic('Review pack', 'production/governance/review-pack/')] },
-  { eyebrow: 'FinOps', title: 'FinOps', href: url('finops/'), summary: 'Who can see cost, where each number comes from, and the controls that cap spend, in its own tab.', topics: [...byOrder(finopsPages).map((e) => topic(e.data.title, `finops/${e.id}/`)), topic('FinOps maturity self-check', 'finops/self-check/')] },
   { eyebrow: 'Pillar', title: 'Evaluation and quality', href: pillarUrl('evaluation-quality'), summary: summaryOf('evaluation-quality'), topics: pillarTopics('evaluation-quality') },
   { eyebrow: 'Pillar', title: 'Operations and resilience', href: pillarUrl('observability-operations'), summary: summaryOf('observability-operations'), topics: pillarTopics('observability-operations') },
   { eyebrow: 'Pillar', title: 'Model lifecycle', href: pillarUrl('model-lifecycle'), summary: summaryOf('model-lifecycle'), topics: pillarTopics('model-lifecycle') },
@@ -90,13 +89,13 @@ const refs = firstUse(...paths.map((p) => p.data.sources), ...launchRefs, flowRe
 const totalQuestions = model.reduce((n, p) => n + p.questions.length, 0);
 ---
 <Shell referenceIds={refs} title="From pilot to production" section="production" description="The maturity path, production pillars, readiness self-check, playbook and reference architecture for FSI teams on Microsoft Foundry.">
-  <PageHead eyebrow="Production" title="From pilot to production" lede="What stops FSI pilots reaching production, and what works: Security, Governance, risk and compliance, FinOps, the maturity path, ten pillars, a readiness self-check, the playbook and a reference architecture." />
+  <PageHead eyebrow="Production" title="From pilot to production" lede="What stops FSI pilots reaching production, and what works: Security, Governance, risk and compliance, the maturity path, ten pillars, a readiness self-check, the playbook and a reference architecture." />
   <div class="wrap section prod">
     <nav class="toc no-print" aria-label="On this page"><a href="#first">Production readiness areas</a><a href="#path">Maturity path</a><a href="#self-check">Readiness self-check</a><a href="#launch">Launch checklist</a><a href="#flow">Path to production</a><a href="#more">Playbook and architecture</a><a href="#pillars">Pillars</a><a href="#references">References</a></nav>
 
     <section aria-labelledby="first" class="no-print">
       <h2 id="first">Production readiness areas</h2>
-      <p>Start with security, then governance, risk and compliance, then cost. Each area opens on an overview with its own pages.</p>
+      <p>Start with security and governance, then check quality, resilience and how you will manage model changes.</p>
       <ol class="grid cols-3 plain destinations">
         {destinations.map((d) => (
           <li class="card destination">

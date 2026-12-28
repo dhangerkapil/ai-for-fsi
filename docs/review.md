@@ -2,7 +2,17 @@
 
 This page records how the v3 site was checked, what it covers and what is still open. It is updated before each release.
 
-## Release candidate checks
+## Workshop and FinOps update
+
+The catalog now includes Foundry Operations Deep Dives. The Claude workshop uses a cross-industry title. FinOps has its own tab, with a cost-per-outcome worksheet and examples for three industries. Production readiness retains the launch check for cost ownership.
+
+On 27 December 2026 UTC, all 241 browser tests passed in one run, including light and dark axe checks on Deep Dives. A later validation run passed 240 tests and timed out entering a release candidate name on the practices page. The same test passed in isolation in 8.2 seconds without a code or timeout change. The hosted workshop and the collateral case opened at their expected headings. We captured 17 routes at 375, 768 and 1440 px in both themes without page-level horizontal overflow.
+
+In an isolated Linux desktop, Orca and Chromium passed the keyboard and speech checks at 1440 and 375 px. Searching for "finops" announced "9 results". Choosing Insurance announced "Showing 11 of 15". The workshop chooser read the short-session recommendation. The readiness and FinOps self-checks announced "1 of 63 answered" and "1 of 25 capabilities answered". Marking the drafted review item ready announced "1 of 22 ready, 0 drafted". These checks do not represent a physical phone or a screen-reader test of the new calculator.
+
+All 14 pages met the [mobile Lighthouse targets](#lighthouse) in one complete audit. The table excludes all partial attempts.
+
+## Previous release checks (three workshops)
 
 This record covers local checks on the revised pages.
 
@@ -148,31 +158,36 @@ The value each v3 page and diagram delivers is mapped in [the v3 value bar](revi
 
 ## Lighthouse
 
-`npm run lighthouse` runs Lighthouse 13.8 (mobile form factor, default throttling) against the local preview of `dist/`, three runs per page, keeping the best performance run. It audits 13 pages: home, Start here, Workshops, a workshop, Use cases (which holds the samples), Production readiness, Security, a Security topic, Governance, a pillar, FinOps, a FinOps topic and Resources. Redirect pages are not audited; the Playwright tests check each one. Targets: Performance at least 95, Accessibility 100, Best practices at least 95, SEO at least 95, LCP under 2.0 s and CLS under 0.05.
+`npm run lighthouse` runs Lighthouse 13.8 (mobile form factor, default throttling) against the local preview of `dist/`, three runs per page, keeping the best performance run. It audits 14 pages: Home, Start here, Workshops, Agentic AI Immersion, Foundry Operations Deep Dives, Use cases (which holds the samples), Production readiness, Security, a Security topic, Governance, a pillar, FinOps, a FinOps topic and Resources. Redirect pages are not audited; the Playwright tests check each one. Targets: Performance at least 95, Accessibility 100, Best practices at least 95, SEO at least 95, LCP under 2.0 s and CLS under 0.05.
 
 Two earlier builds missed the Home performance target on their first full audit. Home went from 92 (199 ms TBT) to 99 (148 ms) on one build and from 92 (335 ms) to 98 (169 ms) on the next. Each repeat covered all 13 routes on the same files. On the subsequent budget revision, Home scored 93 (328 ms TBT) and then 99 (144 ms) in a second full audit on identical files. The runner retried Evaluation and quality in the first audit and Home in the second after browser crashes. On the processing tier revision, Home scored 94 (301 ms TBT), then 95 (237 ms TBT) in a complete repeat on identical files. On the earlier merchant revision, the first full audit scored Home at 94 with 267 ms TBT and SEO at 92. The second full audit scored Home at 94 with 278 ms TBT and the immersion workshop at SEO 92. Both SEO failures concerned robots.txt. The first audit retried Use cases and Production readiness after browser crashes. A third invocation stopped after nine pages when a fresh browser failed to report its debugging port, and produced no report. All nine rows were discarded for scoring. A fourth invocation repeated all 13 pages on identical files with a separate temporary directory and passed, with Home at 96 and 240 ms TBT. The cause of the interruption and SEO failures remains unconfirmed. A separate local check returned 200 for /ai-for-fsi/robots.txt and 404 for /robots.txt, without retaining the responses Lighthouse received. On the log table and sample cleanup revision, Home scored 92 with 360 ms TBT. That audit retried FinOps billing after a browser crash. A separate Home diagnostic measured 490 ms TBT and did not establish a cause. A second complete audit on identical files passed with Home at 98 and 167 ms TBT. The previous tool budget revision missed the performance target in four complete audits on bundled x64 Chromium. Home scored 93 with 316 ms TBT in the first. FinOps billing scored 94 with 288 ms in the second, which retried Resources after a browser crash. Home scored 93 with 332 ms in the third. The immersion workshop scored 93 with 329 ms in the fourth. A fifth full audit on the same files with native ARM64 Chrome passed all 13 routes. Separate diagnostics were excluded. Both browser version and architecture changed, so the comparison cannot isolate either effect.
 
-The table below reports the current revision, which gives card heading links a minimum target and wraps diagram labels earlier for wide system fonts. We used native ARM64 Chrome 159.0.8154.113 on Windows ARM64. We verified the browser files before and after measurement.
+The table below reports the four-workshop revision. We used native ARM64 Chrome 159.0.8154.113 on Windows ARM64. The browser executable had the same SHA-256 digest before and after measurement.
 
-To reproduce the audit, set `CHROME_PATH` for the command process to that Chrome executable and run `npm run lighthouse` on a fresh build. The runner uses a fresh browser profile for each trial. The scores describe that environment.
+The first mobile audit of this update reported 92 for Workshops SEO on the robots.txt check before browser startup failed on another page. A second attempt failed to launch the browser. Another attempt returned no first contentful paint on Home twice. A separate browser check rendered Home. The next audit scored Agentic AI Immersion at 94 for performance (291 ms total blocking time). Deep Dives needed a retry after a missing first paint. Production readiness timed out and the retry ended with an aborted request. None of these attempts produced a complete 14-page report.
 
-On 27 December 2026 UTC all 13 routes met every target in one full audit of the release candidate. All 13 pages scored 100 for performance. The slowest largest contentful paint (LCP) took 1003 ms. Each row shows the best performance run for that route, including its total blocking time (TBT). Machine load can affect the results.
+The preceding release used a fresh browser profile for each trial. A subsequent four-workshop audit completed Home and Start after first-paint retries, then Workshops. The immersion workshop returned no first paint and the retry timed out querying browser storage. We discarded the partial results.
+
+To reproduce the current audit, set `CHROME_PATH` for the command process to that Chrome executable and run `npm run lighthouse` on a fresh build. To reduce repeated browser startup, the runner now shares a Chrome process across trials. Lighthouse opens a new tab for each navigation with its default cache and storage reset. A renderer crash, protocol timeout or missing first paint triggers one retry in a fresh browser.
+
+On 28 December 2026 UTC, all 14 routes scored 100 in all four categories in one full audit. Security had the slowest largest contentful paint (LCP) at 1227 ms. Each row shows the best performance run for that route, including its total blocking time (TBT). Machine load can affect the results.
 
 | Page | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Home | 100 | 100 | 100 | 100 | 931 ms | 0 | 49 ms |
-| Start here | 100 | 100 | 100 | 100 | 924 ms | 0 | 43 ms |
-| Workshops | 100 | 100 | 100 | 100 | 783 ms | 0 | 17 ms |
-| Agentic AI Immersion workshop | 100 | 100 | 100 | 100 | 809 ms | 0 | 0 ms |
-| Use cases | 100 | 100 | 100 | 100 | 911 ms | 0 | 25 ms |
-| Production readiness | 100 | 100 | 100 | 100 | 918 ms | 0 | 34 ms |
-| Security | 100 | 100 | 100 | 100 | 1003 ms | 0 | 32 ms |
-| Security networking | 100 | 100 | 100 | 100 | 989 ms | 0 | 35 ms |
-| Governance | 100 | 100 | 100 | 100 | 757 ms | 0 | 39 ms |
-| Evaluation and quality | 100 | 100 | 100 | 100 | 757 ms | 0 | 37 ms |
-| FinOps | 100 | 100 | 100 | 100 | 909 ms | 0 | 0 ms |
-| FinOps billing | 100 | 100 | 100 | 100 | 790 ms | 0 | 65 ms |
-| Resources | 100 | 100 | 100 | 100 | 912 ms | 0 | 0 ms |
+| Home | 100 | 100 | 100 | 100 | 1206 ms | 0 | 0 ms |
+| Start here | 100 | 100 | 100 | 100 | 1024 ms | 0 | 89 ms |
+| Workshops | 100 | 100 | 100 | 100 | 914 ms | 0 | 18 ms |
+| Agentic AI Immersion workshop | 100 | 100 | 100 | 100 | 874 ms | 0 | 3 ms |
+| Foundry Operations Deep Dives | 100 | 100 | 100 | 100 | 869 ms | 0 | 43 ms |
+| Use cases | 100 | 100 | 100 | 100 | 1069 ms | 0 | 13 ms |
+| Production readiness | 100 | 100 | 100 | 100 | 1213 ms | 0 | 0 ms |
+| Security | 100 | 100 | 100 | 100 | 1227 ms | 0 | 0 ms |
+| Security networking | 100 | 100 | 100 | 100 | 946 ms | 0 | 62 ms |
+| Governance | 100 | 100 | 100 | 100 | 938 ms | 0 | 41 ms |
+| Evaluation and quality | 100 | 100 | 100 | 100 | 1051 ms | 0 | 0 ms |
+| FinOps | 100 | 100 | 100 | 100 | 999 ms | 0 | 0 ms |
+| FinOps billing | 100 | 100 | 100 | 100 | 989 ms | 0 | 0 ms |
+| Resources | 100 | 100 | 100 | 100 | 1007 ms | 0 | 0 ms |
 
 At 600 px and below, headings and body text use the system UI font. In paired Chromium tests at 412 px, this reduced layout time on Home and Security networking. The header uses a solid background, and the page drops decorative layers and simplifies the grid. To reduce work on first paint, `content-visibility: auto` defers selected sections on Home, Production readiness and Use cases. On pillar pages it defers the "What works" list and checklist.
 

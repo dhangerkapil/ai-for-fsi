@@ -1539,6 +1539,28 @@
       "kind": "blog"
     }
   ],
+  "workshops/foundry-operations-deep-dives/": [
+    {
+      "id": "W12",
+      "kind": "blog"
+    },
+    {
+      "id": "W53",
+      "kind": "sample"
+    },
+    {
+      "id": "W31",
+      "kind": "training"
+    },
+    {
+      "id": "W27",
+      "kind": "training"
+    },
+    {
+      "id": "W58",
+      "kind": "architecture"
+    }
+  ],
   "writing/": [
     {
       "id": "W26",

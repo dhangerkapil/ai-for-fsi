@@ -7,6 +7,8 @@ here is cut or merged. Each release review checks this list.
 
 ## /finops/
 
+The monthly worksheet divides model, infrastructure and human review spend by accepted cases. Three illustrative decisions cover retry volume, extra manual review and shared costs that cannot yet be allocated.
+
 | Section | Delivers | Source |
 | --- | --- | --- |
 | The budget alert is not a cap | Lesson and a decision table with one job per control: quota caps throughput, token limits apply per key on each gateway, budgets only alert, cost controls act only for the models they support, and estimates are early warnings, not the accounting record | Pattern `budget-alert-did-not-stop-spend`; lessons from FSI teams |
@@ -68,6 +70,13 @@ here is cut or merged. Each release review checks this list.
 | --- | --- | --- |
 | What you build and agenda | 56 modules in tracks T0 to T8 over one to four days, from a checked sandbox to a hosted agent and a roadmap; run the core tracks T0, T1 and T4 first | agentic-ai-immersion; A3, A4, B2, P1, B5, B4, M1, F5, M2, M6, K2, D4, E1, E4, C5, D3, H2, H3, N6, O1 |
 | Prerequisites and get started | Reusable artifact: a prerequisites checklist (subscription, roles, models, quota, cost, deleting resources afterward, tools) and a readiness script to run before the day | agentic-ai-immersion |
+
+## /workshops/foundry-operations-deep-dives/
+
+| Section | Decision or exercise | Source |
+| --- | --- | --- |
+| Collateral case | Submit a cited zero estimate for human review. Withhold the amount and citation when access is revoked. | foundry-operations-deep-dives |
+| Offline replay | Both reviewers independently record four judgments and a release recommendation before running tests or revealing results. Then reconcile disagreements. | foundry-operations-deep-dives, I1 |
 
 ## /workshops/foundry-claude-workshop/
 
@@ -157,7 +166,7 @@ here is cut or merged. Each release review checks this list.
 | Section | Delivers | Source |
 | --- | --- | --- |
 | How it works | Procedure with owners: a readiness owner and sandbox, a test call before the day, an immersion build on fictional data, then a PoC with an owner and a measure | `hands-on-not-slides`; A2, D2, G1, A6, R1, W32, P6 |
-| Where to start | All three workshops | Workshop catalog |
+| Where to start | All four workshops, including offline practice | Workshop catalog |
 
 ## /use-cases/market-intelligence-briefs/
 
@@ -196,7 +205,7 @@ here is cut or merged. Each release review checks this list.
 
 | Section | Delivers | Source |
 | --- | --- | --- |
-| Destinations and maturity path | Decision aid: Security, Governance, FinOps and the pillars as six destinations, with a four-stage maturity path | Official adoption guidance |
+| Destinations and maturity path | Five readiness areas and a four-stage maturity path. The launch checklist retains cost ownership while FinOps has its own tab. | Official adoption guidance |
 | Readiness self-check | Reusable artifact: yes, partly or no questions across security, governance and ten pillars, a seven-family radar, ranked top gaps with fixes and a Markdown plan to download; answers stay in the browser | Pillar checklists, cited per question |
 | Launch checklist and path to production | Reusable artifact: an eight-item launch checklist, with the path-to-production diagram showing the evaluation gate before reviews | Official adoption and evaluation guidance |
 
@@ -561,6 +570,7 @@ Guide pages share one layout: ordered steps, a "Prove it before production" chec
 | `pillar-failover-spillover` | /production/observability-operations/ | One gateway over provisioned and standard across regions, with a separate plan for agent state |
 | `pillar-version-timeline` | /production/model-lifecycle/ | From notice to switch, finished before the retirement date |
 | `ws-immersion` | /workshops/agentic-ai-immersion/ | Tracks run from a checked sandbox to a hosted agent and a roadmap |
+| `ws-operations` | /workshops/foundry-operations-deep-dives/ | Revoke access and check that the draft withholds the amount |
 | `ws-claude` | /workshops/foundry-claude-workshop/ | From a preflight gate to an examiner evidence pack |
 | `ws-finetune` | /workshops/foundry-compute-finetuning/ | Evaluate first, then tune, compare in pairs, choose serving and price the decision |
 | `uc-advisor-single` | /use-cases/advisor-assistant/ | One agent over four sources, client data out of public search, email drafted only after approval |

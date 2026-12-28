@@ -46,5 +46,9 @@
   {
     "name": "investment-advisor-agent-microsoft-iq",
     "head_commit": "1195715"
+  },
+  {
+    "name": "foundry-operations-deep-dives",
+    "head_commit": "2dd9fd4d2d388a5176ab96608f33df791eb57a58"
   }
 ]

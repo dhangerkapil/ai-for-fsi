@@ -9,6 +9,9 @@ export const roleRefs = (role: string) => roleSources.filter(([re]) => re.test(r
 export const costRefs = ['S2'];
 export const claudeCostRefs = ['S38', 'S34'];
 export const workshopRefs: Record<string, WorkshopRefs> = {
+  'foundry-operations-deep-dives': {
+    about: ['D2', 'I1'], outcomes: ['I1'], agenda: ['S2', 'D2', 'I1'], prereq: ['D2', 'G1', 'S2'], start: ['I1'],
+  },
   'agentic-ai-immersion': {
     about: ['A3', 'A4', 'B2', 'P1'],
     outcomes: ['A3', 'A4'],

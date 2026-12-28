@@ -1,0 +1,59 @@
+---
+import { url } from '../lib/routes';
+const cases = [
+  { area: 'Banking', title: 'Disputes cost more this week', detail: 'Compare two full weeks with the same dispute types. Count each resolved dispute once, even if the agent retried. If calls per dispute rose, replay the failures before buying more capacity.', link: 'agents', action: 'Trace agent costs' },
+  { area: 'Insurance', title: 'A cheaper model needs more review', detail: 'Replay the same claims. At $4 per manual review, 150 extra reviews cost $600. A $400 model saving leaves you $200 worse off. Reject the switch if accuracy or turnaround also slips.', link: 'optimize', action: 'Compare alternatives' },
+  { area: 'Capital markets', title: 'Two desks share one service', detail: 'For a $5,000 bill, set aside $500 of unmatched usage. If verified costs split 60:40, show $2,700 and $1,800 to the desks. Assign an owner to the $500 gap before charging either desk.', link: 'billing', action: 'Reconcile the bill' },
+];
+---
+<section class="wrap section" aria-labelledby="unit-cost">
+  <div class="card sheet">
+    <div>
+      <p class="eyebrow">Monthly worksheet</p>
+      <h2 id="unit-cost">Cost per accepted outcome</h2>
+      <p>Use one period and currency. Include failed attempts and retries in spend. Count only distinct cases that passed your quality and timing checks.</p>
+      <p>Illustrative US dollars, not a price quote. Calculations stay in your browser.</p>
+    </div>
+    <div id="unit-inputs">
+      <label>Model spend ($)<input type="number" min="0" step="0.01" value="1200" required /></label>
+      <label>Tools and infrastructure ($)<input type="number" min="0" step="0.01" value="400" required /></label>
+      <label>Human review ($)<input type="number" min="0" step="0.01" value="800" required /></label>
+      <label>Accepted cases<input type="number" min="1" step="1" value="2000" required /></label>
+      <output aria-live="polite" aria-atomic="true">$2,400.00 total / 2,000 cases = $1.20 per accepted case</output>
+    </div>
+  </div>
+  <h2>Three decisions to practice</h2>
+  <div class="grid cols-3">
+    {cases.map(c => <article class="card"><p class="eyebrow">{c.area}</p><h3>{c.title}</h3><p>{c.detail}</p><a href={url(`finops/${c.link}/`)}>{c.action}</a></article>)}
+  </div>
+  <p><strong>At month end:</strong> Record the period, spend, accepted cases, quality failures and unassigned cost. Have finance check the total and the service owner explain the change. Pick one experiment and a quality threshold for rolling it back.</p>
+  <a href={url('workshops/foundry-operations-deep-dives/')}>Practice cost and quality trade-offs in Foundry Operations Deep Dives</a>
+</section>
+<script>
+  const panel = document.querySelector('#unit-inputs')!;
+  const fields = Array.from(panel.querySelectorAll('input'));
+  const result = panel.querySelector('output')!;
+  const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
+  function calculate() {
+    const [models, tools, review, count] = fields.map(field => field.valueAsNumber);
+    const total = models + tools + review;
+    if (fields.some(field => !field.validity.valid) || !Number.isSafeInteger(count) || !Number.isFinite(total)) {
+      result.value = 'Enter nonnegative costs and at least one whole accepted case.';
+      return;
+    }
+    const unit = total / count;
+    const amount = unit > 0 && unit < 0.0001 ? 'under $0.0001' : usd.format(unit);
+    result.value = `${usd.format(total)} total / ${count.toLocaleString('en-US')} ${count === 1 ? 'case' : 'cases'} = ${amount} per accepted case`;
+  }
+  panel.addEventListener('input', calculate);
+  calculate();
+</script>
+<style>
+  .sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: var(--s5); border-top: 4px solid var(--accent); }
+  .sheet h2 { margin-top: var(--s2); }
+  #unit-inputs { display: grid; gap: var(--s3); min-width: 0; }
+  label { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+  input { width: 40%; min-width: 0; padding: var(--s2); font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--accent); border-radius: var(--r-md); }
+  output { font-weight: 600; padding-block: var(--s3); border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+  article a { margin-top: auto; }
+</style>
