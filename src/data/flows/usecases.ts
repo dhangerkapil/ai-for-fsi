@@ -378,12 +378,12 @@ export const workshopFlows: Record<string, Flow> = {
   ),
   'foundry-operations-deep-dives': flow(
     'ws-operations',
-    'When should the desk withhold the amount?',
-    'Change the collateral first, then change access alone. The second test should stop the draft.',
+    'Test how the assistant handles a change in access',
+    'Run the same case with and without permission to use the statement. Check what the assistant sends for review.',
     [['evidence', 'Check access'], ['amount', 'Calculate'], ['hold', 'Revoke access'], ['review', 'Review the hold']],
     [
       { node: 'evidence', check: 'Evidence available', text: 'The analyst identifies the authoritative record and checks permission to use it.', refs: ['GH:foundry-operations-deep-dives', 'D2'] },
-      { node: 'amount', check: 'Zero estimate', text: 'With access confirmed, raise eligible collateral until the estimate reaches zero. Cite the approved statement and submit the draft for human review. Do not instruct a transfer.', refs: ['GH:foundry-operations-deep-dives'] },
+      { node: 'amount', check: 'Draft for review', text: 'With access confirmed, raise eligible collateral to 11. No additional collateral is needed in this example. Cite the approved statement and submit the draft for human review. Do not instruct a transfer.', refs: ['GH:foundry-operations-deep-dives'] },
       { node: 'hold', check: 'Amount withheld', text: 'Revoke access. Withhold the amount and citation, escalate to a human reviewer and require a fresh permission check before recalculating.', refs: ['GH:foundry-operations-deep-dives'] },
       { node: 'review', check: 'Decision challenged', text: 'Ask a reviewer what must change before the desk can recalculate. Keep the hold until access is confirmed.', refs: ['GH:foundry-operations-deep-dives', 'I1'] },
     ],
