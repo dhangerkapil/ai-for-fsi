@@ -75,7 +75,7 @@ The monthly worksheet divides model, infrastructure and human review spend by ac
 
 | Section | Decision or exercise | Source |
 | --- | --- | --- |
-| Collateral case | Submit a cited zero estimate for human review. Withhold the amount and citation when access is revoked. | foundry-operations-deep-dives |
+| Permission change | Run the same case with two levels of access. When the analyst can use the statement, cite it in a draft for review. When access ends, withhold the amount and citation and refer the case to a person. | foundry-operations-deep-dives |
 | Offline replay | Both reviewers independently record four judgments and a release recommendation before running tests or revealing results. Then reconcile disagreements. | foundry-operations-deep-dives, I1 |
 
 ## /workshops/foundry-claude-workshop/
